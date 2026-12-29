@@ -2,113 +2,63 @@
   <a href="README.md">简体中文</a> | <a href="README_ZH-TW.md">繁體中文</a> | <a href="README_EN.md">English</a> | <a href="README_JA.md">日本語</a> | <a href="README_KO.md">한국어</a> | <a href="README_RU.md">Русский</a>
 </div>
 
-<br/>
-
 <p align="center">
-  <img src="pictures/Poster_Girl.png" alt="Kokoro Engine banner" width="100%" />
+  <img src="logo.png" alt="PawChan" width="160" />
 </p>
 
-<h1 align="center">Kokoro Engine</h1>
-<p align="center"><strong>姿、声、長期記憶を持つ AI キャラクターをデスクトップで動かします。</strong></p>
+<h1 align="center">PawChan</h1>
+<p align="center"><strong>AI コーディングツールでの作業に寄り添うデスクトップの相棒。</strong></p>
 
 <p align="center">
-  <a href="https://t.me/+U39dgiUspCo2NDNh"><img src="https://img.shields.io/badge/Telegram-Community-26A5E4?logo=telegram&logoColor=white" alt="Telegram community" /></a>
   <img src="https://img.shields.io/badge/License-MIT-2EA44F" alt="MIT License" />
 </p>
 
-<p align="center">
-  <a href="https://github.com/chyinan/Kokoro-Engine/releases"><strong>リリースをダウンロード</strong></a> ·
-  <a href="https://chyinan.github.io/Kokoro-Engine/ja/">使い方ガイド</a> ·
-  <a href="docs/troubleshooting.md">トラブルシューティング</a> ·
-  <a href="docs/architecture.md">アーキテクチャ</a> ·
-  <a href="#-コントリビューション">コントリビューション</a>
-</p>
+PawChan は [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine)（MIT）をもとにした独立プロジェクトです。PawChan の不具合を上流に報告しないでください。
 
----
+## PawChan でできること
 
-## Kokoro でできること
-
-- **Kokoro**（Live2D）と **Tsumugi**（VRM）から選ぶか、好きなキャラクターカードを読み込めます。会話と記憶はキャラクターごとに保存されます。
-- 文字や音声で話したり、画像を共有したり、作業中にデスクトップで一緒に過ごしたりできます。
-- 設定の「探索」からキャラクターやテーマ、交換日記や集中タイマーなどの MOD を追加できます。
+- **一緒にコーディング**：Claude Code、Codex、Antigravity、DeepSeek Harness の進み具合に合わせて表情と状態が変わります。Harness 設定ページから導入と復元ができ、変更前にバックアップします。
+- **デスクトップで承認**：Claude Code が許可を求めたら、ペットの横のカードで許可か拒否を選べます。PawChan が起動していない場合や時間切れの場合も、元のツールはそのまま動きます。
+- **会話エンジンを選ぶ**：ローカルモデル、クラウドサービス、またはパソコンに入っている ACP Agent と、文字や音声で話せます。
+- **ふたりのノート**：希望すれば、記憶や毎日の出来事を読みやすい Markdown で残せます。ファイルの変更は確認後にだけ反映されます。
+- **好きなキャラクターを選ぶ**：内蔵の VRM・Live2D キャラクターのほか、キャラクターカードやコミュニティのキャラクターも、クレジットとライセンスを確認して読み込めます。
 
 ## 🚀 クイックスタート
 
-初回起動時のデモは API キーなしで試せます。自由に会話するには、設定からローカルモデルまたはクラウドサービスに接続してください。
+公開インストーラーはまだないため、現在はソースから実行します。Node 24+ と Rust stable を用意して、次を実行してください。
 
-## 📸 UIスクリーンショット
+```bash
+npm install
+npm run tauri:dev
+```
 
-<div align="center">
-  <img src="pictures/Homepage.png" alt="Homepage" width="800" />
-  <p><em>メイン画面</em></p>
-  <img src="pictures/Settings.png" alt="キャラクターの外見設定" width="800" />
-  <p><em>キャラクターの外見設定</em></p>
-</div>
+Live2D Cubism Core は、ご自身でライセンスを得て配置する必要があります。手順は[ビルドガイド](docs/desktop-build.md)をご覧ください。
 
-## 🤝 コントリビューション
+開発中のプロジェクトで、主に Windows で確認しています。Codex、Antigravity、DeepSeek Harness、ACP Agent は模擬プログラムでのみテスト済みです。macOS と Linux は未検証です。
 
-[ソースからビルド](docs/desktop-build.md) · [VRM とリップシンク](docs/vrm.md) · [MOD の作成](docs/creating-mod-packages.md) · [コントリビューション](.github/CONTRIBUTING.md)
+## 📚 ドキュメント
 
-## 💬 コミュニティ
+[ソースからビルド](docs/desktop-build.md) · [VRM とリップシンク](docs/vrm.md) · [MOD の作成](docs/creating-mod-packages.md) · [トラブルシューティング](docs/troubleshooting.md) · [PawChan 設計資料（中国語）](docs/pawchan/README.md)
 
-👉 [**Kokoro Engine 公式 Telegram グループ**](https://t.me/+U39dgiUspCo2NDNh)
+一部のドキュメントは上流のものです。文中の Kokoro Engine は PawChan のベースを指します。
 
-👉 [**Kokoro Engine 公式 QQ グループ：810398532**](https://qm.qq.com/q/V8ljISeAUM)
+## 🎉 クレジット
 
-## ❤️ スポンサー
+- [**chyinan/Kokoro-Engine**](https://github.com/chyinan/Kokoro-Engine) — ベースのコード、MIT。chyinan と[すべてのコントリビューター](https://github.com/chyinan/Kokoro-Engine/graphs/contributors)に感謝します
+- [**ChanceYu/CoPet**](https://github.com/ChanceYu/CoPet) — ローカルサービス、複数ツールとの接続、安全なバックアップの設計の参考、MIT
+- [**meet447/Meuxe**](https://github.com/meet447/Meuxe) — ACP 会話、Markdown の記憶、理由のある感情、画面デザインの参考、MIT
+- [**lokicorvus/crosspet**](https://github.com/lokicorvus/crosspet) — DeepSeek Harness プラグインとモデル別のキャラクター切り替えの参考。コードは MIT、キャラクター素材は不使用
+- [**Lucy77m/FEIXUE**](https://github.com/Lucy77m/FEIXUE) — PawChan の前身プロジェクト、MIT
 
-👉 [**スポンサー方法 / Sponsor**](SPONSOR.md)
-
-## 🎉 特別な謝意
-
-Kokoro Engine への貢献に感謝します。
-
-<table align="center">
-  <tr>
-    <td align="center">
-      <a href="https://github.com/aegbirou">
-        <img src="https://github.com/aegbirou.png?size=120" alt="@aegbirou" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@aegbirou</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/Initsnow">
-        <img src="https://avatars.githubusercontent.com/u/79002121?s=96&v=4" alt="@Initsnow" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@Initsnow</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/huwany1">
-        <img src="https://avatars.githubusercontent.com/u/154432693?v=4" alt="@huwany1" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@huwany1</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/classical-coderrr">
-        <img src="https://avatars.githubusercontent.com/u/153351622?v=4" alt="@classical-coderrr" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@classical-coderrr</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/xilingjie">
-        <img src="https://avatars.githubusercontent.com/u/215126570?v=4" alt="@xilingjie" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@xilingjie</sub>
-    </td>
-  </tr>
-</table>
-
+詳しい表記は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) をご覧ください。
 
 ## 📄 ライセンス
 
 **Tsumugi** (VRM) · [AvatarSample_A — VRoid Project, pixiv Inc.](src-tauri/resources/vrm/NOTICE.md) · [モデルの利用条件](https://vroid.pixiv.help/hc/ja/articles/4402394424089-AvatarSample-A-Z)
 
 コアコードは **MIT License** で公開されています。
+
+上流コードの著作権は chyinan に帰属します。[LICENSE](LICENSE) をご覧ください。
 
 ### ⚠️ Live2D Cubism SDK に関する注意
 
@@ -130,11 +80,5 @@ Kokoro Engine への貢献に感謝します。
 
 ---
 
-**Kokoro Engine** is an open-source project.
+**PawChan** is an open-source project.
 Live2D is a registered trademark of Live2D Inc.
-
-## Star History
-
-<a href="https://www.star-history.com/?type=date&repos=chyinan%2FKokoro-Engine">
- <img alt="Star History Chart" src="pictures/StarHistory.png" width="100%" />
-</a>

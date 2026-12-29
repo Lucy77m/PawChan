@@ -53,7 +53,7 @@ export default function HeaderBar({ onSettingsClick }: HeaderBarProps) {
             <div className="flex items-center gap-3">
                 <Cpu size={18} strokeWidth={1.5} className="text-[var(--color-accent)]" />
                 <h1 className="font-heading text-lg font-bold tracking-widest uppercase text-[var(--color-accent)] drop-shadow-[var(--glow-accent)]">
-                    {engineInfo?.name || "KOKORO ENGINE"}
+                    {engineInfo?.name || "PawChan"}
                 </h1>
                 {engineInfo && (
                     <span className="text-[var(--color-text-muted)] text-xs font-mono">

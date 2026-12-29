@@ -99,7 +99,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Kokoro-Engine-${{ matrix.release_suffix }}-app
-          path: src-tauri/target/${{ matrix.target }}/release/bundle/macos/Kokoro Engine.app
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/macos/PawChan.app
           retention-days: 30
 
   upload-release:

@@ -2,111 +2,63 @@
   <a href="README.md">简体中文</a> | <a href="README_ZH-TW.md">繁體中文</a> | <a href="README_EN.md">English</a> | <a href="README_JA.md">日本語</a> | <a href="README_KO.md">한국어</a> | <a href="README_RU.md">Русский</a>
 </div>
 
-<br/>
-
 <p align="center">
-  <img src="pictures/Poster_Girl.png" alt="Kokoro Engine banner" width="100%" />
+  <img src="logo.png" alt="PawChan" width="160" />
 </p>
 
-<h1 align="center">Kokoro Engine</h1>
-<p align="center"><strong>在桌面上運行有形象、有聲音、有長期記憶的 AI 角色。</strong></p>
+<h1 align="center">PawChan</h1>
+<p align="center"><strong>看著你和 AI 程式工具一起工作的桌面夥伴。</strong></p>
 
 <p align="center">
-  <a href="https://t.me/+U39dgiUspCo2NDNh"><img src="https://img.shields.io/badge/Telegram-Community-26A5E4?logo=telegram&logoColor=white" alt="Telegram community" /></a>
   <img src="https://img.shields.io/badge/License-MIT-2EA44F" alt="MIT License" />
 </p>
-<p align="center">
-  <a href="https://github.com/chyinan/Kokoro-Engine/releases"><strong>下載安裝</strong></a> ·
-  <a href="https://chyinan.github.io/Kokoro-Engine/zh-tw/">圖文使用手冊</a> ·
-  <a href="docs/troubleshooting.md">故障排查</a> ·
-  <a href="docs/architecture.md">架構</a> ·
-  <a href="#-參與貢獻">貢獻</a>
-</p>
 
----
+PawChan 是基於 [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine)（MIT）改造的獨立專案。使用中的問題請不要回報給上游。
 
-## 你可以用 Kokoro 做什麼
+## 你可以用 PawChan 做什麼
 
-- 選擇 **Kokoro**（Live2D）或 **Tsumugi**（VRM），也可以匯入自己的角色卡。每個角色都有獨立的對話與記憶。
-- 用文字或語音聊天、分享圖片，或讓桌寵陪你工作。
-- 在「設定 → 工具與擴充功能 → 探索」下載角色、主題和模組，試試共同日記或專注鐘。
+- **陪你寫程式**：桌寵會跟著 Claude Code、Codex、Antigravity 和 DeepSeek Harness 的進度變換表情和狀態。在 Harness 設定頁一鍵安裝或還原，改動前會先備份。
+- **在桌面上審批**：Claude Code 請求權限時，直接在桌寵旁的卡片上點允許或拒絕。PawChan 沒開或逾時，原工具照常運作。
+- **換個大腦聊天**：用本機模型、雲端服務，或本機已安裝的 ACP Agent 對話，支援文字和語音。
+- **我們的小本子**：可選擇開啟，把記憶和每天的互動存成看得懂的 Markdown；你在檔案裡改的內容，確認後才會寫回。
+- **選自己喜歡的角色**：內建 VRM 與 Live2D 角色，也可以匯入角色卡或社群角色，匯入前會確認署名和授權。
 
 ## 🚀 快速開始
 
-首次啟動時選擇快速體驗，無需 API 金鑰即可試聊。想自由對話時，在設定中連接本機模型或雲端服務。
+PawChan 還沒有公開安裝檔，目前需要從原始碼執行。先準備 Node 24+ 和 Rust stable，再執行：
 
-## 📸 UI 截圖
+```bash
+npm install
+npm run tauri:dev
+```
 
-<div align="center">
-  <img src="pictures/Homepage.png" alt="Homepage" width="800" />
-  <p><em>主畫面</em></p>
-  <img src="pictures/Settings.png" alt="角色外觀設定" width="800" />
-  <p><em>角色外觀設定</em></p>
-</div>
+Live2D Cubism Core 需要自行取得授權後放入，步驟見[原始碼建置說明](docs/desktop-build.md)。
 
-## 🤝 參與貢獻
+專案仍在開發中，主要在 Windows 上驗證過。Codex、Antigravity、DeepSeek Harness 和 ACP Agent 目前只用模擬程式測試過；macOS 和 Linux 尚未實測。
 
-[從原始碼建置](docs/desktop-build.md) · [VRM 與嘴型同步](docs/vrm.md) · [製作模組](docs/creating-mod-packages.md) · [參與貢獻](.github/CONTRIBUTING.md)
+## 📚 文件
 
-## 💬 社群
+[原始碼建置](docs/desktop-build.md) · [VRM 與嘴型同步](docs/vrm.md) · [製作模組](docs/creating-mod-packages.md) · [故障排查](docs/troubleshooting.md) · [PawChan 設計文件](docs/pawchan/README.md)
 
-👉 [**Kokoro Engine 官方討論群（Telegram）**](https://t.me/+U39dgiUspCo2NDNh)
+上面部分文件沿用自上游，文中的 Kokoro Engine 即 PawChan 的底座。
 
-👉 [**Kokoro Engine 官方討論群（QQ）**](https://qm.qq.com/q/V8ljISeAUM)
+## 🎉 致謝
 
-## ❤️ 贊助
+- [**chyinan/Kokoro-Engine**](https://github.com/chyinan/Kokoro-Engine) — 程式碼底座，MIT。感謝 chyinan 和[所有貢獻者](https://github.com/chyinan/Kokoro-Engine/graphs/contributors)
+- [**ChanceYu/CoPet**](https://github.com/ChanceYu/CoPet) — 本機服務、多工具接入與安全備份的設計參考，MIT
+- [**meet447/Meuxe**](https://github.com/meet447/Meuxe) — ACP 對話、Markdown 記憶、有因情緒與介面風格的設計參考，MIT
+- [**lokicorvus/crosspet**](https://github.com/lokicorvus/crosspet) — DeepSeek Harness 外掛與依模型換角色的參考，程式碼 MIT，未使用其角色素材
+- [**Lucy77m/FEIXUE**](https://github.com/Lucy77m/FEIXUE) — PawChan 的前身專案，MIT
 
-👉 [**查看贊助方式 / Sponsor**](SPONSOR.md)
-
-## 🎉 特別鳴謝
-
-感謝所有為 Kokoro Engine 做出貢獻的貢獻者。
-
-<table align="center">
-  <tr>
-    <td align="center">
-      <a href="https://github.com/aegbirou">
-        <img src="https://github.com/aegbirou.png?size=120" alt="@aegbirou" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@aegbirou</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/Initsnow">
-        <img src="https://avatars.githubusercontent.com/u/79002121?s=96&v=4" alt="@Initsnow" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@Initsnow</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/huwany1">
-        <img src="https://avatars.githubusercontent.com/u/154432693?v=4" alt="@huwany1" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@huwany1</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/classical-coderrr">
-        <img src="https://avatars.githubusercontent.com/u/153351622?v=4" alt="@classical-coderrr" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@classical-coderrr</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/xilingjie">
-        <img src="https://avatars.githubusercontent.com/u/215126570?v=4" alt="@xilingjie" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@xilingjie</sub>
-    </td>
-  </tr>
-</table>
+完整署名見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 📄 授權協議
 
 **Tsumugi** (VRM) · [AvatarSample_A — VRoid Project, pixiv Inc.](src-tauri/resources/vrm/NOTICE.md) · [模型授權](https://vroid.pixiv.help/hc/ja/articles/4402394424089-AvatarSample-A-Z)
 
 本專案核心程式碼遵循 **MIT License**。
+
+上游程式碼的版權歸 chyinan 所有，見 [LICENSE](LICENSE)。
 
 ### ⚠️ Live2D Cubism SDK 聲明
 
@@ -128,11 +80,5 @@
 
 ---
 
-**Kokoro Engine** is an open-source project.
+**PawChan** is an open-source project.
 Live2D is a registered trademark of Live2D Inc.
-
-## Star History
-
-<a href="https://www.star-history.com/?type=date&repos=chyinan%2FKokoro-Engine">
- <img alt="Star History Chart" src="pictures/StarHistory.png" width="100%" />
-</a>

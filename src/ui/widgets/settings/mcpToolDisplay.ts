@@ -107,7 +107,7 @@ export function getToolGroupTitle(group: ToolGroup, t: TranslateFn): string {
 
 export function getToolGroupDescription(group: ToolGroup, t: TranslateFn): string | null {
     if (group.key === 'builtin') {
-        return t('settings.mcp.builtin_tools.groups.builtin_desc', { defaultValue: 'Kokoro 内置工具' });
+        return t('settings.mcp.builtin_tools.groups.builtin_desc', { defaultValue: 'PawChan 内置工具' });
     }
 
     return null;

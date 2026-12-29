@@ -239,8 +239,8 @@
     }
   },
     "startup": {
-        "profile_in_use": "Another instance of Kokoro Engine is using this data. Quit it before switching versions.",
-        "profile_unavailable": "Kokoro Engine couldn’t open the data folder. Check the folder permissions."
+        "profile_in_use": "Another instance of PawChan is using this data. Quit it before switching versions.",
+        "profile_unavailable": "PawChan couldn’t open the data folder. Check the folder permissions."
     },
     "common": {
         "actions": {
@@ -315,8 +315,7 @@
         "privacy": {
             "apply": "Save to apply automatic capture settings. Manual recording and attachment sharing remain separate.",
             "feedback": "Inappropriate reply?",
-            "route": "Contact your AI provider about its output, or stop or replace a local model. Report suspected illegal content through Steam. For incorrect Kokoro moderation, report an app issue. Links open without chat data. Keep private details, keys and harmful material out of public reports.",
-            "issue": "Report an app issue (public)",
+            "route": "Contact your AI provider about its output, or stop or replace a local model. Report suspected illegal content through Steam. Links open without chat data. Keep private details, keys and harmful material out of public reports.",
             "mods": "Steam uses a separate mod folder and only loads themes and layouts without permissions, scripts or custom web pages.",
             "importAvatar": "Select VRM under Appearance, then open Model library to import a model."
         },
@@ -379,7 +378,7 @@
             "jailbreak": "JAILBREAK",
             "backup": "Backup & restore",
             "pet": "Desktop pet",
-            "about": "About",
+            "about": "About PawChan",
             "harness": "Harness",
             "notebook": "Our notebook"
         },
@@ -388,18 +387,19 @@
             "description": "Select the interface language"
         },
         "about": {
-            "logo_alt": "Kokoro Engine logo",
+            "logo_alt": "PawChan logo",
             "current_version": "Current version: {{version}}",
             "version_unknown": "Unknown version",
-            "links_title": "Project Links",
-            "github": "GitHub Repository",
-            "github_desc": "View source code, issues, and docs",
-            "telegram": "Telegram Community",
-            "qq_group": "Official QQ group",
-            "telegram_desc": "Join the official discussion group",
+            "credits_title": "Credits",
+            "credits_desc": "PawChan is an independent project based on Kokoro Engine (MIT), with ideas from the open-source projects below. Please don't report PawChan issues to them.",
+            "credit_base": "Code base, MIT",
+            "credit_design": "Design reference, MIT",
+            "credit_design_code": "Design reference, MIT code",
+            "credit_predecessor": "Predecessor, MIT",
             "updates_title": "Updates",
             "sample_notice": "This content uses sample data owned and copyrighted by Live2D Inc. The sample data are utilized in accordance with terms and conditions set by Live2D Inc. This content itself is created at the author’s sole discretion.",
             "updates_desc": "Check GitHub Releases to see whether a newer version is available.",
+            "no_releases": "PawChan has no public release yet, so there are no updates to check.",
             "steam_updates": "Steam manages updates for this version.",
             "steam_moderation": "Text is checked on this device using semantic matching. Streamed replies appear after the full response passes review. Checks can miss or misclassify content. Depending on the features you enable, model providers may receive conversations, screen or camera images you choose to share, and voice input.",
             "model_credits": "Illustration by Kani Biimu · Modeling by Live2D",
@@ -459,7 +459,7 @@
                 "authentication": "Authentication",
                 "provider": "Provider",
                 "managed_by_codex": "Managed by Codex",
-                "privacy": "Kokoro does not read or store Codex credentials. Requests use a read-only, ephemeral Codex app-server thread.",
+                "privacy": "PawChan does not read or store Codex credentials. Requests use a read-only, ephemeral Codex app-server thread.",
                 "model_override": "Model override (optional)",
                 "model_placeholder": "Use Codex configuration",
                 "available_models": "Available models"
@@ -497,7 +497,7 @@
             },
             "emotion": {
                 "label": "Emotion System",
-                "desc": "Detect Kokoro's post-response emotion from the final assistant output using the local ONNX model."
+                "desc": "Detect PawChan's post-response emotion from the final assistant output using the local ONNX model."
             },
             "system_llm": {
                 "title": "System LLM (Intent Parsing)",
@@ -734,7 +734,7 @@
                 "phrase": "Wake phrase",
                 "title": "Wake Word",
                 "desc": "Automatically start listening when the keyword is detected",
-                "placeholder": "e.g. Hey Kokoro"
+                "placeholder": "e.g. Hey PawChan"
             },
             "info": {
                 "openai": "Uses OpenAI Whisper API. Requires a valid API key.",
@@ -826,7 +826,7 @@
                 "loading": "Exporting...",
                 "success": "Exported “{{name}}”.",
                 "error": "Could not export “{{name}}”: {{error}}",
-                "hint": "Exported packages include the model files and Kokoro cue mappings."
+                "hint": "Exported packages include the model files and PawChan cue mappings."
             },
             "gaze_tracking": {
                 "label": "Gaze Tracking",
@@ -1326,7 +1326,7 @@
             "desc": "Connect external tools via Model Context Protocol",
             "native_loop": {
                 "title": "Tool Loop",
-                "desc": "Limit how many tool-call continuation rounds Kokoro may run for one reply.",
+                "desc": "Limit how many tool-call continuation rounds PawChan may run for one reply.",
                 "max_rounds": "Max Tool Rounds"
             },
             "builtin_tools": {
@@ -1344,7 +1344,7 @@
                 "disable": "Disable tool",
                 "groups": {
                     "builtin": "Built-in Tools",
-                    "builtin_desc": "Built-in tools provided by Kokoro",
+                    "builtin_desc": "Built-in tools provided by PawChan",
                     "unnamed_mcp": "Unnamed MCP Server",
                     "mcp_server": "MCP Server",
                     "count": "{{count}} tools"
@@ -1379,7 +1379,7 @@
                     },
                     "generate_image": {
                         "label": "Generate Image",
-                        "description": "Generate an image for the user and show it in the Kokoro Engine client."
+                        "description": "Generate an image for the user and show it in the PawChan client."
                     },
                     "search_memory": {
                         "label": "Search Memory",
@@ -1687,7 +1687,7 @@
         }
     },
     "header": {
-        "title": "KOKORO ENGINE",
+        "title": "PawChan",
         "status": {
             "online": "ONLINE",
             "offline": "OFFLINE"
@@ -1802,9 +1802,9 @@
             "group_placeholder": "Group OpenID",
             "authorization": {
                 "title": "Allow this QQ account?",
-                "description": "An unauthorized QQ user is trying to send Kokoro a direct message.",
+                "description": "An unauthorized QQ user is trying to send PawChan a direct message.",
                 "group_title": "Allow this QQ group?",
-                "group_description": "An unauthorized QQ group is mentioning Kokoro.",
+                "group_description": "An unauthorized QQ group is mentioning PawChan.",
                 "openid": "User OpenID",
                 "group_openid": "Group OpenID",
                 "security_note": "Allowing adds this account to the QQ user allowlist and continues processing its first message.",
@@ -1879,7 +1879,7 @@
             "hello": "Hello",
             "reply": "Hi! I was just wondering what our first words would be.",
             "ask": "Where can I find you later?",
-            "answer": "Open Kokoro and I’ll be here. Connect a model and we can talk about anything you like.",
+            "answer": "Open PawChan and I’ll be here. Connect a model and we can talk about anything you like.",
             "local": "Connect a local model",
             "cloud": "Use a cloud service",
             "later": "Set up later",
@@ -1889,7 +1889,7 @@
             "eyebrow": "Your first reply", "resume_title": "Pick up where you left off", "resume_description": "Your choices are saved. Resume whenever you are ready.", "progress": "Onboarding progress", "language_label": "Interface language", "saved_hint": "Your language, character, and provider selections are safe.", "keep_primary_surface": "Live2D + chat stay visible", "dismiss": "Save and close", "resume": "Resume setup", "retry": "Retry", "testing": "Testing", "test_connection": "Test connection", "connection_title": "Check the connection", "connection_description": "We will make one safe request to confirm your provider can answer.", "connection_success": "Connection looks good.", "chat_description": "Send one message so your companion can answer. On that first successful reply, onboarding is complete.", "chat_placeholder": "Say hello…", "send": "Send",
             "steps": { "language": "Language", "character": "Character", "provider": "Provider", "connection-test": "Connection", "chat": "First chat" },
             "titles": { "language": "Choose your language", "character": "Choose a companion", "provider": "Connect your provider", "connection-test": "Check the connection", "chat": "Send your first message" },
-            "descriptions": { "language": "Use Kokoro in the language that feels natural to you.", "character": "Pick the character whose voice and presence you want to meet first.", "provider": "Set only the endpoint, model, and key needed to get a reply.", "connection-test": "Confirm the provider responds before sending a chat turn.", "chat": "One successful reply completes setup." },
+            "descriptions": { "language": "Use PawChan in the language that feels natural to you.", "character": "Pick the character whose voice and presence you want to meet first.", "provider": "Set only the endpoint, model, and key needed to get a reply.", "connection-test": "Confirm the provider responds before sending a chat turn.", "chat": "One successful reply completes setup." },
             "provider": { "custom": "Custom endpoint", "provider_type": "Provider", "openai": "OpenAI-Compatible", "ollama": "Ollama (local)", "preset": "Preset", "endpoint": "Endpoint", "api_key": "API key", "model": "Model", "discover": "Discover models", "discovering": "Discovering", "testing": "Testing", "test": "Test connection", "test_success": "Connection test passed", "save": "Save provider", "saving": "Saving" },
             "edit_provider": "Edit provider",
             "errors": { "provider_save": "We couldn't save this provider. Check the endpoint, model, and key, then retry.", "character_activate": "We couldn't activate this character. Check the character package and retry.", "connection_failed": "We couldn't reach this provider. Check the endpoint, model, and key, then retry.", "chat_failed": "We couldn't send that message. Check the provider connection and retry.", "model_discovery": "We couldn't discover models from this provider. Check the endpoint and key, then retry." }

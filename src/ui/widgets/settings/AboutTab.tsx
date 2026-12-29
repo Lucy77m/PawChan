@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, ExternalLink, Github, Loader2, RefreshCw, Send, Tag, Users } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, Github, Loader2, RefreshCw, Tag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { clsx } from "clsx";
 import { distribution } from "@/lib/distribution";
@@ -8,11 +8,13 @@ import { getEngineInfo } from "../../../lib/kokoro-bridge";
 import { sectionHeadingClasses } from "../../styles/settings-primitives";
 import logoUrl from "../../../../src-tauri/icons/128x128@2x.png";
 
-const GITHUB_REPO_URL = "https://github.com/chyinan/Kokoro-Engine";
-const GITHUB_RELEASES_URL = `${GITHUB_REPO_URL}/releases`;
-const GITHUB_LATEST_RELEASE_API = "https://api.github.com/repos/chyinan/Kokoro-Engine/releases/latest";
-const QQ_GROUP_URL = "https://qm.qq.com/q/V8ljISeAUM";
-const TELEGRAM_URL = "https://t.me/+U39dgiUspCo2NDNh";
+const CREDITS = [
+    { repo: "chyinan/Kokoro-Engine", name: "Kokoro Engine", role: "credit_base" },
+    { repo: "ChanceYu/CoPet", name: "CoPet", role: "credit_design" },
+    { repo: "meet447/Meuxe", name: "Meuxe", role: "credit_design" },
+    { repo: "lokicorvus/crosspet", name: "CrossPet", role: "credit_design_code" },
+    { repo: "Lucy77m/FEIXUE", name: "FEIXUE", role: "credit_predecessor" },
+] as const;
 const LIVE2D_SAMPLE_TERMS_URL = "https://www.live2d.com/en/learn/sample/model-terms/";
 const VROID_SAMPLE_TERMS_URL = "https://vroid.pixiv.help/hc/ja/articles/4402394424089-AvatarSample-A-Z";
 
@@ -71,7 +73,7 @@ export async function openExternalUrl(url: string): Promise<void> {
     }
 }
 
-function CommunityUpdates({ currentVersion }: { currentVersion: string }) {
+function CommunityUpdates({ currentVersion, releaseRepo }: { currentVersion: string; releaseRepo: string }) {
     const { t, i18n } = useTranslation();
     const [release, setRelease] = useState<GithubRelease | null>(null);
     const [requestStatus, setRequestStatus] = useState<UpdateRequestStatus>("idle");
@@ -83,7 +85,7 @@ function CommunityUpdates({ currentVersion }: { currentVersion: string }) {
         setRelease(null);
 
         try {
-            const response = await fetch(GITHUB_LATEST_RELEASE_API, {
+            const response = await fetch(`https://api.github.com/repos/${releaseRepo}/releases/latest`, {
                 headers: {
                     Accept: "application/vnd.github+json",
                 },
@@ -149,7 +151,7 @@ function CommunityUpdates({ currentVersion }: { currentVersion: string }) {
 
                 <button
                     type="button"
-                    onClick={() => void openExternalUrl(release?.html_url ?? GITHUB_RELEASES_URL)}
+                    onClick={() => void openExternalUrl(release?.html_url ?? `https://github.com/${releaseRepo}/releases`)}
                     className="inline-flex items-center gap-2 rounded-md border border-[var(--color-border)] px-4 py-2 text-sm text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
                 >
                     <ExternalLink size={15} strokeWidth={1.5} />
@@ -191,7 +193,8 @@ function CommunityUpdates({ currentVersion }: { currentVersion: string }) {
     );
 }
 
-export default function AboutTab() {
+/** `releaseRepo` stays unset until PawChan publishes releases, so nobody is offered an upstream build. */
+export default function AboutTab({ releaseRepo }: { releaseRepo?: string }) {
     const { t } = useTranslation();
     const [currentVersion, setCurrentVersion] = useState("");
 
@@ -215,7 +218,7 @@ export default function AboutTab() {
                     />
                 </div>
                 <h3 className="font-heading text-xl font-bold tracking-wider text-[var(--color-text-primary)]">
-                    Kokoro Engine
+                    PawChan
                 </h3>
                 <div className="mt-1 text-xs text-[var(--color-text-muted)]">
                     {t("settings.about.current_version", { version: versionLabel })}
@@ -223,26 +226,25 @@ export default function AboutTab() {
             </div>
 
             <div className="settings-section">
-                <h3 className={sectionHeadingClasses}>{t("settings.about.links_title")}</h3>
+                <h3 className={sectionHeadingClasses}>{t("settings.about.credits_title")}</h3>
+                <p className="mb-3 text-xs leading-relaxed text-[var(--color-text-muted)]">
+                    {t("settings.about.credits_desc")}
+                </p>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3">
-                    {[
-                        { url: GITHUB_REPO_URL, icon: Github, title: t("settings.about.github"), description: t("settings.about.github_desc") },
-                        { url: TELEGRAM_URL, icon: Send, title: t("settings.about.telegram"), description: t("settings.about.telegram_desc") },
-                        { url: QQ_GROUP_URL, icon: Users, title: t("settings.about.qq_group"), description: "810398532" },
-                    ].map(({ url, icon: Icon, title, description }) => (
+                    {CREDITS.map(({ repo, name, role }) => (
                         <button
-                            key={url}
+                            key={repo}
                             type="button"
-                            onClick={() => void openExternalUrl(url)}
+                            onClick={() => void openExternalUrl(`https://github.com/${repo}`)}
                             className="flex min-h-[74px] items-center gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface-soft)] px-4 py-3 text-left transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
                         >
-                            <Icon size={20} strokeWidth={1.5} className="shrink-0" />
+                            <Github size={20} strokeWidth={1.5} className="shrink-0" />
                             <span className="min-w-0 flex-1">
                                 <span className="block text-sm font-heading font-semibold text-[var(--color-text-primary)]">
-                                    {title}
+                                    {name}
                                 </span>
                                 <span className="mt-1 block text-xs text-[var(--color-text-muted)]">
-                                    {description}
+                                    {t(`settings.about.${role}`)}
                                 </span>
                             </span>
                             <ExternalLink size={14} strokeWidth={1.5} className="shrink-0 text-[var(--color-text-muted)]" />
@@ -260,8 +262,12 @@ export default function AboutTab() {
                     <p className="text-xs leading-relaxed text-[var(--color-text-muted)]">
                         {t("settings.about.steam_updates")}
                     </p>
+                ) : releaseRepo ? (
+                    <CommunityUpdates currentVersion={currentVersion} releaseRepo={releaseRepo} />
                 ) : (
-                    <CommunityUpdates currentVersion={currentVersion} />
+                    <p className="text-xs leading-relaxed text-[var(--color-text-muted)]">
+                        {t("settings.about.no_releases")}
+                    </p>
                 )}
             </div>
 

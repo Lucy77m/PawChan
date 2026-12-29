@@ -38,7 +38,6 @@ it("edits the existing drafts and opens only fixed destinations on request", asy
         expect(navigate).toHaveBeenCalledWith("api");
         expect(vi.mocked(openExternalUrl).mock.calls).toEqual([
             ["https://help.steampowered.com/"],
-            ["https://github.com/chyinan/Kokoro-Engine/issues/new"],
         ]);
     } finally {
         act(() => root.unmount());

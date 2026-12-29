@@ -84,7 +84,7 @@ function CodexRuntimeStatus() {
       </div>
       <p className="text-[9px] text-[var(--color-text-muted)]">
         {t("settings.api.codex_runtime.privacy", {
-          defaultValue: "Kokoro does not read or store Codex credentials. Requests use a read-only, ephemeral Codex app-server thread.",
+          defaultValue: "PawChan does not read or store Codex credentials. Requests use a read-only, ephemeral Codex app-server thread.",
         })}
       </p>
     </div>

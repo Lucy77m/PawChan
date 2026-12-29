@@ -114,7 +114,7 @@ function Welcome({ onLanguageSelect, onProviderChange, providerSetup, onDismiss,
     <div data-welcome className="pointer-events-none fixed inset-0 z-[140] flex items-end p-4 md:items-center md:pl-[4vw]">
       <section className="pointer-events-auto max-h-[88dvh] w-full overflow-y-auto rounded-3xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-6 text-sm text-[var(--color-text-primary)] shadow-2xl md:w-[31vw] md:max-w-sm">
         <div className="flex items-center justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
-          <span className="flex items-center gap-2"><Sparkles size={15} />Kokoro</span>
+          <span className="flex items-center gap-2"><Sparkles size={15} />PawChan</span>
           <label className="flex min-w-0 items-center gap-1"><Languages size={14} />
             <Select ariaLabel={label("language")} value={language} className="min-w-32"
               onChange={value => void i18n.changeLanguage(value)}

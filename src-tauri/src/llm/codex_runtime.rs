@@ -887,7 +887,7 @@ impl CodexAppServer {
                 "result": {
                     "contentItems": [{
                         "type": "inputText",
-                        "text": "Kokoro is handling this tool call in its host tool loop."
+                        "text": "PawChan is handling this tool call in its host tool loop."
                     }],
                     "success": false
                 }
@@ -921,7 +921,7 @@ impl CodexAppServer {
                 "id": id,
                 "error": {
                     "code": -32601,
-                    "message": "Kokoro does not expose this Codex app-server capability"
+                    "message": "PawChan does not expose this Codex app-server capability"
                 }
             })
         };

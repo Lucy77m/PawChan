@@ -2,113 +2,63 @@
   <a href="README.md">简体中文</a> | <a href="README_ZH-TW.md">繁體中文</a> | <a href="README_EN.md">English</a> | <a href="README_JA.md">日本語</a> | <a href="README_KO.md">한국어</a> | <a href="README_RU.md">Русский</a>
 </div>
 
-<br/>
-
 <p align="center">
-  <img src="pictures/Poster_Girl.png" alt="Kokoro Engine banner" width="100%" />
+  <img src="logo.png" alt="PawChan" width="160" />
 </p>
 
-<h1 align="center">Kokoro Engine</h1>
-<p align="center"><strong>모습, 목소리, 장기 기억을 가진 AI 캐릭터를 데스크톱에서 실행합니다.</strong></p>
+<h1 align="center">PawChan</h1>
+<p align="center"><strong>AI 코딩 도구로 일하는 동안 곁을 지키는 데스크톱 친구.</strong></p>
 
 <p align="center">
-  <a href="https://t.me/+U39dgiUspCo2NDNh"><img src="https://img.shields.io/badge/Telegram-Community-26A5E4?logo=telegram&logoColor=white" alt="Telegram community" /></a>
   <img src="https://img.shields.io/badge/License-MIT-2EA44F" alt="MIT License" />
 </p>
 
-<p align="center">
-  <a href="https://github.com/chyinan/Kokoro-Engine/releases"><strong>릴리스 다운로드</strong></a> ·
-  <a href="https://chyinan.github.io/Kokoro-Engine/ko/">사용 설명서</a> ·
-  <a href="docs/troubleshooting.md">문제 해결</a> ·
-  <a href="docs/architecture.md">아키텍처</a> ·
-  <a href="#-기여하기">기여하기</a>
-</p>
+PawChan은 [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine)(MIT)을 바탕으로 한 독립 프로젝트입니다. PawChan 문제를 원본 프로젝트에 신고하지 마세요.
 
----
+## PawChan으로 할 수 있는 일
 
-## Kokoro로 할 수 있는 일
-
-- **Kokoro**(Live2D)와 **Tsumugi**(VRM) 중에서 선택하거나 캐릭터 카드를 가져오세요. 캐릭터마다 대화와 기억이 따로 저장됩니다.
-- 글이나 음성으로 대화하고 사진을 공유하세요. 작업할 때는 데스크톱 펫과 함께할 수 있어요.
-- 설정의 탐색 탭에서 캐릭터와 테마를 내려받고 함께 쓰는 일기나 집중 타이머 같은 모드를 추가하세요.
+- **함께 코딩하기**: Claude Code, Codex, Antigravity, DeepSeek Harness의 진행 상황에 따라 펫의 표정과 상태가 바뀝니다. Harness 설정 페이지에서 설치하거나 되돌릴 수 있고, 변경 전에 백업합니다.
+- **데스크톱에서 승인하기**: Claude Code가 권한을 요청하면 펫 옆 카드에서 허용이나 거부를 선택하세요. PawChan이 꺼져 있거나 시간이 초과되어도 원래 도구는 그대로 동작합니다.
+- **대화 엔진 고르기**: 로컬 모델, 클라우드 서비스 또는 컴퓨터에 설치된 ACP Agent와 글이나 음성으로 대화하세요.
+- **우리의 노트**: 원하면 기억과 매일의 일을 읽기 쉬운 Markdown으로 남길 수 있습니다. 파일에서 고친 내용은 확인한 뒤에만 반영됩니다.
+- **마음에 드는 캐릭터 고르기**: 내장 VRM·Live2D 캐릭터를 쓰거나, 저작자 표시와 라이선스를 확인하고 캐릭터 카드와 커뮤니티 캐릭터를 가져오세요.
 
 ## 🚀 빠른 시작
 
-처음 실행할 때 API 키 없이 데모 대화를 체험할 수 있습니다. 자유롭게 대화하려면 설정에서 로컬 모델이나 클라우드 서비스에 연결하세요.
+아직 공개 설치 파일이 없어 지금은 소스에서 실행해야 합니다. Node 24+와 Rust stable을 준비한 뒤 실행하세요.
 
-## 📸 UI 스크린샷
+```bash
+npm install
+npm run tauri:dev
+```
 
-<div align="center">
-  <img src="pictures/Homepage.png" alt="Homepage" width="800" />
-  <p><em>메인 화면</em></p>
-  <img src="pictures/Settings.png" alt="캐릭터 외형 설정" width="800" />
-  <p><em>캐릭터 외형 설정</em></p>
-</div>
+Live2D Cubism Core는 직접 라이선스를 받아 넣어야 합니다. [빌드 안내](docs/desktop-build.md)를 참고하세요.
 
-## 🤝 기여하기
+아직 개발 중이며 주로 Windows에서 확인했습니다. Codex, Antigravity, DeepSeek Harness, ACP Agent는 모의 프로그램으로만 테스트했고 macOS와 Linux는 테스트하지 않았습니다.
 
-[소스 빌드](docs/desktop-build.md) · [VRM 및 립싱크](docs/vrm.md) · [모드 제작](docs/creating-mod-packages.md) · [기여하기](.github/CONTRIBUTING.md)
+## 📚 문서
 
-## 💬 커뮤니티
+[소스 빌드](docs/desktop-build.md) · [VRM 및 립싱크](docs/vrm.md) · [모드 제작](docs/creating-mod-packages.md) · [문제 해결](docs/troubleshooting.md) · [PawChan 설계 문서(중국어)](docs/pawchan/README.md)
 
-👉 [**Kokoro Engine 공식 Telegram 그룹**](https://t.me/+U39dgiUspCo2NDNh)
+일부 문서는 원본 프로젝트에서 가져왔으며, 문서 속 Kokoro Engine은 PawChan의 기반을 뜻합니다.
 
-👉 [**Kokoro Engine 공식 QQ 그룹: 810398532**](https://qm.qq.com/q/V8ljISeAUM)
+## 🎉 감사의 말
 
-## ❤️ 후원
+- [**chyinan/Kokoro-Engine**](https://github.com/chyinan/Kokoro-Engine): 기반 코드, MIT. chyinan과 [모든 기여자](https://github.com/chyinan/Kokoro-Engine/graphs/contributors)에게 감사드립니다
+- [**ChanceYu/CoPet**](https://github.com/ChanceYu/CoPet): 로컬 서비스, 여러 도구 연결, 안전한 백업의 디자인 참고, MIT
+- [**meet447/Meuxe**](https://github.com/meet447/Meuxe): ACP 대화, Markdown 기억, 이유 있는 감정, 화면 스타일의 디자인 참고, MIT
+- [**lokicorvus/crosspet**](https://github.com/lokicorvus/crosspet): DeepSeek Harness 플러그인과 모델별 캐릭터 전환 참고. 코드는 MIT이며 캐릭터 소재는 사용하지 않음
+- [**Lucy77m/FEIXUE**](https://github.com/Lucy77m/FEIXUE): PawChan의 이전 프로젝트, MIT
 
-👉 [**후원 방법 / Sponsor**](SPONSOR.md)
-
-## 🎉 특별 감사
-
-Kokoro Engine에 기여해 주신 모든 분들께 감사드립니다.
-
-<table align="center">
-  <tr>
-    <td align="center">
-      <a href="https://github.com/aegbirou">
-        <img src="https://github.com/aegbirou.png?size=120" alt="@aegbirou" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@aegbirou</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/Initsnow">
-        <img src="https://avatars.githubusercontent.com/u/79002121?s=96&v=4" alt="@Initsnow" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@Initsnow</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/huwany1">
-        <img src="https://avatars.githubusercontent.com/u/154432693?v=4" alt="@huwany1" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@huwany1</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/classical-coderrr">
-        <img src="https://avatars.githubusercontent.com/u/153351622?v=4" alt="@classical-coderrr" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@classical-coderrr</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/xilingjie">
-        <img src="https://avatars.githubusercontent.com/u/215126570?v=4" alt="@xilingjie" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@xilingjie</sub>
-    </td>
-  </tr>
-</table>
-
+전체 저작자 표시는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 참고하세요.
 
 ## 📄 라이선스
 
 **Tsumugi** (VRM) · [AvatarSample_A — VRoid Project, pixiv Inc.](src-tauri/resources/vrm/NOTICE.md) · [모델 라이선스](https://vroid.pixiv.help/hc/ja/articles/4402394424089-AvatarSample-A-Z)
 
 핵심 코드는 **MIT License**를 따릅니다.
+
+원본 코드의 저작권은 chyinan에게 있습니다. [LICENSE](LICENSE)를 참고하세요.
 
 ### ⚠️ Live2D Cubism SDK 고지
 
@@ -130,11 +80,5 @@ Kokoro Engine에 기여해 주신 모든 분들께 감사드립니다.
 
 ---
 
-**Kokoro Engine** is an open-source project.
+**PawChan** is an open-source project.
 Live2D is a registered trademark of Live2D Inc.
-
-## Star History
-
-<a href="https://www.star-history.com/?type=date&repos=chyinan%2FKokoro-Engine">
- <img alt="Star History Chart" src="pictures/StarHistory.png" width="100%" />
-</a>

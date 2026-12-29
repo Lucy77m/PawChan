@@ -26,7 +26,7 @@ export function useModBackup() {
     try {
       const filePath = await save({
         defaultPath: `kokoro-backup-${new Date().toISOString().slice(0, 10)}.kokoro`,
-        filters: [{ name: 'Kokoro Backup', extensions: ['kokoro'] }],
+        filters: [{ name: 'PawChan Backup', extensions: ['kokoro'] }],
       });
       if (!filePath) {
         setBackupStatus({ phase: "idle" });
@@ -50,7 +50,7 @@ export function useModBackup() {
     try {
       const selected = await open({
         multiple: false,
-        filters: [{ name: 'Kokoro Backup', extensions: ['kokoro'] }],
+        filters: [{ name: 'PawChan Backup', extensions: ['kokoro'] }],
       });
       if (!selected) return;
       const filePath = Array.isArray(selected) ? selected[0] : selected;

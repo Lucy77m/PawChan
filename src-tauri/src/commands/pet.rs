@@ -441,7 +441,7 @@ pub async fn show_pet_window(app: tauri::AppHandle) -> Result<(), KokoroError> {
         };
 
         let win = tauri::WebviewWindowBuilder::new(&app, "pet", url)
-            .title("Kokoro Pet")
+            .title("PawChan Pet")
             .inner_size(w as f64, h as f64)
             .decorations(false)
             .transparent(true)

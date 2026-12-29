@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Kokoro Engine",
+  "productName": "PawChan",
   "version": "0.5.1",
   "identifier": "com.chyin.kokoro",
   "build": {
@@ -13,7 +13,7 @@
     "macOSPrivateApi": true,
     "windows": [
       {
-        "title": "Kokoro Engine",
+        "title": "PawChan",
         "backgroundColor": "#101321",
         "visible": false,
         "width": 1280,

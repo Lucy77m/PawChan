@@ -30,7 +30,7 @@ pub(super) fn report_profile_lock_error(error: &std::io::Error) {
             catalog["startup"][key].as_str().unwrap().to_owned()
         });
         rfd::MessageDialog::new()
-            .set_title("Kokoro Engine")
+            .set_title("PawChan")
             .set_description(messages.join("\n\n"))
             .set_level(rfd::MessageLevel::Error)
             .show();

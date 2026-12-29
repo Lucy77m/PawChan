@@ -2,113 +2,63 @@
   <a href="README.md">简体中文</a> | <a href="README_ZH-TW.md">繁體中文</a> | <a href="README_EN.md">English</a> | <a href="README_JA.md">日本語</a> | <a href="README_KO.md">한국어</a> | <a href="README_RU.md">Русский</a>
 </div>
 
-<br/>
-
 <p align="center">
-  <img src="pictures/Poster_Girl.png" alt="Kokoro Engine banner" width="100%" />
+  <img src="logo.png" alt="PawChan" width="160" />
 </p>
 
-<h1 align="center">Kokoro Engine</h1>
-<p align="center"><strong>Run an AI character on your desktop with a body, voice, and long-term memory.</strong></p>
+<h1 align="center">PawChan</h1>
+<p align="center"><strong>A desktop companion that keeps you company while you work with AI coding tools.</strong></p>
 
 <p align="center">
-  <a href="https://t.me/+U39dgiUspCo2NDNh"><img src="https://img.shields.io/badge/Telegram-Community-26A5E4?logo=telegram&logoColor=white" alt="Telegram community" /></a>
   <img src="https://img.shields.io/badge/License-MIT-2EA44F" alt="MIT License" />
 </p>
 
-<p align="center">
-  <a href="https://github.com/chyinan/Kokoro-Engine/releases"><strong>Download release</strong></a> ·
-  <a href="https://chyinan.github.io/Kokoro-Engine/en/">User guide</a> ·
-  <a href="docs/troubleshooting.md">Troubleshooting</a> ·
-  <a href="docs/architecture.md">Architecture</a> ·
-  <a href="#-contributing">Contributing</a>
-</p>
+PawChan is an independent project based on [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine) (MIT). Please don't report PawChan issues upstream.
 
----
+## What you can do with PawChan
 
-## What you can do with Kokoro
-
-- Choose **Kokoro** (Live2D) or **Tsumugi** (VRM), or import a character card. Each character keeps separate conversations and memories.
-- Chat by text or voice, share images, or keep a desktop pet beside your work.
-- Open **Settings → Tools & extensions → Explore** for characters, themes and MODs such as the shared journal and focus timer.
+- **Code together:** the pet's expression and status follow Claude Code, Codex, Antigravity and DeepSeek Harness. Install or restore each connection from the Harness settings page; existing settings are backed up first.
+- **Approve from the desktop:** when Claude Code asks for permission, choose Allow or Deny on a card beside the pet. If PawChan is closed or times out, the tool carries on as usual.
+- **Pick the brain:** chat by text or voice with a local model, a cloud provider, or an ACP agent installed on your computer.
+- **Our notebook:** optionally keep memories and daily moments as readable Markdown. Your edits are written back only after you confirm them.
+- **Choose your character:** use the bundled VRM and Live2D characters, or import character cards and community characters after reviewing their credits and license.
 
 ## 🚀 Quick start
 
-Try the first-run demo without an API key. For open-ended chat, connect a local model or cloud provider in **Settings → Models & API**.
+There is no public installer yet, so PawChan runs from source for now. Install Node 24+ and stable Rust, then run:
 
-## 📸 UI screenshots
+```bash
+npm install
+npm run tauri:dev
+```
 
-<div align="center">
-  <img src="pictures/Homepage.png" alt="Homepage" width="800" />
-  <p><em>Main screen</em></p>
-  <img src="pictures/Settings.png" alt="Character appearance settings" width="800" />
-  <p><em>Character appearance settings</em></p>
-</div>
+You need to obtain Live2D Cubism Core under its own license. See the [build guide](docs/desktop-build.md).
 
-## 🤝 Contributing
+PawChan is still in development and has mainly been checked on Windows. Codex, Antigravity, DeepSeek Harness and ACP agents have only been tested with simulated programs; macOS and Linux have not been tested.
 
-[Build from source](docs/desktop-build.md) · [VRM and lip sync](docs/vrm.md) · [Create a MOD](docs/creating-mod-packages.md) · [Contributing](.github/CONTRIBUTING.md)
+## 📚 Documentation
 
-## 💬 Community
+[Build from source](docs/desktop-build.md) · [VRM and lip sync](docs/vrm.md) · [Create a MOD](docs/creating-mod-packages.md) · [Troubleshooting](docs/troubleshooting.md) · [PawChan design docs (Chinese)](docs/pawchan/README.md)
 
-👉 [**Kokoro Engine official Telegram group**](https://t.me/+U39dgiUspCo2NDNh)
+Some of these documents come from upstream, where Kokoro Engine means the base PawChan is built on.
 
-👉 [**Kokoro Engine official QQ group: 810398532**](https://qm.qq.com/q/V8ljISeAUM)
+## 🎉 Credits
 
-## ❤️ Sponsor
+- [**chyinan/Kokoro-Engine**](https://github.com/chyinan/Kokoro-Engine) — Code base, MIT. Thanks to chyinan and [all contributors](https://github.com/chyinan/Kokoro-Engine/graphs/contributors)
+- [**ChanceYu/CoPet**](https://github.com/ChanceYu/CoPet) — Design reference for the local service, multi-tool connections and safe backups, MIT
+- [**meet447/Meuxe**](https://github.com/meet447/Meuxe) — Design reference for ACP chat, Markdown memory, moods with a cause and the interface style, MIT
+- [**lokicorvus/crosspet**](https://github.com/lokicorvus/crosspet) — Reference for the DeepSeek Harness plugin and switching characters by model; MIT code only, none of its character art
+- [**Lucy77m/FEIXUE**](https://github.com/Lucy77m/FEIXUE) — PawChan's predecessor, MIT
 
-👉 [**Sponsorship options / Sponsor**](SPONSOR.md)
-
-## 🎉 Special Thanks
-
-Special thanks to all contributors for their contributions to Kokoro Engine.
-
-<table align="center">
-  <tr>
-    <td align="center">
-      <a href="https://github.com/aegbirou">
-        <img src="https://github.com/aegbirou.png?size=120" alt="@aegbirou" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@aegbirou</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/Initsnow">
-        <img src="https://avatars.githubusercontent.com/u/79002121?s=96&v=4" alt="@Initsnow" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@Initsnow</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/huwany1">
-        <img src="https://avatars.githubusercontent.com/u/154432693?v=4" alt="@huwany1" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@huwany1</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/classical-coderrr">
-        <img src="https://avatars.githubusercontent.com/u/153351622?v=4" alt="@classical-coderrr" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@classical-coderrr</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/xilingjie">
-        <img src="https://avatars.githubusercontent.com/u/215126570?v=4" alt="@xilingjie" width="88" height="88" />
-      </a>
-      <br />
-      <sub>@xilingjie</sub>
-    </td>
-  </tr>
-</table>
-
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full attribution.
 
 ## 📄 License
 
 **Tsumugi** (VRM) · [AvatarSample_A — VRoid Project, pixiv Inc.](src-tauri/resources/vrm/NOTICE.md) · [Model license](https://vroid.pixiv.help/hc/ja/articles/4402394424089-AvatarSample-A-Z)
 
 Core project code is licensed under **MIT License**.
+
+Upstream code is copyright chyinan; see [LICENSE](LICENSE).
 
 ### ⚠️ Live2D Cubism SDK notice
 
@@ -130,11 +80,5 @@ Credits: Illustration: Kani Biimu / Modeling: Live2D. Do not modify Hiyori Momos
 
 ---
 
-**Kokoro Engine** is an open-source project.
+**PawChan** is an open-source project.
 Live2D is a registered trademark of Live2D Inc.
-
-## Star History
-
-<a href="https://www.star-history.com/?type=date&repos=chyinan%2FKokoro-Engine">
- <img alt="Star History Chart" src="pictures/StarHistory.png" width="100%" />
-</a>

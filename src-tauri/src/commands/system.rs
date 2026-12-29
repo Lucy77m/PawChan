@@ -56,7 +56,7 @@ pub struct SystemStatus {
 #[specta::specta]
 pub fn get_engine_info() -> EngineInfo {
     EngineInfo {
-        name: "Kokoro Engine".to_string(),
+        name: "PawChan".to_string(),
         version: env!("CARGO_PKG_VERSION").to_string(),
         platform: std::env::consts::OS.to_string(),
         distribution: crate::distribution::CURRENT,

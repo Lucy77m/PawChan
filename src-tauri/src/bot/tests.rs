@@ -57,7 +57,7 @@ async fn webhook_transport_keeps_authentication_when_chat_is_unavailable() {
         .unwrap();
     assert_eq!(
         serde_json::from_slice::<Value>(&body).unwrap(),
-        json!({"error": "Kokoro Engine chat is unavailable."}),
+        json!({"error": "PawChan chat is unavailable."}),
     );
     runtime.stop_platform("webhook").await.unwrap();
     assert!(!runtime.is_http_running().await);

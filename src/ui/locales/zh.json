@@ -23,7 +23,7 @@
         "pet": "把角色放到桌面上陪你工作。设置显示快捷键，想暂时收起角色时按一下即可。",
         "privacy": "查看语音、画面和对话数据会去哪里。点击对应功能的入口就能检查具体设置。",
         "backup": "换电脑前先导出备份。恢复时先核对角色对应关系，自定义模型原文件也请单独保留。",
-        "about": "这里可以查看引擎版本和更新方式。以后在任意设置页点问号，就能从那一页继续导览。",
+        "about": "这里可以查看版本和更新方式。以后在任意设置页点问号，就能从那一页继续导览。",
         "notebook": "回看一起度过的日子，留张小纸条；也可以把记忆存成 Markdown 文件。"
     },
     "providerNames": {"qwen": "通义千问（国内）", "ark": "火山方舟（豆包）", "zhipu": "智谱 GLM", "siliconflow": "硅基流动（国内）", "moonshot": "Kimi（国内）", "moonshot-global": "Kimi（国际）", "qwen-global": "通义千问（国际）", "siliconflow-global": "硅基流动（国际）"},
@@ -240,8 +240,8 @@
     }
   },
     "startup": {
-        "profile_in_use": "另一份 Kokoro Engine 正在使用这份数据。请先退出，再切换版本。",
-        "profile_unavailable": "打开 Kokoro Engine 数据目录失败，请检查目录权限。"
+        "profile_in_use": "另一份 PawChan 正在使用这份数据。请先退出，再切换版本。",
+        "profile_unavailable": "打开 PawChan 数据目录失败，请检查目录权限。"
     },
     "common": {
         "actions": {
@@ -316,8 +316,7 @@
         "privacy": {
             "apply": "保存后生效。这里管理自动采集，手动录音和发送附件由你单独操作。",
             "feedback": "遇到不当回复？",
-            "route": "第三方模型的输出可向对应服务商反馈。本地模型可停止使用或更换。涉嫌违法的内容可通过 Steam 举报。若 Kokoro 审核漏拦或误拦，可向项目反馈。链接仅打开页面，不附带对话。公开反馈请勿粘贴隐私、密钥或原始违规内容。",
-            "issue": "反馈应用问题（公开）",
+            "route": "第三方模型的输出可向对应服务商反馈。本地模型可停止使用或更换。涉嫌违法的内容可通过 Steam 举报。链接仅打开页面，不附带对话。公开反馈请勿粘贴隐私、密钥或原始违规内容。",
             "mods": "Steam 版使用独立模组目录，仅加载无需权限的主题和布局，不运行模组脚本或自定义网页。",
             "importAvatar": "请在「角色形象」中选择 VRM，打开「模型库」导入。"
         },
@@ -380,7 +379,7 @@
             "jailbreak": "破限提示词",
             "backup": "备份与恢复",
             "pet": "桌宠",
-            "about": "关于引擎",
+            "about": "关于 PawChan",
             "harness": "Harness 接入",
             "notebook": "我们的小本子"
         },
@@ -389,17 +388,18 @@
             "description": "选择界面语言"
         },
         "about": {
-            "logo_alt": "Kokoro Engine 标志",
+            "logo_alt": "PawChan 标志",
             "current_version": "当前版本：{{version}}",
             "version_unknown": "未知版本",
-            "links_title": "项目链接",
-            "github": "GitHub 仓库",
-            "github_desc": "查看源码、议题和文档",
-            "telegram": "Telegram 社群",
-            "qq_group": "QQ 官方讨论群",
-            "telegram_desc": "加入官方讨论群",
+            "credits_title": "致谢与来源",
+            "credits_desc": "PawChan 是基于 Kokoro Engine（MIT）改造的独立项目，并参考了下列开源项目。问题和建议请不要反馈给上游。",
+            "credit_base": "代码底座，MIT",
+            "credit_design": "设计参考，MIT",
+            "credit_design_code": "设计参考，代码 MIT",
+            "credit_predecessor": "前身项目，MIT",
             "updates_title": "版本更新",
             "updates_desc": "检查 GitHub Releases，确认是否有新版本可用。",
+            "no_releases": "PawChan 还没有公开发布的版本，所以暂时没有更新可查。",
             "steam_updates": "此版本由 Steam 管理更新。",
             "steam_moderation": "本机通过语义匹配审核文本，流式回复整轮审核通过后才会显示。审核可能误判或漏判。根据你启用的功能，模型服务商可能收到对话、你选择分享的屏幕或相机画面，以及语音。",
             "model_credits": "原画 Kani Biimu · 建模 Live2D",
@@ -459,7 +459,7 @@
                 "authentication": "认证",
                 "provider": "Provider",
                 "managed_by_codex": "由 Codex 管理",
-                "privacy": "Kokoro 不读取或保存 Codex 凭据；请求使用只读、临时的 Codex app-server thread。",
+                "privacy": "PawChan 不读取或保存 Codex 凭据；请求使用只读、临时的 Codex app-server thread。",
                 "model_override": "模型覆盖（可选）",
                 "model_placeholder": "使用 Codex 配置",
                 "available_models": "可用模型"
@@ -497,7 +497,7 @@
             },
             "emotion": {
                 "label": "情绪系统",
-                "desc": "使用本地 ONNX 模型从 Kokoro 的最终回复中识别回复后的情绪状态。"
+                "desc": "使用本地 ONNX 模型从 PawChan 的最终回复中识别回复后的情绪状态。"
             },
             "system_llm": {
                 "title": "系统 LLM (意图解析)",
@@ -826,7 +826,7 @@
                 "loading": "导出中...",
                 "success": "已导出「{{name}}」。",
                 "error": "无法导出「{{name}}」：{{error}}",
-                "hint": "导出的压缩包会包含模型文件以及 Kokoro 的 cue 映射。"
+                "hint": "导出的压缩包会包含模型文件以及 PawChan 的 cue 映射。"
             },
             "gaze_tracking": {
                 "label": "视线跟随",
@@ -1326,7 +1326,7 @@
             "desc": "通过模型上下文协议 (MCP) 连接外部工具",
             "native_loop": {
                 "title": "工具循环",
-                "desc": "限制 Kokoro 在单次回复中可进行的工具调用续写轮次。",
+                "desc": "限制 PawChan 在单次回复中可进行的工具调用续写轮次。",
                 "max_rounds": "最大工具轮次"
             },
             "builtin_tools": {
@@ -1344,7 +1344,7 @@
                 "disable": "禁用工具",
                 "groups": {
                     "builtin": "内置工具",
-                    "builtin_desc": "Kokoro 内置工具",
+                    "builtin_desc": "PawChan 内置工具",
                     "unnamed_mcp": "未命名 MCP 服务",
                     "mcp_server": "MCP 服务",
                     "count": "{{count}} 个工具"
@@ -1379,7 +1379,7 @@
                     },
                     "generate_image": {
                         "label": "生成图片",
-                        "description": "根据用户请求生成图片，并在 Kokoro Engine 客户端中显示。"
+                        "description": "根据用户请求生成图片，并在 PawChan 客户端中显示。"
                     },
                     "search_memory": {
                         "label": "搜索记忆",
@@ -1687,7 +1687,7 @@
         }
     },
     "header": {
-        "title": "KOKORO 引擎",
+        "title": "PawChan",
         "status": {
             "online": "在线",
             "offline": "离线"
@@ -1802,9 +1802,9 @@
             "group_placeholder": "群 OpenID",
             "authorization": {
                 "title": "允许这个 QQ 账号吗？",
-                "description": "检测到一个尚未授权的 QQ 用户正在向 Kokoro 发送私聊消息。",
+                "description": "检测到一个尚未授权的 QQ 用户正在向 PawChan 发送私聊消息。",
                 "group_title": "允许这个 QQ 群吗？",
-                "group_description": "检测到一个尚未授权的 QQ 群正在 @Kokoro。",
+                "group_description": "检测到一个尚未授权的 QQ 群正在 @PawChan。",
                 "openid": "用户 OpenID",
                 "group_openid": "群 OpenID",
                 "security_note": "允许后，该账号会加入 QQ 用户白名单，并自动继续处理刚才的第一条消息。",
@@ -1879,7 +1879,7 @@
             "hello": "你好",
             "reply": "你好呀！刚才还在想，我们的第一句话会是什么呢。",
             "ask": "以后怎么找你？",
-            "answer": "打开 Kokoro，我就在这里。接上模型，我们就能聊你喜欢的事啦。",
+            "answer": "打开 PawChan，我就在这里。接上模型，我们就能聊你喜欢的事啦。",
             "local": "连接本地模型",
             "cloud": "使用云端服务",
             "later": "稍后设置",

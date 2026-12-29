@@ -554,7 +554,7 @@ async fn handle_command(
 
     match cmd {
         "/start" => {
-            let text = "Kokoro Engine — Telegram Bridge\n\n\
+            let text = "PawChan — Telegram Bridge\n\n\
                 Commands:\n\
                 /continue — Resume the desktop conversation\n\
                 /new — Start a fresh conversation\n\
@@ -799,9 +799,9 @@ async fn reply_bound(
             let feedback = if error.to_string().contains("chat_turn_busy") {
                 "Another chat is in progress. Send a new message after it finishes."
             } else if error.to_string().contains("chat_shutting_down") {
-                "Kokoro Engine is shutting down."
+                "PawChan is shutting down."
             } else {
-                "Kokoro Engine could not complete this chat. Check the client for details."
+                "PawChan could not complete this chat. Check the client for details."
             };
             send_text(bot, chat_id, msg.thread_id, feedback).await?;
             return Ok(());
@@ -1087,7 +1087,7 @@ async fn send_voice_reply(
                 bot,
                 chat_id,
                 thread,
-                "⚠️ Kokoro Engine could not synthesize the voice reply.",
+                "⚠️ PawChan could not synthesize the voice reply.",
             )
             .await?;
         }
@@ -1457,7 +1457,7 @@ pub(super) mod tests {
             .as_str()
             .unwrap()
             .contains("Telegram Bridge"));
-        assert_eq!(body(1)["text"], "Kokoro Engine chat is unavailable.");
+        assert_eq!(body(1)["text"], "PawChan chat is unavailable.");
     }
 
     #[tokio::test]

@@ -213,7 +213,7 @@ export function SettingsDialog({
                         aria-label={t("settings.title")} initial={{ scale: 0.98, y: 10 }} animate={{ scale: 1, y: 0 }}
                         exit={{ scale: 0.98, y: 10 }} transition={{ duration: 0.18 }}>
                         <aside className="settings-rail">
-                            <div className="settings-brand"><img src={logo} alt="" />Kokoro Engine</div>
+                            <div className="settings-brand"><img src={logo} alt="" />PawChan</div>
                             <label className="settings-filter">
                                 <Search size={16} />
                                 <input type="search" ref={search} value={query} autoComplete="off"

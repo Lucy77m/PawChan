@@ -191,9 +191,9 @@ pub(super) async fn handle_line_webhook(
                     // LINE displays a notice only. Avoid re-encoding the image as base64.
                     let generated = generate_bot_images(&services, "line", &reply).await;
                     let image_notice = if reply.images.is_empty() && generated.is_empty() {
-                        "Image generation was requested, but Kokoro Engine could not create the image. Please check the Kokoro Engine client."
+                        "Image generation was requested, but PawChan could not create the image. Please check the PawChan client."
                     } else {
-                        "Image generated in Kokoro Engine. Please open the Kokoro Engine client to view it."
+                        "Image generated in PawChan. Please open the PawChan client to view it."
                     };
                     if reply_text.trim().is_empty() {
                         reply_text = image_notice.to_string();

@@ -34,7 +34,7 @@ pub(super) fn allow_startup() -> bool {
     use rfd::{MessageButtons, MessageDialog, MessageDialogResult};
     let result = accept(&crate::utils::paths::app_data_dir(), TERMS, || {
         MessageDialog::new()
-            .set_title("Kokoro Engine · License / 使用许可")
+            .set_title("PawChan · License / 使用许可")
             .set_description(TERMS)
             .set_buttons(MessageButtons::OkCancel)
             .show()
@@ -43,7 +43,7 @@ pub(super) fn allow_startup() -> bool {
     result.unwrap_or_else(|error| {
         tracing::error!("Could not save license acceptance: {error}");
         MessageDialog::new()
-            .set_title("Kokoro Engine")
+            .set_title("PawChan")
             .set_description("无法保存许可接受记录，请检查数据目录权限。\nCould not save acceptance. Check profile permissions.")
             .show();
         false

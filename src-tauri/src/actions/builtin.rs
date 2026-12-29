@@ -295,7 +295,7 @@ impl ActionHandler for GenerateImageAction {
     }
 
     fn description(&self) -> &str {
-        "Generate an image for the user with the configured image generation provider and show it in the Kokoro Engine client. Use this when the user asks for a picture, drawing, illustration, or generated visual. Do not use set_background unless the user specifically asks to change the background."
+        "Generate an image for the user with the configured image generation provider and show it in the PawChan client. Use this when the user asks for a picture, drawing, illustration, or generated visual. Do not use set_background unless the user specifically asks to change the background."
     }
 
     fn parameters(&self) -> Vec<ActionParam> {
@@ -376,7 +376,7 @@ impl ActionHandler for GenerateImageAction {
         );
 
         Ok(ActionResult::ok_with_data(
-            "Image generated in Kokoro Engine. If the user is chatting from an external bot platform that cannot display local images, tell them to open the Kokoro Engine client to view it.",
+            "Image generated in PawChan. If the user is chatting from an external bot platform that cannot display local images, tell them to open the PawChan client to view it.",
             serde_json::json!({
                 "image_url": result.image_url,
                 "prompt": result.prompt,

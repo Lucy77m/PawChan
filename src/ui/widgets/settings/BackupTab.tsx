@@ -202,7 +202,7 @@ export function BackupTab({
         try {
             const filePath = await save({
                 defaultPath: `kokoro-backup-${new Date().toISOString().slice(0, 10)}.kokoro`,
-                filters: [{ name: 'Kokoro Backup', extensions: ['kokoro'] }],
+                filters: [{ name: 'PawChan Backup', extensions: ['kokoro'] }],
             });
             if (!filePath) { setExporting(false); return; }
 
@@ -235,7 +235,7 @@ export function BackupTab({
         setImportError(null);
         try {
             const filePath = await open({
-                filters: [{ name: 'Kokoro Backup', extensions: ['kokoro'] }],
+                filters: [{ name: 'PawChan Backup', extensions: ['kokoro'] }],
                 multiple: false,
             });
             if (!filePath || id !== selectionId.current) return;

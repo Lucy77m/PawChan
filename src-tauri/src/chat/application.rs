@@ -3068,7 +3068,7 @@ async fn execute_chat_with_pending(
                 if let Some(image) = image {
                     images.push(image);
                 } else {
-                    media_delivery_failures.insert("Kokoro Engine could not generate the image.");
+                    media_delivery_failures.insert("PawChan could not generate the image.");
                 }
             }
 
@@ -3490,7 +3490,7 @@ async fn execute_chat_with_pending(
                     data_base64:base64::engine::general_purpose::STANDARD.encode(bytes),
                     });
                 }
-                Err(_) => output_warnings.push("Kokoro Engine could not read the generated image.".into()),
+                Err(_) => output_warnings.push("PawChan could not read the generated image.".into()),
             }
         }
         external_media.output_warnings = output_warnings.clone();

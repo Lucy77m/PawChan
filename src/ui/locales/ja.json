@@ -239,8 +239,8 @@
     }
   },
     "startup": {
-        "profile_in_use": "別の Kokoro Engine がこのデータを使用しています。先にそちらを終了してから、バージョンを切り替えてください。",
-        "profile_unavailable": "Kokoro Engine のデータフォルダーを開けませんでした。フォルダーのアクセス権を確認してください。"
+        "profile_in_use": "別の PawChan がこのデータを使用しています。先にそちらを終了してから、バージョンを切り替えてください。",
+        "profile_unavailable": "PawChan のデータフォルダーを開けませんでした。フォルダーのアクセス権を確認してください。"
     },
     "common": {
         "actions": {
@@ -315,8 +315,7 @@
         "privacy": {
             "apply": "保存すると自動取得の設定が反映されます。手動録音と添付は別操作です。",
             "feedback": "不適切な応答があった場合",
-            "route": "外部モデルの出力は提供元へ、本体の誤判定は Kokoro にご報告ください。ローカルモデルは停止・変更できます。違法性が疑われる場合は Steam に報告できます。リンクに会話は含まれません。公開時は個人情報、キーや違反内容を載せないでください。",
-            "issue": "アプリの問題を報告（公開）",
+            "route": "外部モデルの出力は提供元へご報告ください。ローカルモデルは停止・変更できます。違法性が疑われる場合は Steam に報告できます。リンクに会話は含まれません。公開時は個人情報、キーや違反内容を載せないでください。",
             "mods": "Steam 版は専用フォルダーで権限不要のテーマとレイアウトのみ読み込みます。スクリプトや独自ページは実行しません。",
             "importAvatar": "「キャラクター外観」で VRM を選び、「モデル一覧」からインポートしてください。"
         },
@@ -379,7 +378,7 @@
             "jailbreak": "ジェイルブレイク",
             "backup": "バックアップと復元",
             "pet": "デスクトップペット",
-            "about": "アプリ情報",
+            "about": "PawChan について",
             "harness": "Harness 連携",
             "notebook": "ふたりのノート"
         },
@@ -388,17 +387,18 @@
             "description": "インターフェース言語を選択"
         },
         "about": {
-            "logo_alt": "Kokoro Engine ロゴ",
+            "logo_alt": "PawChan ロゴ",
             "current_version": "現在のバージョン：{{version}}",
             "version_unknown": "不明なバージョン",
-            "links_title": "プロジェクトリンク",
-            "github": "GitHub リポジトリ",
-            "github_desc": "ソースコード、Issue、ドキュメントを表示",
-            "telegram": "Telegram コミュニティ",
-            "qq_group": "公式 QQ グループ",
-            "telegram_desc": "公式ディスカッショングループに参加",
+            "credits_title": "クレジット",
+            "credits_desc": "PawChan は Kokoro Engine（MIT）をもとにした独立プロジェクトで、以下のオープンソースも参考にしています。PawChan の不具合を上流に報告しないでください。",
+            "credit_base": "ベースのコード、MIT",
+            "credit_design": "設計の参考、MIT",
+            "credit_design_code": "設計の参考、コードは MIT",
+            "credit_predecessor": "前身プロジェクト、MIT",
             "updates_title": "アップデート",
             "updates_desc": "GitHub Releases を確認して、新しいバージョンがあるか調べます。",
+            "no_releases": "PawChan の公開リリースはまだないため、確認できる更新はありません。",
             "steam_updates": "このバージョンのアップデートは Steam が管理します。",
             "steam_moderation": "端末上でテキストの意味を照合し、ストリーミング応答は全文がチェックを通過してから表示します。誤判定や見落としが生じることがあります。有効な機能に応じて、会話、共有を選んだ画面やカメラの画像、入力音声がモデル提供元に送信される場合があります。",
             "model_credits": "イラスト Kani Biimu · モデリング Live2D",
@@ -458,7 +458,7 @@
                 "authentication": "認証",
                 "provider": "プロバイダー",
                 "managed_by_codex": "Codex が管理",
-                "privacy": "Kokoro は Codex の認証情報を読み取ったり保存したりしません。リクエストには読み取り専用の一時的な Codex app-server スレッドを使用します。",
+                "privacy": "PawChan は Codex の認証情報を読み取ったり保存したりしません。リクエストには読み取り専用の一時的な Codex app-server スレッドを使用します。",
                 "model_override": "モデルの上書き（任意）",
                 "model_placeholder": "Codex の設定を使用",
                 "available_models": "利用可能なモデル"
@@ -496,7 +496,7 @@
             },
             "emotion": {
                 "label": "感情システム",
-                "desc": "ローカル ONNX モデルを使って、Kokoro の最終応答から応答後の感情状態を推定します。"
+                "desc": "ローカル ONNX モデルを使って、PawChan の最終応答から応答後の感情状態を推定します。"
             },
             "system_llm": {
                 "title": "システム LLM (意図解釈)",
@@ -817,7 +817,7 @@
                 "loading": "エクスポート中...",
                 "success": "「{{name}}」をエクスポートしました。",
                 "error": "「{{name}}」をエクスポートできませんでした：{{error}}",
-                "hint": "エクスポートされたパッケージにはモデルファイルと Kokoro の cue マッピングが含まれます。"
+                "hint": "エクスポートされたパッケージにはモデルファイルと PawChan の cue マッピングが含まれます。"
             },
             "gaze_tracking": {
                 "label": "視線追従",
@@ -1316,7 +1316,7 @@
             "desc": "Model Context Protocol 経由で外部ツールを接続",
             "native_loop": {
                 "title": "ツールループ",
-                "desc": "1 回の返信で Kokoro が継続できるツール呼び出しラウンド数を制限します。",
+                "desc": "1 回の返信で PawChan が継続できるツール呼び出しラウンド数を制限します。",
                 "max_rounds": "最大ツールラウンド"
             },
             "builtin_tools": {
@@ -1334,7 +1334,7 @@
                 "disable": "ツールを無効化",
                 "groups": {
                     "builtin": "内蔵ツール",
-                    "builtin_desc": "Kokoro に内蔵されたツール",
+                    "builtin_desc": "PawChan に内蔵されたツール",
                     "unnamed_mcp": "名前未設定の MCP サーバー",
                     "mcp_server": "MCP サーバー",
                     "count": "{{count}} 個のツール"
@@ -1369,7 +1369,7 @@
                     },
                     "generate_image": {
                         "label": "画像生成",
-                        "description": "ユーザー向けの画像を生成し、Kokoro Engine クライアントに表示します。"
+                        "description": "ユーザー向けの画像を生成し、PawChan クライアントに表示します。"
                     },
                     "search_memory": {
                         "label": "記憶を検索",
@@ -1675,7 +1675,7 @@
         }
     },
     "header": {
-        "title": "KOKORO ENGINE",
+        "title": "PawChan",
         "status": {
             "online": "オンライン",
             "offline": "オフライン"
@@ -1790,9 +1790,9 @@
             "group_placeholder": "グループ OpenID",
             "authorization": {
                 "title": "この QQ アカウントを許可しますか？",
-                "description": "未許可の QQ ユーザーが Kokoro にダイレクトメッセージを送信しています。",
+                "description": "未許可の QQ ユーザーが PawChan にダイレクトメッセージを送信しています。",
                 "group_title": "この QQ グループを許可しますか？",
-                "group_description": "未許可の QQ グループが Kokoro をメンションしています。",
+                "group_description": "未許可の QQ グループが PawChan をメンションしています。",
                 "openid": "ユーザー OpenID",
                 "group_openid": "グループ OpenID",
                 "security_note": "許可すると QQ ユーザー許可リストに追加され、最初のメッセージの処理を続行します。",
@@ -1867,7 +1867,7 @@
             "hello": "こんにちは",
             "reply": "こんにちは！最初にどんな言葉を交わすのかなって思ってたの。",
             "ask": "また会うには？",
-            "answer": "Kokoro を開けばここにいるよ。モデルを接続したら、好きなことを話そうね。",
+            "answer": "PawChan を開けばここにいるよ。モデルを接続したら、好きなことを話そうね。",
             "local": "ローカルモデルに接続",
             "cloud": "クラウドを使う",
             "later": "あとで設定",

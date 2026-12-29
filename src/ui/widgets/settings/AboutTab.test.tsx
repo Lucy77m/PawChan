@@ -21,16 +21,16 @@ function deferred<T>() {
     return { promise, resolve };
 }
 
-const engine = (version: string): EngineInfo => ({ name: "Kokoro Engine", version, platform: "linux", distribution });
+const engine = (version: string): EngineInfo => ({ name: "PawChan", version, platform: "linux", distribution });
 const release = () => new Response(JSON.stringify({
     tag_name: "v0.5.0",
-    html_url: "https://github.com/chyinan/Kokoro-Engine/releases/tag/v0.5.0",
+    html_url: "https://github.com/example/pawchan/releases/tag/v0.5.0",
 }));
 const fetchRelease = vi.fn<typeof fetch>();
 
 let host: HTMLDivElement;
 let root: Root;
-const render = (open = true) => act(async () => { root.render(open ? <AboutTab /> : null); });
+const render = (open = true) => act(async () => { root.render(open ? <AboutTab releaseRepo="example/pawchan" /> : null); });
 const check = () => act(async () => {
     const button = Array.from(host.querySelectorAll("button"))
         .find(element => element.textContent === "settings.about.check_updates");
@@ -125,12 +125,28 @@ it("starts a fresh check after reopening About and identifies an up-to-date vers
     expect(fetchRelease).toHaveBeenCalledTimes(2);
 });
 
-it("shows the official QQ group number and opens the README invitation", async () => {
+it("credits the upstream, design references and predecessor", async () => {
     vi.mocked(getEngineInfo).mockResolvedValue(engine("0.4.6"));
     await render();
-    const group = Array.from(host.querySelectorAll("button"))
-        .find(button => button.textContent?.includes("810398532"));
-    expect(group).toBeDefined();
-    await act(async () => group!.click());
-    await vi.waitFor(() => expect(openUrl).toHaveBeenLastCalledWith("https://qm.qq.com/q/V8ljISeAUM"));
+    for (const [name, repo] of [
+        ["Kokoro Engine", "chyinan/Kokoro-Engine"],
+        ["CoPet", "ChanceYu/CoPet"],
+        ["Meuxe", "meet447/Meuxe"],
+        ["CrossPet", "lokicorvus/crosspet"],
+        ["FEIXUE", "Lucy77m/FEIXUE"],
+    ]) {
+        const credit = Array.from(host.querySelectorAll("button"))
+            .find(button => button.textContent?.startsWith(name));
+        expect(credit).toBeDefined();
+        await act(async () => credit!.click());
+        await vi.waitFor(() => expect(openUrl).toHaveBeenLastCalledWith(`https://github.com/${repo}`));
+    }
+});
+
+it("does not look for updates before PawChan has its own releases", async () => {
+    vi.mocked(getEngineInfo).mockResolvedValue(engine("0.4.6"));
+    await act(async () => { root.render(<AboutTab />); });
+    expect(hasText("settings.about.no_releases")).toBe(true);
+    expect(hasText("settings.about.check_updates")).toBe(false);
+    expect(fetchRelease).not.toHaveBeenCalled();
 });

@@ -87,7 +87,7 @@ fn native_dispatch_routes_results_and_rejections() {
 
     assert_eq!(
         invoke("get_engine_info", json!({})).unwrap()["name"],
-        "Kokoro Engine"
+        "PawChan"
     );
     let conf = PetConfig {
         shortcut: String::new(),

@@ -684,7 +684,7 @@ async fn send_request_cancellations(
         };
         let notification = CancelledNotification::new(CancelledNotificationParam::new(
             Some(id),
-            Some("Kokoro stopped waiting for the request".into()),
+            Some("PawChan stopped waiting for the request".into()),
         ));
         tokio::select! {
             _ = lifetime.cancelled() => break,

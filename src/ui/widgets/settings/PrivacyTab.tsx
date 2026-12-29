@@ -56,9 +56,6 @@ export default function PrivacyTab({ vision, speech, navigate }: PrivacyProps) {
                     <button type="button" className={link} onClick={() => void openExternalUrl("https://help.steampowered.com/")}>
                         Steam Support <ExternalLink className="inline" size={13}/>
                     </button>
-                    <button type="button" className={link} onClick={() => void openExternalUrl("https://github.com/chyinan/Kokoro-Engine/issues/new")}>
-                        {t("settings.privacy.issue")} <ExternalLink className="inline" size={13}/>
-                    </button>
                 </div>
             </section>
         </div>

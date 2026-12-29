@@ -281,7 +281,7 @@ pub(super) async fn attach_voice_reply_to_webhook(reply: &mut BotReply) {
             tracing::error!(target: "bot::webhook", "failed to synthesize voice reply: {}", error);
             reply
                 .output_warnings
-                .push("Kokoro Engine could not synthesize the voice reply.".into());
+                .push("PawChan could not synthesize the voice reply.".into());
         }
     }
 }

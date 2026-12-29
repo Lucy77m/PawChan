@@ -37,7 +37,7 @@ pub(crate) fn build_initialize_params(client_version: &str) -> Value {
     json!({
         "clientInfo": {
             "name": "kokoro_engine",
-            "title": "Kokoro Engine",
+            "title": "PawChan",
             "version": client_version,
         },
         "capabilities": { "experimentalApi": true }

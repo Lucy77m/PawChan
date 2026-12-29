@@ -295,7 +295,6 @@ it("offers voluntary private-by-default feedback routes without opening an exter
   const launch = vi.spyOn(window, "open").mockReturnValue(null);
   await render("privacy");
   expect(host.textContent).toContain("settings.privacy.route");
-  expect(host.textContent).toContain("settings.privacy.issue");
   expect(host.textContent).toContain("Steam Support");
   expect(launch).not.toHaveBeenCalled();
 });

@@ -84,7 +84,7 @@ pub(crate) struct BotChatAccess {
 }
 
 #[derive(Debug, thiserror::Error)]
-#[error("Kokoro Engine chat is unavailable.")]
+#[error("PawChan chat is unavailable.")]
 pub(crate) struct BotChatUnavailable;
 
 impl From<BotChatUnavailable> for KokoroError {
