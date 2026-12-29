@@ -1522,7 +1522,25 @@
             "position_label": "Window Position",
             "reset_position": "Reset to Top-Left",
             "save": "Save Settings",
-            "saved": "Saved"
+            "saved": "Saved",
+            "power_title": "Smart Power Saving",
+            "power_description": "Adjust the rendering frame rate automatically based on idle, power source and fullscreen state.",
+            "idle_throttle_label": "Idle frame limiting",
+            "idle_throttle_description": "After 10 seconds without interaction or speech, lower the frame rate to {{fps}} FPS.",
+            "battery_saver_label": "Battery saver",
+            "battery_saver_description": "On battery, cap active rendering at 30 FPS and idle at 15 FPS (never above the idle FPS).",
+            "fullscreen_label": "In fullscreen",
+            "fullscreen_description": "How to respond when a fullscreen game or presentation is detected.",
+            "fullscreen_pause_and_hide": "Pause and hide temporarily",
+            "fullscreen_throttle_only": "Throttle to 5 FPS only",
+            "fullscreen_ignore": "Do nothing",
+            "power_status_label": "Live status",
+            "status_ac": "Plugged in",
+            "status_battery": "On battery",
+            "status_fullscreen": "Fullscreen",
+            "status_windowed": "Windowed",
+            "status_auto_hidden": "Temporarily hidden for fullscreen",
+            "power_save_failed": "Could not save power settings: {{error}}"
         }
     },
     "chat": {

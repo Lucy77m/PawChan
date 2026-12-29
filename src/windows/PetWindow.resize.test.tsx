@@ -27,8 +27,10 @@ vi.mock("@tauri-apps/api/core", async original => ({ ...await original<typeof im
 vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn(async () => () => {}), emit: vi.fn(async () => {}) }));
 vi.mock("../features/live2d/Live2DViewerLoader", () => ({ default: (props: Live2DViewerProps) => { viewer = props; return null; } }));
 vi.mock("../features/vrm/VrmViewer", () => ({
-    default: ({ modelId, gazeTracking, onLoadError }: { modelId: string; gazeTracking?: boolean; onLoadError: (error: Error) => void }) =>
-        <button data-vrm={modelId} data-gaze={gazeTracking} onClick={() => onLoadError(new Error("missing"))} />,
+    default: ({ modelId, gazeTracking, maxFps, idle, onLoadError }: {
+        modelId: string; gazeTracking?: boolean; maxFps?: number; idle?: boolean; onLoadError: (error: Error) => void;
+    }) => <button data-vrm={modelId} data-gaze={gazeTracking} data-max-fps={maxFps} data-idle={String(Boolean(idle))}
+        onClick={() => onLoadError(new Error("missing"))} />,
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("../core/services", () => ({ audioPlayer: { isPlaying: false, onPlayStateChange: () => () => {} }, ttsService: { init: vi.fn(), cleanup: vi.fn() } }));
@@ -45,8 +47,12 @@ beforeEach(() => {
     container = document.createElement("div");
     document.body.append(container);
     root = createRoot(container);
-    config = { enabled: true, window_width: 0, window_height: 0, position_x: 100, position_y: 100,
-        shortcut: "CmdOrCtrl+Shift+Space", model_url: null, model_scale: 1, render_fps: 30 };
+    config = {
+        enabled: true, window_width: 0, window_height: 0, position_x: 100, position_y: 100,
+        shortcut: "CmdOrCtrl+Shift+Space", model_url: null, model_scale: 1, render_fps: 30,
+        idle_throttle_enabled: true, idle_fps: 18, battery_saver_enabled: true,
+        fullscreen_behavior: "pause-and-hide",
+    };
     win.onResized.mockResolvedValue(() => {});
     vi.mocked(invoke).mockImplementation(async (command, args) => {
         if (command === "get_pet_config") return { ...config };
@@ -70,10 +76,12 @@ async function toggleResize() {
     await act(async () => button.click());
 }
 
-it("limits idle frames and restores configured FPS while resizing", async () => {
+it("throttles idle frames after 10 seconds and restores configured FPS on interaction", async () => {
     config.render_fps = 60;
     await act(async () => root.render(<PetWindow />));
-    expect(viewer?.maxFps).toBe(30);
+    expect(viewer?.maxFps).toBe(60);
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(viewer?.maxFps).toBe(18);
     await toggleResize();
     expect(viewer?.maxFps).toBe(60);
 });
@@ -742,4 +750,70 @@ it("shows the quota ring on hover and toggles the 本命 lock from the context m
 
     await openMenu();
     expect(menuButton("解除本命锁定（Tsumugi）")).toBeTruthy();
+});
+
+async function renderPowerWindow(onBattery = false) {
+    config.render_fps = 60;
+    const base = vi.mocked(invoke).getMockImplementation()!;
+    vi.mocked(invoke).mockImplementation((command, args) => {
+        if (command === "get_committed_character_runtime") {
+            return Promise.resolve({ revision: 1, runtime: { vrm_model: DEFAULT_VRM_MODEL_ID } });
+        }
+        if (command === "get_pet_power_status") {
+            return Promise.resolve({ on_battery: onBattery, fullscreen: false, auto_hidden: false });
+        }
+        return base(command, args);
+    });
+    await act(async () => root.render(<PetWindow />));
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    const stage = () => container.querySelector<HTMLButtonElement>("[data-vrm]");
+    const power = async (payload: unknown) => {
+        const listener = vi.mocked(listen).mock.calls.find(([name]) => name === "pet-power-status-updated")![1];
+        await act(async () => listener({ event: "pet-power-status-updated", id: 7, payload }));
+    };
+    const applyConfig = async (compute: (current: PetConfig_Serialize) => PetConfig_Serialize) => {
+        config = compute(config);
+        const listener = vi.mocked(listen).mock.calls.find(([name]) => name === "pet-config-updated")![1];
+        await act(async () => listener({ event: "pet-config-updated", id: 8, payload: config }));
+    };
+    return { stage, power, applyConfig };
+}
+
+it("applies battery caps, fullscreen pause and fullscreen throttle to the live pet stage", async () => {
+    const { stage, power, applyConfig } = await renderPowerWindow();
+    expect(stage()?.dataset.maxFps).toBe("60");
+    expect(stage()?.dataset.idle).toBe("false");
+
+    await power({ on_battery: true, fullscreen: false, auto_hidden: false });
+    expect(stage()?.dataset.maxFps).toBe("30");
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(stage()?.dataset.maxFps).toBe("15");
+    expect(stage()?.dataset.idle).toBe("true");
+
+    await power({ on_battery: true, fullscreen: true, auto_hidden: true });
+    expect(stage()).toBeNull();
+    expect(container.querySelector("[data-pet-power-paused='true']")).toBeTruthy();
+    expect(container.querySelector("[data-pet-power-mode='paused']")).toBeTruthy();
+
+    await applyConfig(current => ({ ...current, fullscreen_behavior: "throttle-only" }));
+    expect(container.querySelector("[data-pet-power-paused='false']")).toBeTruthy();
+    expect(stage()?.dataset.maxFps).toBe("5");
+
+    await applyConfig(current => ({ ...current, fullscreen_behavior: "ignore" }));
+    expect(stage()?.dataset.maxFps).toBe("15");
+});
+
+it("uses startup battery status and lets the battery saver switch disable the battery cap", async () => {
+    const { stage, applyConfig } = await renderPowerWindow(true);
+    expect(stage()?.dataset.maxFps).toBe("30");
+    await applyConfig(current => ({ ...current, battery_saver_enabled: false }));
+    expect(stage()?.dataset.maxFps).toBe("60");
+});
+
+it("returns to full render FPS when idle frame limiting is disabled", async () => {
+    const { stage, applyConfig } = await renderPowerWindow();
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(stage()?.dataset.maxFps).toBe("18");
+    await applyConfig(current => ({ ...current, idle_throttle_enabled: false }));
+    expect(stage()?.dataset.maxFps).toBe("60");
 });

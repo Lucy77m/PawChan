@@ -5,7 +5,7 @@ use crate::ipc::{
 };
 use crate::lifecycle::{AppLifecycle, TaskScope, TaskStage};
 use serde::{Deserialize, Serialize};
-use tauri::Manager;
+use tauri::{Manager, State};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 const BUBBLE_WIDTH: i32 = 320;
@@ -33,6 +33,19 @@ pub(crate) fn release_pet_shortcut(app: &tauri::AppHandle) -> Result<(), String>
     Ok(())
 }
 
+pub const MIN_IDLE_FPS: u32 = 10;
+pub const MAX_IDLE_FPS: u32 = 30;
+pub const DEFAULT_IDLE_FPS: u32 = 18;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum FullscreenBehavior {
+    #[default]
+    PauseAndHide,
+    ThrottleOnly,
+    Ignore,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, specta::Type)]
 pub struct PetConfig {
     pub enabled: bool,
@@ -49,6 +62,23 @@ pub struct PetConfig {
     pub model_scale: f32,
     #[serde(default = "default_render_fps")]
     pub render_fps: u32,
+    #[serde(default = "default_true")]
+    pub idle_throttle_enabled: bool,
+    #[serde(default = "default_idle_fps")]
+    pub idle_fps: u32,
+    #[serde(default = "default_true")]
+    pub battery_saver_enabled: bool,
+    #[serde(default)]
+    pub fullscreen_behavior: FullscreenBehavior,
+}
+
+impl PetConfig {
+    /// Older `pet_config.json` files omit the power-saving fields. Clamp the
+    /// idle FPS once on every load/save so the UI and native monitor agree.
+    pub fn normalized(mut self) -> Self {
+        self.idle_fps = self.idle_fps.clamp(MIN_IDLE_FPS, MAX_IDLE_FPS);
+        self
+    }
 }
 
 #[derive(Clone, Serialize, specta::Type, tauri_specta::Event)]
@@ -58,6 +88,14 @@ pub(crate) struct PetConfigUpdated(PetConfig);
 
 fn default_render_fps() -> u32 {
     60
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_idle_fps() -> u32 {
+    DEFAULT_IDLE_FPS
 }
 
 impl Default for PetConfig {
@@ -72,6 +110,10 @@ impl Default for PetConfig {
             window_height: 0,
             model_scale: 0.0,
             render_fps: default_render_fps(),
+            idle_throttle_enabled: true,
+            idle_fps: DEFAULT_IDLE_FPS,
+            battery_saver_enabled: true,
+            fullscreen_behavior: FullscreenBehavior::default(),
         }
     }
 }
@@ -85,7 +127,7 @@ pub fn load_pet_config() -> PetConfig {
     let path = crate::utils::paths::app_data_dir().join("pet_config.json");
     if let Ok(content) = std::fs::read_to_string(&path) {
         if let Ok(cfg) = serde_json::from_str::<PetConfig>(&content) {
-            return cfg;
+            return cfg.normalized();
         }
     }
     PetConfig::default()
@@ -95,14 +137,18 @@ fn save_pet_config_to_disk(config: &PetConfig) -> Result<(), KokoroError> {
     let dir = crate::utils::paths::app_data_dir();
     std::fs::create_dir_all(&dir).map_err(KokoroError::from)?;
     let path = dir.join("pet_config.json");
-    let content = serde_json::to_string_pretty(config).map_err(KokoroError::from)?;
+    let config = config.clone().normalized();
+    let content = serde_json::to_string_pretty(&config).map_err(KokoroError::from)?;
     std::fs::write(&path, content).map_err(KokoroError::from)
 }
 
 fn save_pet_config_and_emit(app: &tauri::AppHandle, config: &PetConfig) -> Result<(), KokoroError> {
-    save_pet_config_to_disk(config)?;
-    emit(app, PetConfigUpdated(config.clone()))
-        .map_err(|e| KokoroError::Internal(e.to_string()))?;
+    let config = config.clone().normalized();
+    save_pet_config_to_disk(&config)?;
+    emit(app, PetConfigUpdated(config)).map_err(|e| KokoroError::Internal(e.to_string()))?;
+    if let Some(runtime) = app.try_state::<crate::pet_power::PetPowerRuntime>() {
+        runtime.refresh(app);
+    }
     Ok(())
 }
 
@@ -466,6 +512,14 @@ pub async fn get_pet_config(_app: tauri::AppHandle) -> Result<PetConfig, KokoroE
 
 #[tauri::command]
 #[specta::specta]
+pub async fn get_pet_power_status(
+    power: State<'_, crate::pet_power::PetPowerRuntime>,
+) -> Result<crate::pet_power::PetPowerStatus, KokoroError> {
+    Ok(power.status())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn save_pet_config(app: tauri::AppHandle, config: PetConfig) -> Result<(), KokoroError> {
     parse_pet_shortcut(&config.shortcut)?;
     save_pet_config_and_emit(&app, &config)?;
@@ -562,9 +616,63 @@ pub async fn hide_bubble_window(app: tauri::AppHandle) -> Result<(), KokoroError
 #[cfg(test)]
 mod tests {
     use super::{
-        bubble_position_for_pet_bounds, pet_window_position, PetConfig, BUBBLE_GAP, BUBBLE_HEIGHT,
-        BUBBLE_WIDTH,
+        bubble_position_for_pet_bounds, pet_window_position, FullscreenBehavior, PetConfig,
+        BUBBLE_GAP, BUBBLE_HEIGHT, BUBBLE_WIDTH, DEFAULT_IDLE_FPS, MAX_IDLE_FPS, MIN_IDLE_FPS,
     };
+
+    #[test]
+    fn older_pet_config_json_defaults_power_fields() {
+        let parsed: PetConfig = serde_json::from_value(serde_json::json!({
+            "enabled": true,
+            "position_x": 10,
+            "position_y": 20,
+            "shortcut": "CmdOrCtrl+Shift+Space",
+            "render_fps": 60
+        }))
+        .unwrap();
+        assert!(parsed.idle_throttle_enabled);
+        assert_eq!(parsed.idle_fps, DEFAULT_IDLE_FPS);
+        assert!(parsed.battery_saver_enabled);
+        assert_eq!(parsed.fullscreen_behavior, FullscreenBehavior::PauseAndHide);
+    }
+
+    #[test]
+    fn idle_fps_is_clamped_to_safe_range() {
+        assert_eq!(PetConfig::default().idle_fps, 18);
+        assert_eq!(
+            PetConfig {
+                idle_fps: 1,
+                ..PetConfig::default()
+            }
+            .normalized()
+            .idle_fps,
+            MIN_IDLE_FPS
+        );
+        assert_eq!(
+            PetConfig {
+                idle_fps: 240,
+                ..PetConfig::default()
+            }
+            .normalized()
+            .idle_fps,
+            MAX_IDLE_FPS
+        );
+    }
+
+    #[test]
+    fn fullscreen_behavior_round_trips_as_kebab_case() {
+        for (behavior, wire) in [
+            (FullscreenBehavior::PauseAndHide, "\"pause-and-hide\""),
+            (FullscreenBehavior::ThrottleOnly, "\"throttle-only\""),
+            (FullscreenBehavior::Ignore, "\"ignore\""),
+        ] {
+            assert_eq!(serde_json::to_string(&behavior).unwrap(), wire);
+            assert_eq!(
+                serde_json::from_str::<FullscreenBehavior>(wire).unwrap(),
+                behavior
+            );
+        }
+    }
 
     #[test]
     fn pet_position_preserves_saved_screen_edges() {

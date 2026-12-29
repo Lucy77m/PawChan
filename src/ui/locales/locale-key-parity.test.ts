@@ -37,6 +37,9 @@ type Locale = Readonly<{
       [key: string]: unknown;
     }>;
   }>;
+  settings: Readonly<{
+    pet: Readonly<Record<string, string>>;
+  }>;
 }>;
 
 const locales: Readonly<Record<string, Locale>> = { en, zh, zhTw, ja, ko, ru };
@@ -132,6 +135,22 @@ describe("locale keys parity", () => {
       }
       expect(messages.chat.input.drop_image_title, `${locale} missing chat.input.drop_image_title`).toBeTruthy();
       expect(messages.chat.input.drop_image_hint, `${locale} missing chat.input.drop_image_hint`).toBeTruthy();
+    }
+  });
+
+  it("keeps adaptive power-saving pet settings and placeholders complete in every language", () => {
+    const expected = Object.keys(en.settings.pet).sort();
+    for (const [locale, messages] of Object.entries(locales)) {
+      const pet = messages.settings.pet;
+      expect(Object.keys(pet).sort(), locale).toEqual(expected);
+      for (const [key, value] of Object.entries(pet)) {
+        expect(value.trim(), `${locale} missing settings.pet.${key}`).toBeTruthy();
+      }
+      expect(pet.idle_throttle_description).toContain("{{fps}}");
+      expect(pet.power_save_failed).toContain("{{error}}");
+      for (const behavior of ["pause_and_hide", "throttle_only", "ignore"]) {
+        expect(pet[`fullscreen_${behavior}`], `${locale} missing fullscreen_${behavior}`).toBeTruthy();
+      }
     }
   });
 });

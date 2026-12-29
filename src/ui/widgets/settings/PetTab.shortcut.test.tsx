@@ -7,10 +7,15 @@ import { deferred } from "@/lib/chat/__tests__/harness";
 import PetTab from "./PetTab";
 
 vi.mock("@/lib/generated/ipc", () => ({
-    commands: { getPetConfig: vi.fn(), savePetConfig: vi.fn() },
+    commands: {
+        getPetConfig: vi.fn(),
+        savePetConfig: vi.fn(),
+        getPetPowerStatus: vi.fn(async () => ({ on_battery: false, fullscreen: false, auto_hidden: false })),
+    },
     events: {
         petWindowClosed: { listen: vi.fn(async () => vi.fn()) },
         petConfigUpdated: { listen: vi.fn() },
+        petPowerStatusUpdated: { listen: vi.fn(async () => vi.fn()) },
     },
 }));
 vi.mock("react-i18next", () => ({
@@ -21,6 +26,8 @@ vi.mock("react-i18next", () => ({
 const original: PetConfig_Serialize = {
     enabled: true, position_x: 100, position_y: 100, shortcut: "CmdOrCtrl+Shift+Space",
     model_url: null, model_scale: 1, render_fps: 60, window_width: 400, window_height: 400,
+    idle_throttle_enabled: true, idle_fps: 18, battery_saver_enabled: true,
+    fullscreen_behavior: "pause-and-hide",
 };
 let root: Root;
 let host: HTMLDivElement;

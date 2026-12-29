@@ -1570,6 +1570,14 @@ export async function showPetWindow(): Promise<void> {
     await withKokoroError(commands.showPetWindow());
 }
 
+// ── Pet Adaptive Power Saving ───────────────────────
+
+export type PetPowerStatus = IpcResponse<"getPetPowerStatus">;
+
+export async function getPetPowerStatus(): Promise<PetPowerStatus> {
+    return withKokoroError(commands.getPetPowerStatus());
+}
+
 // ── Auto Backup ────────────────────────────────────
 
 export type AutoBackupConfig = IpcResponse<"getAutoBackupConfig">;

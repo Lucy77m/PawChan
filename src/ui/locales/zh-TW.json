@@ -1513,7 +1513,25 @@
             "position_label": "視窗位置",
             "reset_position": "重設到螢幕左上角",
             "save": "儲存設定",
-            "saved": "已儲存"
+            "saved": "已儲存",
+            "power_title": "智慧省電",
+            "power_description": "依空閒、電源與全螢幕狀態自動調整渲染幀率。",
+            "idle_throttle_label": "空閒降幀",
+            "idle_throttle_description": "連續 10 秒無互動或語音時，將幀率降至 {{fps}} FPS。",
+            "battery_saver_label": "離電省電",
+            "battery_saver_description": "使用電池時活躍上限 30 FPS，空閒上限 15 FPS（且不超過空閒幀率）。",
+            "fullscreen_label": "全螢幕時",
+            "fullscreen_description": "偵測到全螢幕遊戲或簡報時如何回應。",
+            "fullscreen_pause_and_hide": "暫停並暫時隱藏",
+            "fullscreen_throttle_only": "僅降至 5 FPS",
+            "fullscreen_ignore": "不處理",
+            "power_status_label": "目前狀態",
+            "status_ac": "已接通電源",
+            "status_battery": "使用電池",
+            "status_fullscreen": "全螢幕中",
+            "status_windowed": "視窗模式",
+            "status_auto_hidden": "已因全螢幕暫時隱藏",
+            "power_save_failed": "儲存省電設定失敗：{{error}}"
         }
     },
     "chat": {

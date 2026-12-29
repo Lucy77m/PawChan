@@ -1,9 +1,34 @@
-import { SettingsSwitch } from "@/ui/widgets/settings/SettingsSwitch";
+import { SettingsSwitch, SettingsSwitchRow } from "@/ui/widgets/settings/SettingsSwitch";
 import { commands, events, type PetConfig } from "@/lib/generated/ipc";
 import { getKokoroErrorMessage } from "@/lib/kokoro-bridge";
+import {
+    FULLSCREEN_BEHAVIORS,
+    readPetPowerSettings,
+    readPetPowerStatus,
+    type FullscreenBehavior,
+    type PetPowerStatus,
+} from "@/features/pet/pet-power";
 import { useIsPresent } from "framer-motion";
 import { useState, useEffect, useCallback, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+
+const FULLSCREEN_LABEL_KEYS: Record<FullscreenBehavior, string> = {
+    "pause-and-hide": "settings.pet.fullscreen_pause_and_hide",
+    "throttle-only": "settings.pet.fullscreen_throttle_only",
+    "ignore": "settings.pet.fullscreen_ignore",
+};
+
+const STATUS_BADGE_STYLE = {
+    display: "inline-flex",
+    alignItems: "center",
+    padding: "4px 10px",
+    borderRadius: "999px",
+    border: "1px solid var(--color-border)",
+    background: "var(--color-bg-surface-soft)",
+    color: "var(--color-text-secondary)",
+    fontSize: "12px",
+    lineHeight: 1.4,
+} as const;
 
 const isMac = navigator.platform.toUpperCase().includes("MAC");
 
@@ -48,6 +73,10 @@ export default function PetTab({ isActive }: { isActive: boolean }) {
     const [shortcutError, setShortcutError] = useState<string | null>(null);
     const [recording, setRecording] = useState(false);
     const [recordingDisplay, setRecordingDisplay] = useState("");
+    const [powerStatus, setPowerStatus] = useState<PetPowerStatus>(() => readPetPowerStatus(null));
+    const [powerBusy, setPowerBusy] = useState(false);
+    const [powerError, setPowerError] = useState<string | null>(null);
+    const powerRevision = useRef(0);
     const { t } = useTranslation();
 
     const persistShortcut = useCallback(async (nextConfig: PetConfig) => {
@@ -143,15 +172,26 @@ export default function PetTab({ isActive }: { isActive: boolean }) {
         });
 
         const unlistenConfig = events.petConfigUpdated.listen((event) => {
+            powerRevision.current++;
             lastUpdate.current = event.payload;
             setConfig(event.payload);
         });
 
+        let disposed = false;
+        void commands.getPetPowerStatus().then((status) => {
+            if (!disposed) setPowerStatus(readPetPowerStatus(status));
+        }).catch(() => {});
+        const unlistenPower = events.petPowerStatusUpdated.listen((event) => {
+            if (!disposed) setPowerStatus(readPetPowerStatus(event.payload));
+        });
+
         return () => {
             mounted.current = false;
+            disposed = true;
             clearTimeout(savedTimer.current);
             unlistenClosed.then(fn => fn()).catch(console.error);
             unlistenConfig.then(fn => fn()).catch(console.error);
+            unlistenPower.then(fn => fn()).catch(console.error);
         };
     }, [loadConfig]);
 
@@ -204,6 +244,31 @@ export default function PetTab({ isActive }: { isActive: boolean }) {
             setWindowError(getKokoroErrorMessage(error));
         } finally {
             setWindowBusy(false);
+        }
+    };
+
+    const powerSettings = readPetPowerSettings(config);
+
+    const persistPowerPatch = async (patch: Partial<PetConfig>) => {
+        const revision = ++powerRevision.current;
+        const before = lastUpdate.current;
+        const previous = config;
+        const next: PetConfig = { ...(before ?? previous), ...patch };
+        setPowerError(null);
+        setPowerBusy(true);
+        setConfig(next);
+        try {
+            await commands.savePetConfig(next);
+        } catch (error) {
+            if (mounted.current) {
+                setPowerError(getKokoroErrorMessage(error));
+                // Revert only when no newer power action or config event superseded us.
+                if (powerRevision.current === revision && lastUpdate.current === before) {
+                    setConfig(previous);
+                }
+            }
+        } finally {
+            if (mounted.current) setPowerBusy(false);
         }
     };
 
@@ -278,6 +343,83 @@ export default function PetTab({ isActive }: { isActive: boolean }) {
                     {t("settings.pet.reset_position")}
                 </button>
             </div>
+
+            {/* Adaptive power saving */}
+            <div className="settings-section" data-pet-power-settings>
+                <div className="settings-caption">{t("settings.pet.power_title")}</div>
+                <p className="settings-description">{t("settings.pet.power_description")}</p>
+                <SettingsSwitchRow
+                    label={t("settings.pet.idle_throttle_label")}
+                    description={t("settings.pet.idle_throttle_description", { fps: powerSettings.idleFps })}
+                    checked={powerSettings.idleThrottleEnabled}
+                    onClick={() => void persistPowerPatch({ idle_throttle_enabled: !powerSettings.idleThrottleEnabled })}
+                    disabled={powerBusy}
+                />
+                <SettingsSwitchRow
+                    label={t("settings.pet.battery_saver_label")}
+                    description={t("settings.pet.battery_saver_description")}
+                    checked={powerSettings.batterySaverEnabled}
+                    onClick={() => void persistPowerPatch({ battery_saver_enabled: !powerSettings.batterySaverEnabled })}
+                    disabled={powerBusy}
+                />
+                <div className="settings-caption" style={{ marginTop: "16px" }}>
+                    {t("settings.pet.fullscreen_label")}
+                </div>
+                <p className="settings-description">{t("settings.pet.fullscreen_description")}</p>
+                <div
+                    role="group"
+                    aria-label={t("settings.pet.fullscreen_label")}
+                    style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px" }}
+                >
+                    {FULLSCREEN_BEHAVIORS.map((behavior) => {
+                        const selected = powerSettings.fullscreenBehavior === behavior;
+                        return (
+                            <button
+                                key={behavior}
+                                type="button"
+                                data-fullscreen-behavior={behavior}
+                                aria-pressed={selected}
+                                disabled={powerBusy}
+                                onClick={() => {
+                                    if (!selected) void persistPowerPatch({ fullscreen_behavior: behavior });
+                                }}
+                                style={{
+                                    padding: "7px 12px",
+                                    borderRadius: "8px",
+                                    border: "1px solid var(--color-border)",
+                                    background: selected ? "var(--color-accent)" : "var(--color-bg-surface-soft)",
+                                    color: selected ? "#fff" : "var(--color-text-secondary)",
+                                    fontSize: "12px",
+                                    cursor: powerBusy ? "default" : "pointer",
+                                }}
+                            >
+                                {t(FULLSCREEN_LABEL_KEYS[behavior])}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
+            {/* Live power / fullscreen badges */}
+            <div className="settings-section" data-pet-power-status>
+                <div className="settings-caption">{t("settings.pet.power_status_label")}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px" }}>
+                    <span data-power-badge={powerStatus.onBattery ? "battery" : "ac"} style={STATUS_BADGE_STYLE}>
+                        {powerStatus.onBattery ? t("settings.pet.status_battery") : t("settings.pet.status_ac")}
+                    </span>
+                    <span data-fullscreen-badge={powerStatus.fullscreen ? "active" : "inactive"} style={STATUS_BADGE_STYLE}>
+                        {powerStatus.fullscreen ? t("settings.pet.status_fullscreen") : t("settings.pet.status_windowed")}
+                    </span>
+                    {powerStatus.autoHidden && (
+                        <span data-auto-hidden-badge="true" style={STATUS_BADGE_STYLE}>
+                            {t("settings.pet.status_auto_hidden")}
+                        </span>
+                    )}
+                </div>
+            </div>
+            {powerError !== null && (
+                <p role="alert">{t("settings.pet.power_save_failed", { error: powerError })}</p>
+            )}
 
         </div>
     );

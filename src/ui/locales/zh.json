@@ -1522,7 +1522,25 @@
             "position_label": "窗口位置",
             "reset_position": "重置到屏幕左上角",
             "save": "保存设置",
-            "saved": "已保存"
+            "saved": "已保存",
+            "power_title": "智能省电",
+            "power_description": "根据空闲、电源和全屏状态自动调整渲染帧率。",
+            "idle_throttle_label": "空闲降帧",
+            "idle_throttle_description": "连续 10 秒无交互或语音时，将帧率降至 {{fps}} FPS。",
+            "battery_saver_label": "离电省电",
+            "battery_saver_description": "使用电池时活跃上限 30 FPS，空闲上限 15 FPS（且不超过空闲帧率）。",
+            "fullscreen_label": "全屏时",
+            "fullscreen_description": "检测到全屏游戏或演示时如何响应。",
+            "fullscreen_pause_and_hide": "暂停并临时隐藏",
+            "fullscreen_throttle_only": "仅降至 5 FPS",
+            "fullscreen_ignore": "不处理",
+            "power_status_label": "当前状态",
+            "status_ac": "已接通电源",
+            "status_battery": "使用电池",
+            "status_fullscreen": "全屏中",
+            "status_windowed": "窗口模式",
+            "status_auto_hidden": "已因全屏临时隐藏",
+            "power_save_failed": "保存省电设置失败：{{error}}"
         }
     },
     "chat": {

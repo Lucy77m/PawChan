@@ -72,6 +72,7 @@ pub(super) fn initialize(app: &tauri::App, desktop: TauriChatDesktop) {
     register_vision_watcher(app, vision_config, &lifecycle, &startup, startup_begin);
     register_audio(app, &lifecycle);
     start_chat_services(app, &app_data, desktop, &lifecycle, &startup);
+    start_pet_power(app, &lifecycle);
     register_pet(app, &startup);
     start_harness(app, &app_data, &lifecycle, startup_begin);
 
@@ -446,6 +447,13 @@ fn start_chat_services(
     spawn_startup(startup_scope, "bot", Duration::from_secs(3), async move {
         bot_runtime_service.start_enabled(bot_services).await;
     });
+}
+
+fn start_pet_power(app: &tauri::App, app_lifecycle: &AppLifecycle) {
+    let runtime = crate::pet_power::PetPowerRuntime::system();
+    app.manage(runtime.clone());
+    let scope = app_lifecycle.scope(TaskStage::Service, "pet-power");
+    crate::pet_power::start_monitor(app.handle().clone(), scope, runtime);
 }
 
 fn register_pet(app: &tauri::App, startup_scope: &TaskScope) {

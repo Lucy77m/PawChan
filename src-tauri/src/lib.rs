@@ -26,6 +26,7 @@ pub mod llm;
 pub mod mcp;
 mod moderation;
 pub mod mods;
+pub mod pet_power;
 pub mod qqbot;
 pub mod registry;
 pub mod stt;

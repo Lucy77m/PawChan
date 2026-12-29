@@ -1512,7 +1512,25 @@
             "position_label": "ウィンドウ位置",
             "reset_position": "左上にリセット",
             "save": "設定を保存",
-            "saved": "保存済み"
+            "saved": "保存済み",
+            "power_title": "スマート省電力",
+            "power_description": "アイドル状態、電源、フルスクリーン状態に応じて描画フレームレートを自動調整します。",
+            "idle_throttle_label": "アイドル時のフレーム制限",
+            "idle_throttle_description": "操作や音声がない状態が 10 秒続くと、{{fps}} FPS に下げます。",
+            "battery_saver_label": "バッテリー節約",
+            "battery_saver_description": "バッテリー駆動時はアクティブを 30 FPS、アイドルを 15 FPS 以下（アイドル設定以下）に制限します。",
+            "fullscreen_label": "フルスクリーン時",
+            "fullscreen_description": "フルスクリーンのゲームやプレゼンテーションを検出したときの動作です。",
+            "fullscreen_pause_and_hide": "一時停止して一時的に隠す",
+            "fullscreen_throttle_only": "5 FPS に制限のみ",
+            "fullscreen_ignore": "何もしない",
+            "power_status_label": "現在の状態",
+            "status_ac": "電源接続中",
+            "status_battery": "バッテリー駆動",
+            "status_fullscreen": "フルスクリーン",
+            "status_windowed": "ウィンドウ",
+            "status_auto_hidden": "フルスクリーンのため一時非表示",
+            "power_save_failed": "省電力設定を保存できませんでした：{{error}}"
         }
     },
     "chat": {

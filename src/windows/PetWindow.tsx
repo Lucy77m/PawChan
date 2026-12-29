@@ -23,6 +23,16 @@ import { isHarnessActiveState } from "../features/harness/harness-state";
 import { isQuotaLow } from "../features/harness/quota";
 import HarnessStatusPill from "../features/harness/HarnessStatusPill";
 import HarnessQuotaRing from "../features/harness/HarnessQuotaRing";
+import {
+    DEFAULT_PET_POWER_SETTINGS,
+    PET_IDLE_DELAY_MS,
+    mergePetPowerSettings,
+    readPetPowerSettings,
+    readPetPowerStatus,
+    resolvePetPowerFrame,
+    type PetPowerSettings,
+    type PetPowerStatus,
+} from "../features/pet/pet-power";
 
 type ResizeDirection = "East" | "North" | "NorthEast" | "NorthWest" | "South" | "SouthEast" | "SouthWest" | "West";
 
@@ -154,10 +164,29 @@ export default function PetWindow() {
     const [configLoaded, setConfigLoaded] = useState(false);
     const [scaleMultiplier, setScaleMultiplier] = useState(1);
     const [renderFps, setRenderFps] = useState(60);
+    const [powerSettings, setPowerSettings] = useState<PetPowerSettings>({ ...DEFAULT_PET_POWER_SETTINGS });
+    const [powerStatus, setPowerStatus] = useState<PetPowerStatus>(() => readPetPowerStatus(null));
+    const [idleReached, setIdleReached] = useState(false);
     const { isStreaming, sendMessage } = usePetChat();
     const harnessState = useHarnessState();
     const harnessQuotas = useHarnessQuota();
     const harnessQuotaLow = harnessQuotas.some(isQuotaLow);
+
+    useEffect(() => {
+        let disposed = false;
+        void commands.getPetPowerStatus().then((status) => {
+            if (!disposed) setPowerStatus(readPetPowerStatus(status));
+        }).catch((error) => {
+            console.warn("[PetWindow] Failed to read pet power status", error);
+        });
+        const unlisten = events.petPowerStatusUpdated.listen(({ payload }) => {
+            if (!disposed) setPowerStatus(readPetPowerStatus(payload));
+        });
+        return () => {
+            disposed = true;
+            void unlisten.then((stop) => stop()).catch(() => {});
+        };
+    }, []);
 
     useEffect(() => {
         let disposed = false;
@@ -178,7 +207,25 @@ export default function PetWindow() {
     const [hovered, setHovered] = useState(false);
     const harnessActive = harnessState ? isHarnessActiveState(harnessState.state) : false;
     const active = speaking || hovered || isStreaming || isDragMode || isResizeMode || chatInputVisible || contextMenu.visible || harnessActive;
-    const frameLimit = active || renderFps <= 0 ? renderFps : Math.min(renderFps, 30);
+
+    useEffect(() => {
+        if (active) {
+            setIdleReached(false);
+            return;
+        }
+        const timer = window.setTimeout(() => setIdleReached(true), PET_IDLE_DELAY_MS);
+        return () => window.clearTimeout(timer);
+    }, [active]);
+
+    const powerFrame = resolvePetPowerFrame({
+        renderFps,
+        settings: powerSettings,
+        onBattery: powerStatus.onBattery,
+        fullscreen: powerStatus.fullscreen,
+        active,
+        idle: idleReached,
+    });
+    const frameLimit = powerFrame.fps;
 
     // On mount: restore saved window size from config
     useEffect(() => {
@@ -195,6 +242,7 @@ export default function PetWindow() {
             userScaleMultiplierRef.current = savedMultiplier;
             setScaleMultiplier(savedMultiplier);
             setRenderFps(typeof cfg.render_fps === "number" ? cfg.render_fps : 60);
+            setPowerSettings(readPetPowerSettings(cfg));
             setConfigLoaded(true);
         }).catch(() => {
             if (!disposed) setConfigLoaded(true); // 即使失败也要允许渲染
@@ -246,6 +294,7 @@ export default function PetWindow() {
             if (typeof cfg.render_fps === "number") {
                 setRenderFps(cfg.render_fps);
             }
+            setPowerSettings(previous => mergePetPowerSettings(previous, cfg));
         });
 
         void unlisten.then(syncVisibility).catch(console.error);
@@ -702,7 +751,12 @@ export default function PetWindow() {
     ], [activeCharacter, isResizeMode, personaPolicy?.auto_switch_enabled, personaPolicy?.locked_character_id, toggleAutoSwitch, togglePersonaLock]);
 
     return (
-        <div style={{ width: "100vw", height: "100vh", position: "relative", overflow: "hidden", background: "transparent" }}>
+        <div
+            data-pet-power-mode={powerFrame.mode}
+            data-pet-power-fps={powerFrame.fps}
+            data-pet-power-paused={powerFrame.paused ? "true" : "false"}
+            style={{ width: "100vw", height: "100vh", position: "relative", overflow: "hidden", background: "transparent" }}
+        >
             <HarnessStatusPill snapshot={harnessState} />
             <HarnessQuotaRing
                 quotas={harnessQuotas}
@@ -778,12 +832,12 @@ export default function PetWindow() {
 
             {/* Wait for the saved scale before mounting the avatar. */}
             <div
-                hidden={stageState !== "visible"}
+                hidden={stageState !== "visible" || powerFrame.paused}
                 onPointerEnter={() => setHovered(true)}
                 onPointerLeave={() => setHovered(false)}
                 style={{ position: "absolute", inset: 0, pointerEvents: isDragMode ? "none" : "auto" }}
             >
-                {configLoaded && selectionReady && stageState !== "released" && <AvatarStage
+                {configLoaded && selectionReady && stageState !== "released" && !powerFrame.paused && <AvatarStage
                     model={model}
                     backgroundAlpha={0}
                     displayMode="full"
@@ -793,7 +847,7 @@ export default function PetWindow() {
                         : undefined)}
                     scaleMultiplier={scaleMultiplier}
                     maxFps={frameLimit}
-                    idle={!active && renderFps > 0}
+                    idle={powerFrame.mode === "idle" || powerFrame.mode === "battery-idle"}
                     onModelLoaded={handleModelLoaded}
                 />}
             </div>

@@ -1512,7 +1512,25 @@
       "position_label": "Положение окна",
       "reset_position": "Сбросить в левый верхний угол",
       "save": "Сохранить настройки",
-      "saved": "Сохранено"
+      "saved": "Сохранено",
+      "power_title": "Умное энергосбережение",
+      "power_description": "Автоматически регулировать частоту кадров в зависимости от простоя, питания и полноэкранного режима.",
+      "idle_throttle_label": "Ограничение FPS в простое",
+      "idle_throttle_description": "Через 10 секунд без взаимодействия и речи частота снижается до {{fps}} FPS.",
+      "battery_saver_label": "Экономия батареи",
+      "battery_saver_description": "При питании от батареи активный режим ограничен 30 FPS, простой — 15 FPS (и не выше заданного FPS простоя).",
+      "fullscreen_label": "В полноэкранном режиме",
+      "fullscreen_description": "Как реагировать на полноэкранные игры и презентации.",
+      "fullscreen_pause_and_hide": "Пауза и временно скрыть",
+      "fullscreen_throttle_only": "Только ограничить до 5 FPS",
+      "fullscreen_ignore": "Ничего не делать",
+      "power_status_label": "Текущее состояние",
+      "status_ac": "Питание от сети",
+      "status_battery": "Питание от батареи",
+      "status_fullscreen": "Полный экран",
+      "status_windowed": "Оконный режим",
+      "status_auto_hidden": "Временно скрыт из-за полного экрана",
+      "power_save_failed": "Не удалось сохранить настройки энергосбережения: {{error}}"
     }
   },
   "chat": {

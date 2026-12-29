@@ -34,6 +34,11 @@ event!(
 );
 event!(ChatError, "chat-error", LegacyChatError);
 event!(ImagegenError, "imagegen:error", String);
+event!(
+    PetPowerStatusUpdated,
+    "pet-power-status-updated",
+    crate::pet_power::PetPowerStatus
+);
 event!(VrmModelImported, "vrm-model-imported", String);
 event!(
     Live2dProfileUpdated,

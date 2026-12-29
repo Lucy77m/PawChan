@@ -225,6 +225,7 @@ export const commands = {
 	togglePetWindow: (options?: InvokeOptions) => __TAURI_INVOKE<null>("toggle_pet_window", undefined, options),
 	setPetDragMode: (enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_pet_drag_mode", { enabled }, options),
 	getPetConfig: (options?: InvokeOptions) => __TAURI_INVOKE<PetConfig_Serialize>("get_pet_config", undefined, options),
+	getPetPowerStatus: (options?: InvokeOptions) => __TAURI_INVOKE<PetPowerStatus>("get_pet_power_status", undefined, options),
 	savePetConfig: (config: PetConfig_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_pet_config", { config }, options),
 	movePetWindow: (x: number, y: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("move_pet_window", { x, y }, options),
 	resizePetWindow: (width: number, height: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("resize_pet_window", { width, height }, options),
@@ -307,6 +308,7 @@ export const events = {
 	modUnload: makeEvent<ModUnload, ModUnload>("mod:unload"),
 	ollamaPullProgress: makeEvent<OllamaPullProgress, OllamaPullProgress>("ollama:pull-progress"),
 	petConfigUpdated: makeEvent<PetConfigUpdated_Serialize, PetConfigUpdated_Deserialize>("pet-config-updated"),
+	petPowerStatusUpdated: makeEvent<PetPowerStatusUpdated, PetPowerStatusUpdated>("pet-power-status-updated"),
 	petWindowClosed: makeEvent<PetWindowClosed, PetWindowClosed>("pet-window-closed"),
 	proactiveTrigger: makeEvent<ProactiveTrigger_Serialize, ProactiveTrigger_Deserialize>("proactive-trigger"),
 	qqAuthorizationApproved: makeEvent<QqAuthorizationApproved_Serialize, QqAuthorizationApproved_Deserialize>("qq-authorization-approved"),
@@ -1715,6 +1717,8 @@ export type FailureRetry_Serialize = {
 	expected_history_revision: number | null,
 };
 
+export type FullscreenBehavior = "pause-and-hide" | "throttle-only" | "ignore";
+
 export type Gender = "male" | "female" | "neutral";
 
 export type GptSovitsModels = {
@@ -2962,6 +2966,10 @@ export type PetConfig_Deserialize = {
 	window_height?: number,
 	model_scale?: number | null,
 	render_fps?: number,
+	idle_throttle_enabled?: boolean,
+	idle_fps?: number,
+	battery_saver_enabled?: boolean,
+	fullscreen_behavior?: FullscreenBehavior,
 };
 
 export type PetConfig_Serialize = {
@@ -2974,7 +2982,24 @@ export type PetConfig_Serialize = {
 	window_height: number,
 	model_scale: number | null,
 	render_fps: number,
+	idle_throttle_enabled: boolean,
+	idle_fps: number,
+	battery_saver_enabled: boolean,
+	fullscreen_behavior: FullscreenBehavior,
 };
+
+/**  Public IPC snapshot consumed by the pet window and settings UI. */
+export type PetPowerStatus = {
+	on_battery: boolean,
+	fullscreen: boolean,
+	/**
+	 *  True while the pet or bubble window is temporarily hidden because of
+	 *  the `PauseAndHide` fullscreen policy. `PetConfig.enabled` is untouched.
+	 */
+	auto_hidden: boolean,
+};
+
+export type PetPowerStatusUpdated = PetPowerStatus;
 
 export type PetWindowClosed = null;
 
