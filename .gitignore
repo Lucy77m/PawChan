@@ -67,6 +67,8 @@ Thumbs.db
 # 3rd Party Tools
 bin/
 include/
+!src-tauri/src/bin/
+!src-tauri/src/bin/**
 
 # ONNX Runtime (auto-downloaded by build.rs)
 onnxruntime.dll

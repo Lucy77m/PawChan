@@ -210,6 +210,9 @@ pub(crate) fn builder() -> Builder<Wry> {
             commands::pet::show_bubble_window,
             commands::pet::update_bubble_text,
             commands::pet::hide_bubble_window,
+            commands::harness::get_harness_state,
+            commands::harness::get_pending_harness_approvals,
+            commands::harness::resolve_harness_approval,
             stt::stream::process_audio_chunk,
             stt::stream::complete_audio_stream,
             stt::stream::discard_audio_stream,
@@ -232,6 +235,9 @@ fn registered_events() -> tauri_specta::Events {
     use crate::commands::bot::QqAuthorizationApproved;
     use crate::commands::pet::PetConfigUpdated;
     use crate::desktop_heartbeat::IdleBehaviorEvent;
+    use crate::harness::events::{
+        HarnessApprovalRequested, HarnessApprovalResolved, HarnessStateUpdated,
+    };
     use crate::mods::manager::{ScriptEventPayload, UiMessagePayload};
     use crate::stt::{mic::MicVolumeEvent, sensevoice_local::SenseVoiceLocalDownloadProgress};
     use crate::tts::manager::{
@@ -258,6 +264,9 @@ fn registered_events() -> tauri_specta::Events {
         ChatTypingEvent,
         ChatWarningEvent,
         CueEvent,
+        HarnessApprovalRequested,
+        HarnessApprovalResolved,
+        HarnessStateUpdated,
         IdleBehaviorEvent,
         ImagegenError,
         ImageGenDone,

@@ -298,7 +298,7 @@ describe("Live2DViewer subscription lifecycle", () => {
     vi.mocked(listen).mockImplementation(() => new Promise(resolve => resolveRegistrations.push(resolve)));
     vi.mocked(onChatCue).mockImplementation(() => new Promise(resolve => resolveRegistrations.push(resolve)));
     await act(async () => root.render(createElement(Live2DViewer, { modelUrl: "test.model3.json" })));
-    expect(resolveRegistrations).toHaveLength(3);
+    expect(resolveRegistrations).toHaveLength(4);
     await act(async () => root.render(null));
     const cleanups = resolveRegistrations.map(() => vi.fn());
     await act(async () => resolveRegistrations.forEach((resolve, index) => resolve(cleanups[index])));

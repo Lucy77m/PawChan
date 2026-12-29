@@ -265,6 +265,76 @@ pub fn hide_bubble_window_if_open(app: &tauri::AppHandle) -> Result<(), KokoroEr
     Ok(())
 }
 
+fn bubble_position_from_pet_or_config(app: &tauri::AppHandle) -> Result<(i32, i32), KokoroError> {
+    if let Some(position) = bubble_position_from_pet_window(app)? {
+        return Ok(position);
+    }
+    let config = load_pet_config();
+    let pet_width = if config.window_width >= 100 {
+        config.window_width
+    } else {
+        400
+    };
+    Ok(bubble_position_for_pet_bounds(
+        config.position_x,
+        config.position_y,
+        pet_width,
+    ))
+}
+
+fn show_or_create_bubble_window(
+    app: &tauri::AppHandle,
+    x: i32,
+    y: i32,
+) -> Result<(tauri::WebviewWindow, bool), KokoroError> {
+    let position = tauri::PhysicalPosition::new(x, y);
+    if let Some(existing) = app.get_webview_window("bubble") {
+        existing
+            .set_position(position)
+            .map_err(|e| KokoroError::Internal(e.to_string()))?;
+        existing
+            .show()
+            .map_err(|e| KokoroError::Internal(e.to_string()))?;
+        return Ok((existing, false));
+    }
+
+    let url = if cfg!(debug_assertions) {
+        tauri::WebviewUrl::External(
+            "http://localhost:1420/src/windows/bubble.html"
+                .parse()
+                .unwrap(),
+        )
+    } else {
+        tauri::WebviewUrl::App("src/windows/bubble.html".into())
+    };
+
+    let win = tauri::WebviewWindowBuilder::new(app, "bubble", url)
+        .title("")
+        .inner_size(BUBBLE_WIDTH as f64, BUBBLE_HEIGHT as f64)
+        .decorations(false)
+        .transparent(true)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .resizable(false)
+        .shadow(false)
+        .build()
+        .map_err(|e: tauri::Error| KokoroError::Internal(e.to_string()))?;
+
+    win.set_position(position)
+        .map_err(|e: tauri::Error| KokoroError::Internal(e.to_string()))?;
+    win.set_ignore_cursor_events(false)
+        .map_err(|e: tauri::Error| KokoroError::Internal(e.to_string()))?;
+    win.show()
+        .map_err(|e: tauri::Error| KokoroError::Internal(e.to_string()))?;
+    Ok((win, true))
+}
+
+pub(crate) fn ensure_bubble_window(app: &tauri::AppHandle) -> Result<(), KokoroError> {
+    let (x, y) = bubble_position_from_pet_or_config(app)?;
+    let _ = show_or_create_bubble_window(app, x, y)?;
+    Ok(())
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn show_pet_window(app: tauri::AppHandle) -> Result<(), KokoroError> {
@@ -444,44 +514,9 @@ pub async fn show_bubble_window(app: tauri::AppHandle, text: String) -> Result<(
         return Ok(());
     };
 
-    if let Some(existing) = app.get_webview_window("bubble") {
-        existing
-            .set_position(tauri::PhysicalPosition::new(bx, by))
-            .map_err(|e| KokoroError::Internal(e.to_string()))?;
-        existing
-            .show()
-            .map_err(|e| KokoroError::Internal(e.to_string()))?;
-        emit(&existing, BubbleTextUpdate(text))
-            .map_err(|e| KokoroError::Internal(e.to_string()))?;
-    } else {
-        let url = if cfg!(debug_assertions) {
-            tauri::WebviewUrl::External(
-                "http://localhost:1420/src/windows/bubble.html"
-                    .parse()
-                    .unwrap(),
-            )
-        } else {
-            tauri::WebviewUrl::App("src/windows/bubble.html".into())
-        };
-
-        let win = tauri::WebviewWindowBuilder::new(&app, "bubble", url)
-            .title("")
-            .inner_size(BUBBLE_WIDTH as f64, BUBBLE_HEIGHT as f64)
-            .decorations(false)
-            .transparent(true)
-            .always_on_top(true)
-            .skip_taskbar(true)
-            .resizable(false)
-            .shadow(false)
-            .build()
-            .map_err(|e: tauri::Error| KokoroError::Internal(e.to_string()))?;
-
-        win.set_position(tauri::PhysicalPosition::new(bx, by))
-            .map_err(|e: tauri::Error| KokoroError::Internal(e.to_string()))?;
-        win.set_ignore_cursor_events(false)
-            .map_err(|e: tauri::Error| KokoroError::Internal(e.to_string()))?;
-
-        let win_clone = win.clone();
+    let (window, created) = show_or_create_bubble_window(&app, bx, by)?;
+    if created {
+        let win_clone = window.clone();
         let text_clone = text.clone();
         let stop = scope.token();
         if let Err(error) = scope.spawn("initial-bubble-text", async move {
@@ -497,6 +532,9 @@ pub async fn show_bubble_window(app: tauri::AppHandle, text: String) -> Result<(
         }) {
             tracing::debug!(target: "pet", %error, "skipped initial bubble text during exit");
         }
+    } else {
+        emit(&window, BubbleTextUpdate(text))
+            .map_err(|e| KokoroError::Internal(e.to_string()))?;
     }
 
     Ok(())

@@ -16,6 +16,9 @@ import { APP_SETTING_KEYS, readBooleanSetting, readStringSetting } from "../lib/
 import { resolveFrontendAssetSource } from "../features/characters/character-runtime-profile";
 import { BUILTIN_LIVE2D_MODEL_PATH, mapLive2dModelUrl } from "../features/live2d/live2d-model-url";
 import { selectPetModelSelection } from "./pet-runtime-selection";
+import { useHarnessState } from "../features/harness/useHarnessState";
+import { isHarnessActiveState } from "../features/harness/harness-state";
+import HarnessStatusPill from "../features/harness/HarnessStatusPill";
 
 type ResizeDirection = "East" | "North" | "NorthEast" | "NorthWest" | "South" | "SouthEast" | "SouthWest" | "West";
 
@@ -140,11 +143,13 @@ export default function PetWindow() {
     const [scaleMultiplier, setScaleMultiplier] = useState(1);
     const [renderFps, setRenderFps] = useState(60);
     const { isStreaming, sendMessage } = usePetChat();
+    const harnessState = useHarnessState();
 
     const speaking = useSpeechPlayback();
     const [stageState, setStageState] = useState<"visible" | "hidden" | "released">("visible");
     const [hovered, setHovered] = useState(false);
-    const active = speaking || hovered || isStreaming || isDragMode || isResizeMode || chatInputVisible || contextMenu.visible;
+    const harnessActive = harnessState ? isHarnessActiveState(harnessState.state) : false;
+    const active = speaking || hovered || isStreaming || isDragMode || isResizeMode || chatInputVisible || contextMenu.visible || harnessActive;
     const frameLimit = active || renderFps <= 0 ? renderFps : Math.min(renderFps, 30);
 
     // On mount: restore saved window size from config
@@ -645,6 +650,7 @@ export default function PetWindow() {
 
     return (
         <div style={{ width: "100vw", height: "100vh", position: "relative", overflow: "hidden", background: "transparent" }}>
+            <HarnessStatusPill snapshot={harnessState} />
             {/* Drag overlay — always present but only visible in drag mode */}
             <div
                 data-tauri-drag-region

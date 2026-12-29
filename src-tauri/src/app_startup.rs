@@ -73,8 +73,31 @@ pub(super) fn initialize(app: &tauri::App, desktop: TauriChatDesktop) {
     register_audio(app, &lifecycle);
     start_chat_services(app, &app_data, desktop, &lifecycle, &startup);
     register_pet(app, &startup);
+    start_harness(app, &app_data, &lifecycle, startup_begin);
 
     tracing::info!(target: "startup", "setup done elapsed_ms={}", startup_begin.elapsed().as_millis());
+}
+
+fn start_harness(
+    app: &tauri::App,
+    app_data: &Path,
+    app_lifecycle: &AppLifecycle,
+    startup_begin: Instant,
+) {
+    log_stage(startup_begin, "harness.start");
+    let scope = app_lifecycle.scope(TaskStage::Service, "harness");
+    let sink = Arc::new(crate::harness::TauriHarnessSink::new(app.handle().clone()));
+    tauri::async_runtime::block_on(async {
+        match crate::harness::start(app_data, &scope, sink) {
+            Ok(bridge) => {
+                app.manage(bridge);
+                log_stage(startup_begin, "harness.start.ok");
+            }
+            Err(error) => {
+                tracing::error!(target: "harness", %error, "harness bridge did not start");
+            }
+        }
+    });
 }
 
 fn log_stage(startup_begin: Instant, stage: &str) {

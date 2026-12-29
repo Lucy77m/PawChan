@@ -13,6 +13,7 @@ mod desktop_chat;
 mod desktop_heartbeat;
 mod distribution;
 pub mod error;
+pub mod harness;
 pub mod hooks;
 pub mod imagegen;
 pub mod ipc;

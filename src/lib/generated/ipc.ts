@@ -228,6 +228,9 @@ export const commands = {
 	showBubbleWindow: (text: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("show_bubble_window", { text }, options),
 	updateBubbleText: (text: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_bubble_text", { text }, options),
 	hideBubbleWindow: (options?: InvokeOptions) => __TAURI_INVOKE<null>("hide_bubble_window", undefined, options),
+	getHarnessState: (options?: InvokeOptions) => __TAURI_INVOKE<HarnessStateSnapshot_Serialize>("get_harness_state", undefined, options),
+	getPendingHarnessApprovals: (options?: InvokeOptions) => __TAURI_INVOKE<PendingApproval[]>("get_pending_harness_approvals", undefined, options),
+	resolveHarnessApproval: (approvalId: string, allow: boolean, reason: string | null, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("resolve_harness_approval", { approvalId, allow, reason }, options),
 	/**  Append a chunk of audio data (float32 PCM, 16kHz mono). */
 	processAudioChunk: (chunk: (number | null)[], options?: InvokeOptions) => __TAURI_INVOKE<null>("process_audio_chunk", { chunk }, options),
 	/**  Finalize the stream and transcribe. Clears the buffer. */
@@ -267,6 +270,9 @@ export const events = {
 	chatTurnTranslation: makeEvent<ChatTurnTranslationEvent_Serialize, ChatTurnTranslationEvent_Deserialize>("chat-turn-translation"),
 	chatTyping: makeEvent<ChatTypingEvent_Serialize, ChatTypingEvent_Deserialize>("chat-typing"),
 	chatWarning: makeEvent<ChatWarningEvent_Serialize, ChatWarningEvent_Deserialize>("chat-warning"),
+	harnessApprovalRequested: makeEvent<HarnessApprovalRequested, HarnessApprovalRequested>("harness-approval-requested"),
+	harnessApprovalResolved: makeEvent<HarnessApprovalResolved_Serialize, HarnessApprovalResolved_Deserialize>("harness-approval-resolved"),
+	harnessStateUpdated: makeEvent<HarnessStateUpdated_Serialize, HarnessStateUpdated_Deserialize>("harness-state-updated"),
 	idleBehavior: makeEvent<IdleBehaviorEvent_Serialize, IdleBehaviorEvent_Deserialize>("idle-behavior"),
 	imagegenDone: makeEvent<ImageGenDone_Serialize, ImageGenDone_Deserialize>("imagegen:done"),
 	imagegenError: makeEvent<ImagegenError, ImagegenError>("imagegen:error"),
@@ -390,6 +396,22 @@ export type ApplyCharacterTemplateReconciliationRequest_Serialize = {
 	expected_new_template_version: string,
 	selected: CharacterTemplateFields_Serialize,
 	updated_at: number,
+};
+
+export type ApprovalDecision = "allow" | "deny" | "timeout";
+
+export type ApprovalResolution = ApprovalResolution_Serialize | ApprovalResolution_Deserialize;
+
+export type ApprovalResolution_Deserialize = {
+	id: string,
+	decision: ApprovalDecision,
+	reason?: string | null,
+};
+
+export type ApprovalResolution_Serialize = {
+	id: string,
+	decision: ApprovalDecision,
+	reason?: string,
 };
 
 /**  Explicit audio metadata for streams that cannot be detected from their bytes. */
@@ -1535,6 +1557,48 @@ export type GreetingAction = "none" | "consume_without_emit" | { emit: {
 	content: string,
 } };
 
+export type HarnessApprovalRequested = PendingApproval;
+
+export type HarnessApprovalResolved = HarnessApprovalResolved_Serialize | HarnessApprovalResolved_Deserialize;
+
+export type HarnessApprovalResolved_Deserialize = ApprovalResolution_Deserialize;
+
+export type HarnessApprovalResolved_Serialize = ApprovalResolution_Serialize;
+
+export type HarnessKind = "claude-code" | "codex" | "antigravity" | "deepseek-harness" | "openclaw" | "hermes" | "cursor" | "opencode";
+
+export type HarnessState = "idle" | "thinking" | "reading" | "coding" | "running_tool" | "subagent_juggle" | "compacting" | "waiting_approval" | "done" | "error";
+
+export type HarnessStateSnapshot = HarnessStateSnapshot_Serialize | HarnessStateSnapshot_Deserialize;
+
+export type HarnessStateSnapshot_Deserialize = {
+	harness?: HarnessKind | null,
+	session_id?: string | null,
+	model_name?: string | null,
+	state: HarnessState,
+	summary: string,
+	active_subagents: number,
+	timestamp: string,
+	active_sessions: number,
+};
+
+export type HarnessStateSnapshot_Serialize = {
+	harness: HarnessKind | null,
+	session_id: string | null,
+	model_name: string | null,
+	state: HarnessState,
+	summary: string,
+	active_subagents: number,
+	timestamp: string,
+	active_sessions: number,
+};
+
+export type HarnessStateUpdated = HarnessStateUpdated_Serialize | HarnessStateUpdated_Deserialize;
+
+export type HarnessStateUpdated_Deserialize = HarnessStateSnapshot_Deserialize;
+
+export type HarnessStateUpdated_Serialize = HarnessStateSnapshot_Serialize;
+
 export type HistoryDeletionTarget = {
 	generation: number,
 	historyRevision: number,
@@ -2583,6 +2647,17 @@ export type OllamaPullProgress = {
 };
 
 export type PackageAssetReference = { source: "package"; template_id: string; template_version: string; path: string } | { source: "library"; model_id: string };
+
+export type PendingApproval = {
+	id: string,
+	harness: HarnessKind,
+	session_id: string,
+	tool_name: string,
+	summary: string,
+	detail: string,
+	timeout_secs: number,
+	created_at: string,
+};
 
 export type PetConfig = PetConfig_Serialize | PetConfig_Deserialize;
 

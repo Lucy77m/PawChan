@@ -1,41 +1,43 @@
-# Repository Guidelines
+# PawChan (Kokoro-Engine Fork) — Agent Instructions
 
-Last verified: 2026-08-31
+> 本仓库以 **[chyinan/Kokoro-Engine](https://github.com/chyinan/Kokoro-Engine)**（MIT，Tauri 2 + Rust + React 19 + Tailwind）为底座进行魔改开发，吸收 **[ChanceYu/CoPet](https://github.com/ChanceYu/CoPet)**（MIT）与 **[meet447/Meuxe](https://github.com/meet447/Meuxe)**（MIT）的核心设计，延续 MIT 开源协议。
 
-## Project Structure & Module Organization
-Kokoro Engine is a Tauri v2 app with a React/TypeScript frontend and Rust backend. Frontend code lives in `src/`: `main.tsx` and `App.tsx` are entry points, `src/components/ui` holds primitives, `src/features` holds feature modules, `src/lib` holds bridge/services/tests, `src/ui` holds product UI/locales, and `src/windows` holds extra Tauri windows. Backend code lives in `src-tauri/src`: IPC is in `commands`, with domain modules such as `llm`, `tts`, `stt`, `vision`, `mods`, `mcp`, `registry`, `characters`, `bot`, and `ai`. Content packages are built from `characters/` and `mods/`, registry artifacts live in `registry/`, the AstrBot adapter is in `integrations/astrbot-kokoro/`, and release/community evidence lives in `docs/` and `release-notes/`.
+## 1. 冷启动最小读入
 
-## Build, Test, and Development Commands
-- `npm install`: install JavaScript dependencies.
-- `npm run tauri dev`: run the full desktop app with Vite.
-- `npm run dev`: run the Vite frontend only.
-- `npm run build`: typecheck with `tsc` and build frontend assets.
-- `npm run tauri build`: build a distributable Tauri app.
-- `npm test`: run Vitest unit tests.
-- `npm run check:ipc`: verify the typed IPC command registry.
-- `cargo test --manifest-path src-tauri/Cargo.toml`: run Rust tests.
-- `cargo clippy --manifest-path src-tauri/Cargo.toml --lib -- -D warnings`: check Rust warnings before review.
-- `node scripts/build-content-registry.mjs`: rebuild deterministic registry archives and index.
-- `cd integrations/astrbot-kokoro && pytest -q`: run AstrBot adapter tests.
+新窗口接手本项目时，**只先读以下 3 个文件**：
+1. 本文件（`AGENTS.md`）
+2. `plans/SPEC.md`（冻结层目标、黄金样板与硬禁忌）
+3. `plans/CURRENT.md`（当前阶段任务与续接状态）
 
-## Coding Style & Naming Conventions
-Use strict TypeScript, React function components, and `@/*` imports when they improve clarity. Match existing two-space TypeScript indentation and Rust `rustfmt` defaults. Name React components and TSX files with `PascalCase`, hooks as `useSomething`, utility files in local style such as `audio-player.ts`, and Rust modules/files with `snake_case`. Keep user-facing strings in `src/ui/locales/*.json`.
+## 2. 目录与上下文边界
 
-## Cross-domain contracts
+- `plans/` 根目录只允许存在 `SPEC.md` 与 `CURRENT.md`；`plans/archive/` 为历史归档，**默认不读取**。
+- `docs/pawchan/`（PawChan 魔改架构、Meuxe/CoPet 借鉴蓝图、Harness 桥接与 LangCore 2D 规范、分阶段路线图）与上游 `docs/` 仅按任务需要定向翻查，**禁止开局全量读入**。
+- 未通过 1 个最小垂直切片（黄金样板）验收前，禁止铺写远期 Phase 2 扩展（工坊书架、记忆天气、多宠同屏）。
 
-- `src/lib/kokoro-bridge.ts` is the typed frontend/backend boundary; update Rust command registration and bridge types together.
-- Character runtime changes go through the serialized activation owner. Persist per-character overrides through prepare/apply/commit; keep provider secrets and other app-wide credentials separate.
-- Registry trust is source-bound: only the canonical official endpoint plus official identity may produce an official label. URL/custom registry installs are community/untrusted and require explicit confirmation.
-- Registry and backup writes use staging, canonical containment, size limits, and reparse/symlink checks before promotion. Uninstalling a content package keeps user instances, conversations, memories, and settings.
-- Deleting a character instance is destructive and confirmed in the UI: it removes the instance together with its conversations, messages, memories, and per-character derived rows (`CHARACTER_OWNED_TABLES`). A memory is only reachable through its owning character, so memory writes are skipped, and orphaned rows purged, whenever no such character exists.
-- Webhook and AstrBot payloads use character-scoped conversations, Bearer authentication, bounded bodies, JSON errors, and explicit text/image/audio media contracts. AstrBot audio converted through `Record.convert_to_base64()` is sent as WAV.
-- Memory embedding is optional and non-blocking: unavailable semantic retrieval yields a typed unavailable result/BM25 fallback while basic LLM chat remains usable.
+## 3. 上游底座结构与核心契约（保留自 Kokoro-Engine）
 
-## Testing Guidelines
-Vitest tests live beside frontend code as `*.test.ts` or `*.test.tsx`. Rust tests are inline `#[cfg(test)]` modules or files such as `src-tauri/src/vision/tests/*.rs`. Add focused tests for changed behavior, especially IPC bridges, providers, memory, chat, audio, and vision. Run the targeted suite for your area plus broader checks when risk is shared, for example `npm test` and `cargo test --manifest-path src-tauri/Cargo.toml llm`.
+- **前端（`src/`）**：`src/features/{avatar,live2d,vrm,pet,characters,onboarding}`、`src/windows/{PetWindow.tsx,BubbleWindow.tsx}`、`src/lib/kokoro-bridge.ts`、`src/ui/{widgets,locales,theme}`。
+- **Rust 后端（`src-tauri/src/`）**：`commands/`、`ipc/`、`hooks/`、`mcp/`（`rmcp`）、`vision/`、`live2d/`、`vrm/`、`characters/`、`llm/`、`tts/`、`stt/`、`registry/`、`license_acceptance.rs`。
+- **必须遵守的跨端契约**：
+  - `src/lib/kokoro-bridge.ts` 是前后端强类型 IPC 边界，修改 Rust 命令注册须同步更新并运行 `npm run check:ipc`；
+  - 角色激活必须走后端串行化 activation owner（prepare/apply/commit），不绕过后端直接写状态；
+  - Registry 信任边界严格区分官方源与社区源（社区 URL 导入强制展示原作者署名与许可确认）；
+  - 严禁提交任何密钥、本地 SQLite 数据库、Live2D Cubism 专有核心或未经授权的社区非商二创模型；
+  - **MIT 协议洁癖**：严禁引入 `AGPL-3.0` / `GPL-3.0` 代码依赖（如 `banana-live2d-player`）；LangCore 2D 兼容走纯净室 MIT WebGL2 渲染器；保留上游 `LICENSE`（MIT）与原作者版权声明。
 
-## Commit & Pull Request Guidelines
-Recent history uses short imperative subjects, sometimes with prefixes such as `docs:` or `chore(app):`. Follow that style: `Fix stale vision context` or `docs: update setup notes`. PRs should describe behavioral impact, list test commands run, link related issues, and include screenshots or GIFs for visible UI changes. Call out config, model, or network requirements.
+## 4. 常用命令与验收方式
 
-## Security & Configuration Tips
-Do not commit secrets, local databases, model files, generated `dist`, or `target*` directories. Keep provider tokens in local config or environment variables. Review changes to permissions, file access, command execution, and remote provider calls carefully.
+> 前置环境：Node 24+（沿用上游 `npm` + `package-lock.json`）、Rust toolchain（`rustup` / `cargo` stable，含 Windows WebView2 构建环境）。
+
+- 前端安装与检查：`npm install`、`npm run build`、`npm test`、`npm run check:ipc`
+- Rust 检查与测试：`cargo test --manifest-path src-tauri/Cargo.toml`、`cargo clippy --manifest-path src-tauri/Cargo.toml --lib -- -D warnings`
+- 桌面联调与构建：`npm run tauri dev`、`npm run tauri build`
+
+## 5. 阶段收口自动归档
+
+阶段完成或方案被替换时，主动核实本项目根目录和待归档对象，在授权范围内运行总工作台归档脚本并刷新 `plans/CURRENT.md`：
+
+```powershell
+pwsh.exe -NoProfile -File D:\agent-workbench\scripts\archive-plan.ps1 -ProjectPath "D:\PawChan" -ResetCurrent
+```

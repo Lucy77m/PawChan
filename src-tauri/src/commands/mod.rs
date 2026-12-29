@@ -14,6 +14,7 @@ pub mod companion;
 pub mod context;
 pub mod conversation;
 pub mod database;
+pub mod harness;
 pub mod imagegen;
 pub mod live2d;
 pub mod live2d_protocol;

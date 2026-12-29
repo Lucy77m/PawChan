@@ -6,6 +6,7 @@ import { chatEventMatchesView } from "@/lib/chat/projection";
 import { createEventSubscriptions } from "@/lib/event-subscriptions";
 import { events, type IdleBehavior } from "@/lib/generated/ipc";
 import { onChatCue } from "@/lib/kokoro-bridge";
+import { harnessStateCue } from "@/features/harness/harness-state";
 
 export interface AvatarPerformer {
   playCue(cue: string): void;
@@ -26,6 +27,13 @@ export function useAvatarPerformance(current: () => AvatarPerformer | null, vise
     subscriptions.listen(events.idleBehavior.listen, ({ payload }) => {
       if (payload?.character_id && payload.character_id !== chatApplication.getSnapshot().character_id) return;
       if (payload?.behavior) current()?.playIdleBehavior(payload.behavior);
+    });
+    let lastHarnessCue = "";
+    subscriptions.listen(events.harnessStateUpdated.listen, ({ payload }) => {
+      const cue = harnessStateCue(payload.state);
+      if (!cue || cue === lastHarnessCue) return;
+      lastHarnessCue = cue;
+      current()?.playCue(cue);
     });
     const onSpeech = (analysis: AudioAnalysis) => current()?.updateSpeech(analysis);
     audioPlayer.addAmplitudeListener(onSpeech);
