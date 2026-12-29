@@ -18,6 +18,7 @@
         "bot": "想在聊天软件里联系角色？选择平台，填入机器人凭据并限制可用账号，再启动连接。",
         "mods": "在「线上市场」找新角色和模组。试试专注钟，在「已安装模组」可以单独停用、卸载或更新。",
         "mcp": "MCP 让角色调用外部工具。先看每个工具能读取或修改什么，再打开需要的开关。",
+        "harness": "把 PawChan 接入你的编程 Harness。安装前会自动备份原配置，随时可以一键卸载还原。",
         "bg": "在这里切换界面语言和背景。导入多张喜欢的图片，还可以设置自动轮播。",
         "pet": "把角色放到桌面上陪你工作。设置显示快捷键，想暂时收起角色时按一下即可。",
         "privacy": "查看语音、画面和对话数据会去哪里。点击对应功能的入口就能检查具体设置。",
@@ -267,6 +268,49 @@
         }
     },
     "settings": {
+        "harness": {
+            "title": "Harness 一键接入",
+            "description": "把 PawChan 接入本机的 AI 编程 Harness。安装前会自动备份原有配置，只追加调用 pawchan-hook 的条目，不会改动你的其他设置。",
+            "refresh": "刷新",
+            "loading": "正在检查已安装的接入…",
+            "mode": {
+                "hooks": "Hooks",
+                "plugin": "插件"
+            },
+            "status": {
+                "connected": "已接入",
+                "disconnected": "未接入"
+            },
+            "kinds": {
+                "claude_code": "Claude Code",
+                "codex": "Codex",
+                "antigravity": "Antigravity",
+                "deepseek_harness": "DeepSeek Harness"
+            },
+            "action": {
+                "install": "安装接入",
+                "reinstall": "重新安装",
+                "uninstall": "卸载接入"
+            },
+            "backups": "已保存 {{count}} 份备份",
+            "notice": {
+                "installed": "已安装 {{name}} 接入。",
+                "uninstalled": "已卸载 {{name}} 接入。",
+                "backup": "备份：{{path}}"
+            },
+            "footnote": "卸载只会移除 PawChan 自己的 Hook 条目或插件目录，其余配置完整保留。Claude Code 支持阻塞式 Allow / Deny 悬浮审批卡。",
+            "antigravity": {
+                "guardTitle": "Antigravity 危险工具审批（可选）",
+                "guardDescription": "开启后，仅当 Antigravity 的 PreToolUse 事件命中下方工具列表时才会弹出阻塞审批卡，并按 Antigravity 规范回写 Allow / Deny；离线或超时自动静默放行。",
+                "guardEnabled": "启用 PreToolUse 阻塞审批",
+                "guardToolsLabel": "需要审批的工具（逗号分隔）",
+                "guardToolsPlaceholder": "run_command",
+                "guardSave": "保存审批策略",
+                "guardSaved": "审批策略已保存。",
+                "guardEnabledHint": "已开启：仅列表中的工具走阻塞审批，其他工具仍为静默的非阻塞上报。",
+                "guardDisabledHint": "关闭中：PreToolUse 仅静默上报状态，不会阻塞宿主。"
+            }
+        },
         "title": "设置",
         "privacy": {
             "apply": "保存后生效。这里管理自动采集，手动录音和发送附件由你单独操作。",
@@ -335,7 +379,8 @@
             "jailbreak": "破限提示词",
             "backup": "备份与恢复",
             "pet": "桌宠",
-            "about": "关于引擎"
+            "about": "关于引擎",
+            "harness": "Harness 接入"
         },
         "app_language": {
             "label": "应用语言",

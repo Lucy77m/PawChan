@@ -231,6 +231,20 @@ export const commands = {
 	getHarnessState: (options?: InvokeOptions) => __TAURI_INVOKE<HarnessStateSnapshot_Serialize>("get_harness_state", undefined, options),
 	getPendingHarnessApprovals: (options?: InvokeOptions) => __TAURI_INVOKE<PendingApproval[]>("get_pending_harness_approvals", undefined, options),
 	resolveHarnessApproval: (approvalId: string, allow: boolean, reason: string | null, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("resolve_harness_approval", { approvalId, allow, reason }, options),
+	getHarnessQuota: (options?: InvokeOptions) => __TAURI_INVOKE<HarnessQuotaSnapshot_Serialize[]>("get_harness_quota", undefined, options),
+	getHarnessPersonaPolicy: (options?: InvokeOptions) => __TAURI_INVOKE<HarnessPersonaPolicy_Serialize>("get_harness_persona_policy", undefined, options),
+	setHarnessPersonaLock: (characterId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<HarnessPersonaPolicy_Serialize>("set_harness_persona_lock", { characterId }, options),
+	setHarnessAutoSwitch: (enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<HarnessPersonaPolicy_Serialize>("set_harness_auto_switch", { enabled }, options),
+	getHarnessIntegrations: (options?: InvokeOptions) => __TAURI_INVOKE<HarnessIntegrationStatus_Serialize[]>("get_harness_integrations", undefined, options),
+	installHarnessIntegration: (harness: HarnessKind, options?: InvokeOptions) => __TAURI_INVOKE<HarnessIntegrationOutcome_Serialize>("install_harness_integration", { harness }, options),
+	uninstallHarnessIntegration: (harness: HarnessKind, options?: InvokeOptions) => __TAURI_INVOKE<HarnessIntegrationOutcome_Serialize>("uninstall_harness_integration", { harness }, options),
+	/**
+	 *  Persist the optional Antigravity blocking approval policy
+	 *  (`app_data/harness/antigravity.json`). When Antigravity is already
+	 *  installed, the hook command is refreshed so `--approve-tools` reflects the
+	 *  new policy immediately (the refresh itself is backed up like any install).
+	 */
+	setAntigravityApprovalGuard: (enabled: boolean, tools: string[], options?: InvokeOptions) => __TAURI_INVOKE<AntigravityApprovalPolicy_Serialize>("set_antigravity_approval_guard", { enabled, tools }, options),
 	/**  Append a chunk of audio data (float32 PCM, 16kHz mono). */
 	processAudioChunk: (chunk: (number | null)[], options?: InvokeOptions) => __TAURI_INVOKE<null>("process_audio_chunk", { chunk }, options),
 	/**  Finalize the stream and transcribe. Clears the buffer. */
@@ -272,6 +286,8 @@ export const events = {
 	chatWarning: makeEvent<ChatWarningEvent_Serialize, ChatWarningEvent_Deserialize>("chat-warning"),
 	harnessApprovalRequested: makeEvent<HarnessApprovalRequested, HarnessApprovalRequested>("harness-approval-requested"),
 	harnessApprovalResolved: makeEvent<HarnessApprovalResolved_Serialize, HarnessApprovalResolved_Deserialize>("harness-approval-resolved"),
+	harnessPersonaUpdated: makeEvent<HarnessPersonaUpdated_Serialize, HarnessPersonaUpdated_Deserialize>("harness-persona-updated"),
+	harnessQuotaUpdated: makeEvent<HarnessQuotaUpdated_Serialize, HarnessQuotaUpdated_Deserialize>("harness-quota-updated"),
 	harnessStateUpdated: makeEvent<HarnessStateUpdated_Serialize, HarnessStateUpdated_Deserialize>("harness-state-updated"),
 	idleBehavior: makeEvent<IdleBehaviorEvent_Serialize, IdleBehaviorEvent_Deserialize>("idle-behavior"),
 	imagegenDone: makeEvent<ImageGenDone_Serialize, ImageGenDone_Deserialize>("imagegen:done"),
@@ -378,6 +394,18 @@ export type AlignmentStatus = "missing" | "invalid" | "installed" | { downloadin
 
 export type AnthropicModelInfo = {
 	id: string,
+};
+
+export type AntigravityApprovalPolicy = AntigravityApprovalPolicy_Serialize | AntigravityApprovalPolicy_Deserialize;
+
+export type AntigravityApprovalPolicy_Deserialize = {
+	approval_guard_enabled?: boolean,
+	approval_tools?: string[],
+};
+
+export type AntigravityApprovalPolicy_Serialize = {
+	approval_guard_enabled: boolean,
+	approval_tools: string[],
 };
 
 export type ApplyCharacterTemplateReconciliationRequest = ApplyCharacterTemplateReconciliationRequest_Serialize | ApplyCharacterTemplateReconciliationRequest_Deserialize;
@@ -731,6 +759,12 @@ export type CharacterRuntimeProfile_Deserialize = {
 	tts?: CharacterTtsProfile_Deserialize | null,
 	response_language?: string | null,
 	proactive_enabled?: boolean | null,
+	/**
+	 *  Copy of the package manifest's `harness_matchers` kept in the runtime
+	 *  profile so the active character can be resolved without re-parsing the
+	 *  template snapshot. Manual characters may declare it directly.
+	 */
+	harness_matchers?: string[],
 };
 
 export type CharacterRuntimeProfile_Serialize = {
@@ -742,6 +776,12 @@ export type CharacterRuntimeProfile_Serialize = {
 	tts: CharacterTtsProfile_Serialize | null,
 	response_language: string | null,
 	proactive_enabled: boolean | null,
+	/**
+	 *  Copy of the package manifest's `harness_matchers` kept in the runtime
+	 *  profile so the active character can be resolved without re-parsing the
+	 *  template snapshot. Manual characters may declare it directly.
+	 */
+	harness_matchers?: string[],
 };
 
 export type CharacterState = {
@@ -793,6 +833,13 @@ export type CharacterTemplateManifest_Deserialize = {
 	greeting: string,
 	example_dialogue?: string | null,
 	assets?: CharacterAssets_Deserialize | null,
+	/**
+	 *  Case-insensitive glob patterns matched against the active harness
+	 *  `model_name` (for example `deepseek*` or `harness:claude-code`).
+	 *  A matching character can be selected automatically when the active
+	 *  model changes, unless the user locked their 本命 character.
+	 */
+	harness_matchers?: string[],
 	runtime?: CharacterRuntimeProfile_Deserialize | null,
 	recommendations?: CharacterRecommendations_Deserialize | null,
 };
@@ -813,6 +860,13 @@ export type CharacterTemplateManifest_Serialize = {
 	greeting: string,
 	example_dialogue: string | null,
 	assets: CharacterAssets_Serialize | null,
+	/**
+	 *  Case-insensitive glob patterns matched against the active harness
+	 *  `model_name` (for example `deepseek*` or `harness:claude-code`).
+	 *  A matching character can be selected automatically when the active
+	 *  model changes, unless the user locked their 本命 character.
+	 */
+	harness_matchers?: string[],
 	runtime: CharacterRuntimeProfile_Serialize | null,
 	recommendations: CharacterRecommendations_Serialize | null,
 };
@@ -1565,7 +1619,121 @@ export type HarnessApprovalResolved_Deserialize = ApprovalResolution_Deserialize
 
 export type HarnessApprovalResolved_Serialize = ApprovalResolution_Serialize;
 
+export type HarnessIntegrationOutcome = HarnessIntegrationOutcome_Serialize | HarnessIntegrationOutcome_Deserialize;
+
+export type HarnessIntegrationOutcome_Deserialize = {
+	harness: HarnessKind,
+	installed: boolean,
+	config_path: string,
+	backup_path?: string | null,
+};
+
+export type HarnessIntegrationOutcome_Serialize = {
+	harness: HarnessKind,
+	installed: boolean,
+	config_path: string,
+	backup_path: string | null,
+};
+
+export type HarnessIntegrationStatus = HarnessIntegrationStatus_Serialize | HarnessIntegrationStatus_Deserialize;
+
+export type HarnessIntegrationStatus_Deserialize = {
+	harness: HarnessKind,
+	installed: boolean,
+	mode: IntegrationMode,
+	config_path: string,
+	config_exists: boolean,
+	events: string[],
+	backup_count: number,
+	latest_backup?: string | null,
+	/**
+	 *  Gentle, read-only observation about the host config (for example Codex
+	 *  explicitly disabling hooks). PawChan never edits the host config to
+	 *  resolve it.
+	 */
+	warning?: string | null,
+	/**
+	 *  Antigravity-only optional approval guard policy (persisted in
+	 *  `harness/antigravity.json`), exposed so the settings UI can toggle it.
+	 */
+	antigravity_approval?: AntigravityApprovalPolicy_Deserialize | null,
+};
+
+export type HarnessIntegrationStatus_Serialize = {
+	harness: HarnessKind,
+	installed: boolean,
+	mode: IntegrationMode,
+	config_path: string,
+	config_exists: boolean,
+	events: string[],
+	backup_count: number,
+	latest_backup: string | null,
+	/**
+	 *  Gentle, read-only observation about the host config (for example Codex
+	 *  explicitly disabling hooks). PawChan never edits the host config to
+	 *  resolve it.
+	 */
+	warning: string | null,
+	/**
+	 *  Antigravity-only optional approval guard policy (persisted in
+	 *  `harness/antigravity.json`), exposed so the settings UI can toggle it.
+	 */
+	antigravity_approval: AntigravityApprovalPolicy_Serialize | null,
+};
+
 export type HarnessKind = "claude-code" | "codex" | "antigravity" | "deepseek-harness" | "openclaw" | "hermes" | "cursor" | "opencode";
+
+export type HarnessPersonaPolicy = HarnessPersonaPolicy_Serialize | HarnessPersonaPolicy_Deserialize;
+
+export type HarnessPersonaPolicy_Deserialize = {
+	auto_switch_enabled?: boolean,
+	locked_character_id?: string | null,
+};
+
+export type HarnessPersonaPolicy_Serialize = {
+	auto_switch_enabled: boolean,
+	locked_character_id: string | null,
+};
+
+export type HarnessPersonaUpdated = HarnessPersonaUpdated_Serialize | HarnessPersonaUpdated_Deserialize;
+
+export type HarnessPersonaUpdated_Deserialize = HarnessPersonaPolicy_Deserialize;
+
+export type HarnessPersonaUpdated_Serialize = HarnessPersonaPolicy_Serialize;
+
+export type HarnessQuotaSnapshot = HarnessQuotaSnapshot_Serialize | HarnessQuotaSnapshot_Deserialize;
+
+export type HarnessQuotaSnapshot_Deserialize = {
+	harness: HarnessKind,
+	provider: string,
+	model_name?: string | null,
+	kind: QuotaKind,
+	remaining: number | null,
+	limit?: number | null,
+	unit: string,
+	resets_at?: string | null,
+	label?: string | null,
+	updated_at: string,
+};
+
+export type HarnessQuotaSnapshot_Serialize = {
+	harness: HarnessKind,
+	provider: string,
+	model_name: string | null,
+	kind: QuotaKind,
+	remaining: number | null,
+	limit: number | null,
+	unit: string,
+	resets_at: string | null,
+	label: string | null,
+	updated_at: string,
+};
+
+export type HarnessQuotaUpdated = HarnessQuotaUpdated_Serialize | HarnessQuotaUpdated_Deserialize;
+
+export type HarnessQuotaUpdated_Deserialize = HarnessQuotaSnapshot_Deserialize[];
+
+export type HarnessQuotaUpdated_Serialize = HarnessQuotaSnapshot_Serialize[];
 
 export type HarnessState = "idle" | "thinking" | "reading" | "coding" | "running_tool" | "subagent_juggle" | "compacting" | "waiting_approval" | "done" | "error";
 
@@ -1840,6 +2008,8 @@ export type InstantiateCharacterTemplateRequest_Serialize = {
 	created_at: number,
 	updated_at: number,
 };
+
+export type IntegrationMode = "hooks" | "plugin";
 
 export type JsonPayload = JsonPayload_Serialize | JsonPayload_Deserialize;
 
@@ -2850,6 +3020,12 @@ export type QueueConfig_Deserialize = {
 export type QueueConfig_Serialize = {
 	max_concurrent: number,
 };
+
+export type QuotaKind = 
+/**  A usage allowance such as tokens, requests or credits remaining. */
+"quota" | 
+/**  An account balance in a currency/credit unit. */
+"balance";
 
 export type ReconcileCharacterTemplatePreview = ReconcileCharacterTemplatePreview_Serialize | ReconcileCharacterTemplatePreview_Deserialize;
 

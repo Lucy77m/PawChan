@@ -24,6 +24,13 @@ pub struct CharacterTemplateFields {
 
 impl From<&CharacterTemplateManifest> for CharacterTemplateFields {
     fn from(manifest: &CharacterTemplateManifest) -> Self {
+        let mut runtime = manifest.runtime.clone();
+        if !manifest.harness_matchers.is_empty() {
+            runtime
+                .get_or_insert_with(CharacterRuntimeProfile::default)
+                .harness_matchers
+                .clone_from(&manifest.harness_matchers);
+        }
         Self {
             name: manifest.name.clone(),
             description: manifest.description.clone(),
@@ -32,7 +39,7 @@ impl From<&CharacterTemplateManifest> for CharacterTemplateFields {
             greeting: manifest.greeting.clone(),
             example_dialogue: manifest.example_dialogue.clone(),
             assets: manifest.assets.clone(),
-            runtime: manifest.runtime.clone(),
+            runtime,
         }
     }
 }
@@ -187,6 +194,13 @@ pub fn merge_character_template(
             &new_runtime.proactive_enabled,
             &mut conflicts,
         ),
+        harness_matchers: merge_leaf(
+            "runtime.harness_matchers",
+            &old_runtime.harness_matchers,
+            &user_runtime.harness_matchers,
+            &new_runtime.harness_matchers,
+            &mut conflicts,
+        ),
     };
 
     CharacterMergeResult {
@@ -309,6 +323,7 @@ mod tests {
                 cue_profile: None,
                 response_language: Some("en".into()),
                 proactive_enabled: Some(false),
+                harness_matchers: Vec::new(),
             }),
         }
     }

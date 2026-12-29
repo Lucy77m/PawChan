@@ -18,6 +18,7 @@
         "bot": "サービスを選び、ボットの認証情報と利用可能な相手を設定してから接続します。",
         "mods": "マーケットで集中タイマーを試しましょう。インストール済みの MOD は個別に停止、削除、更新できます。",
         "mcp": "MCP で外部ツールを使えます。読み取りや変更の範囲を確認してから有効にしてください。",
+        "harness": "コーディング Harness に PawChan を接続します。インストール前に設定を自動バックアップし、いつでも元に戻せます。",
         "bg": "言語や背景を変更できます。画像を複数追加するとスライドショーも楽しめます。",
         "pet": "デスクトップにキャラクターを表示し、表示を切り替えるショートカットを決めましょう。",
         "privacy": "音声や画像、会話の送信先を確認し、各機能の設定に移動できます。",
@@ -266,6 +267,49 @@
         }
     },
     "settings": {
+        "harness": {
+            "title": "Harness ワンクリック連携",
+            "description": "ローカルの AI コーディング Harness に PawChan を接続します。インストール前に既存の設定をバックアップし、pawchan-hook を呼び出す項目だけを追加するため、他の設定は変更されません。",
+            "refresh": "更新",
+            "loading": "インストール済みの連携を確認中…",
+            "mode": {
+                "hooks": "フック",
+                "plugin": "プラグイン"
+            },
+            "status": {
+                "connected": "接続済み",
+                "disconnected": "未接続"
+            },
+            "kinds": {
+                "claude_code": "Claude Code",
+                "codex": "Codex",
+                "antigravity": "Antigravity",
+                "deepseek_harness": "DeepSeek Harness"
+            },
+            "action": {
+                "install": "インストール",
+                "reinstall": "再インストール",
+                "uninstall": "アンインストール"
+            },
+            "backups": "バックアップ {{count}} 件",
+            "notice": {
+                "installed": "{{name}} の連携をインストールしました。",
+                "uninstalled": "{{name}} の連携を削除しました。",
+                "backup": "バックアップ: {{path}}"
+            },
+            "footnote": "アンインストールは PawChan 自身のフック項目またはプラグインフォルダだけを削除し、他の設定は保持します。Claude Code では Allow / Deny の承認カードに対応します。",
+            "antigravity": {
+                "guardTitle": "Antigravity 危険ツール承認（任意）",
+                "guardDescription": "有効にすると、Antigravity の PreToolUse が下のツール一覧に一致したときだけブロッキング承認カードを表示し、Antigravity 仕様の protojson で Allow / Deny を返します。オフラインやタイムアウト時は静かにフェイルオープンします。",
+                "guardEnabled": "PreToolUse のブロッキング承認を有効化",
+                "guardToolsLabel": "承認が必要なツール（カンマ区切り）",
+                "guardToolsPlaceholder": "run_command",
+                "guardSave": "承認ポリシーを保存",
+                "guardSaved": "承認ポリシーを保存しました。",
+                "guardEnabledHint": "有効：一覧のツールだけがブロッキング承認へ進み、その他は静かな非ブロッキング報告のままです。",
+                "guardDisabledHint": "無効：PreToolUse は静かに状態を報告するだけで、ホストをブロックしません。"
+            }
+        },
         "title": "設定",
         "privacy": {
             "apply": "保存すると自動取得の設定が反映されます。手動録音と添付は別操作です。",
@@ -334,7 +378,8 @@
             "jailbreak": "ジェイルブレイク",
             "backup": "バックアップと復元",
             "pet": "デスクトップペット",
-            "about": "アプリ情報"
+            "about": "アプリ情報",
+            "harness": "Harness 連携"
         },
         "app_language": {
             "label": "アプリケーション言語",

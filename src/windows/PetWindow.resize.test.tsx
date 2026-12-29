@@ -683,3 +683,63 @@ it("does not roll back a later gesture when a scale confirmation finishes late",
     expect(viewer.scaleMultiplier).toBeCloseTo(1.04);
     expect(config.model_scale).toBeCloseTo(1.04);
 });
+
+it("shows the quota ring on hover and toggles the 本命 lock from the context menu", async () => {
+    let policy: { auto_switch_enabled: boolean; locked_character_id: string | null } = {
+        auto_switch_enabled: true,
+        locked_character_id: null,
+    };
+    const base = vi.mocked(invoke).getMockImplementation()!;
+    vi.mocked(invoke).mockImplementation((command, args) => {
+        if (command === "get_harness_quota") {
+            return Promise.resolve([{
+                harness: "deepseek-harness", provider: "deepseek", model_name: null,
+                kind: "balance", remaining: 42.5, limit: null, unit: "CNY",
+                resets_at: null, label: "DeepSeek 余额", updated_at: "2026-12-29T09:00:00.000Z",
+            }]);
+        }
+        if (command === "get_harness_persona_policy") return Promise.resolve({ ...policy });
+        if (command === "set_harness_persona_lock") {
+            const characterId = (args as { characterId: string | null }).characterId;
+            policy = { ...policy, locked_character_id: characterId };
+            return Promise.resolve({ ...policy });
+        }
+        if (command === "get_committed_character_runtime") {
+            return Promise.resolve({
+                revision: 1,
+                runtime: { character_id: "tsumugi", character_name: "Tsumugi", vrm_model: DEFAULT_VRM_MODEL_ID },
+            });
+        }
+        return base(command, args);
+    });
+
+    await act(async () => root.render(<PetWindow />));
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    const ring = container.querySelector<HTMLElement>("[data-quota-ring]");
+    expect(ring).toBeTruthy();
+    expect(ring?.style.opacity).toBe("0");
+    expect(container.textContent).toContain("余额 ¥42.5");
+
+    const stage = container.querySelector("[data-vrm]")!.parentElement!;
+    await act(async () => { stage.dispatchEvent(new MouseEvent("pointerover", { bubbles: true })); });
+    expect(ring?.style.opacity).toBe("1");
+
+    const openMenu = async () => {
+        for (const type of ["mousedown", "mouseup"]) {
+            await act(async () => { document.dispatchEvent(new MouseEvent(type, { button: 2, clientX: 80, clientY: 90 })); });
+        }
+    };
+    const menuButton = (label: string) => Array.from(container.querySelectorAll("button"))
+        .find((button) => button.textContent?.includes(label));
+
+    await openMenu();
+    const lockButton = menuButton("锁定本命角色（Tsumugi）");
+    expect(lockButton).toBeTruthy();
+    await act(async () => { lockButton!.click(); });
+    expect(vi.mocked(invoke).mock.calls.some(([name, args]) =>
+        name === "set_harness_persona_lock"
+        && (args as { characterId?: string | null } | undefined)?.characterId === "tsumugi")).toBe(true);
+
+    await openMenu();
+    expect(menuButton("解除本命锁定（Tsumugi）")).toBeTruthy();
+});

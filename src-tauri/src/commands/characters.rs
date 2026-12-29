@@ -355,6 +355,33 @@ pub(crate) async fn activate_character_for_package_removal(
     coordinator.commit(&orchestrator.db, token, &backend).await
 }
 
+/// Background character activation used by harness model auto-switching.
+/// Local TTS presets are intentionally withheld because no dialog can confirm
+/// them in the background; the resolved runtime falls back to a safe voice.
+pub(crate) async fn activate_character_for_harness(
+    coordinator: &ActivationCoordinator,
+    orchestrator: &AIOrchestrator,
+    app_data: &Path,
+    character_id: &str,
+) -> Result<CommittedCharacterRuntime, KokoroError> {
+    let backend = OrchestratorActivationBackend {
+        orchestrator,
+        app_data: app_data.to_path_buf(),
+    };
+    let tts_config = crate::tts::config::load_config(&app_data.join("tts_config.json"));
+    let token = coordinator
+        .prepare_with_package_root(
+            &orchestrator.db,
+            &app_data.join("characters"),
+            character_id,
+            &tts_config,
+            &[],
+            &backend,
+        )
+        .await?;
+    coordinator.commit(&orchestrator.db, token, &backend).await
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn create_character(

@@ -181,6 +181,8 @@ struct TemplateSnapshot {
     example_dialogue: Option<String>,
     #[serde(default)]
     runtime: Option<Value>,
+    #[serde(default)]
+    harness_matchers: Vec<String>,
 }
 
 pub fn validate_create_request(request: &CreateCharacterRequest) -> Result<(), String> {
@@ -251,8 +253,9 @@ pub fn create_request_from_manifest(
     let manifest = &localized;
     let template_snapshot_json = serde_json::to_string(manifest)
         .map_err(|error| format!("failed to serialize template snapshot: {error}"))?;
-    let runtime_profile_json = serde_json::to_string(&manifest.runtime.clone().unwrap_or_default())
-        .map_err(|error| format!("failed to serialize template runtime: {error}"))?;
+    let runtime_profile_json =
+        serde_json::to_string(&CharacterTemplateFields::from(manifest).runtime.unwrap_or_default())
+            .map_err(|error| format!("failed to serialize template runtime: {error}"))?;
 
     Ok(CreateCharacterRequest {
         id: request.instance_id.clone(),
@@ -342,8 +345,16 @@ pub fn parse_template_defaults(snapshot_json: Option<&str>) -> Result<TemplateDe
     let snapshot: TemplateSnapshot = serde_json::from_str(snapshot_json)
         .map_err(|error| format!("invalid template snapshot: {error}"))?;
     validate_required_text("template name", &snapshot.name)?;
-    let runtime = snapshot.runtime.unwrap_or_else(|| serde_json::json!({}));
+    let mut runtime = snapshot.runtime.unwrap_or_else(|| serde_json::json!({}));
     validate_runtime_object("template runtime", &runtime)?;
+    if !snapshot.harness_matchers.is_empty() {
+        if let Some(object) = runtime.as_object_mut() {
+            object.insert(
+                "harness_matchers".to_string(),
+                serde_json::json!(snapshot.harness_matchers),
+            );
+        }
+    }
     let runtime_profile_json = serde_json::to_string(&runtime)
         .map_err(|error| format!("failed to serialize template runtime: {error}"))?;
 
@@ -392,6 +403,22 @@ fn validate_runtime_object(label: &str, value: &Value) -> Result<(), String> {
     if let Some(model) = value.get("vrm_model") {
         if !model.is_null() && !model.as_str().is_some_and(crate::vrm::is_valid_model_id) {
             return Err(format!("invalid {label}: expected a VRM library ID"));
+        }
+    }
+    if let Some(matchers) = value.get("harness_matchers") {
+        if !matchers.is_null() {
+            let valid = matchers.as_array().is_some_and(|entries| {
+                entries.iter().all(|entry| {
+                    entry
+                        .as_str()
+                        .is_some_and(crate::characters::manifest::is_valid_harness_matcher)
+                })
+            });
+            if !valid {
+                return Err(format!(
+                    "invalid {label}: expected an array of harness matcher patterns"
+                ));
+            }
         }
     }
     Ok(())

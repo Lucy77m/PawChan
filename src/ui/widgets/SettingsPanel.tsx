@@ -25,6 +25,7 @@ import { JailbreakTab } from "./settings/JailbreakTab";
 import { BackupTab } from "./settings/BackupTab";
 import PetTab from "./settings/PetTab";
 import AboutTab from "./settings/AboutTab";
+import HarnessTab from "./settings/HarnessTab";
 import { SettingsDialog } from "./settings/SettingsDialog";
 import { useBotSettingsDraft } from "./settings/useBotSettingsDraft";
 import { useSpeechSettingsDraft } from "./settings/useSpeechSettingsDraft";
@@ -810,6 +811,7 @@ export default function SettingsPanel(props: SettingsPanelProps) {
                         runSettingsWrite={runSettingsWrite}
                     />
                 ))}
+                {renderTab("harness", () => <HarnessTab />)}
                 {renderTab("pet", active => <PetTab isActive={active} />)}
                 {renderTab("about", () => <AboutTab />)}
             </div>

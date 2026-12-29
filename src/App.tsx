@@ -77,7 +77,7 @@ import type {
   FrontendAssetSource,
   FrontendRuntimeState,
 } from "./features/characters/character-runtime-profile";
-import { resolveFrontendAssetSource } from "./features/characters/character-runtime-profile";
+import { resolveFrontendAssetSource, resolveFrontendRuntimeProfile } from "./features/characters/character-runtime-profile";
 import { parseCharacterCueProfile } from "./features/characters/character-cue-profile";
 import { applyCharacterCapabilityRecommendations } from "./features/characters/character-capability-recommendations";
 import { createCharacterRuntimeOverrideService } from "./features/characters/character-runtime-override-service";
@@ -427,6 +427,7 @@ function App({ revealApp }: { revealApp?: () => void }) {
   }
 
   const activationServiceRef = useRef<CharacterActivationService | null>(null);
+  const latestCommittedRevisionRef = useRef(0);
   if (activationServiceRef.current === null) {
     activationServiceRef.current = createCharacterActivationService({
       beforeCharacterActivation: characterId => chatApplication.prepareCharacterSwitch(characterId),
@@ -440,6 +441,7 @@ function App({ revealApp }: { revealApp?: () => void }) {
         writeJsonSetting(APP_SETTING_KEYS.characterRuntimeCache, runtime);
       },
       dispatchRuntimeChanged: (runtime) => {
+        latestCommittedRevisionRef.current = Math.max(latestCommittedRevisionRef.current, runtime.revision);
         writeStringSetting(APP_SETTING_KEYS.responseLanguage, runtime.runtime.response_language);
         writeBooleanSetting(APP_SETTING_KEYS.proactiveEnabled, runtime.runtime.proactive_enabled);
         setResponseLanguageState(runtime.runtime.response_language);
@@ -520,6 +522,38 @@ function App({ revealApp }: { revealApp?: () => void }) {
     });
   }
   const characterActivation = activationServiceRef.current;
+  useEffect(() => {
+    // PetWindow and harness auto-switching commit activations in the backend.
+    // Mirror newer committed revisions into the console without re-emitting.
+    let disposed = false;
+    const unlisten = events.characterRuntimeCommitted.listen(({ payload }) => {
+      if (disposed || !payload?.runtime || typeof payload.revision !== "number") return;
+      if (payload.revision <= latestCommittedRevisionRef.current) return;
+      latestCommittedRevisionRef.current = payload.revision;
+      void (async () => {
+        try {
+          const snapshot = readCharacterFrontendRuntime();
+          const next = resolveFrontendRuntimeProfile(payload.runtime, snapshot);
+          await applyCharacterFrontendRuntime(next);
+          writeJsonSetting(APP_SETTING_KEYS.characterRuntimeCache, payload);
+          writeStringSetting(APP_SETTING_KEYS.responseLanguage, payload.runtime.response_language);
+          writeBooleanSetting(APP_SETTING_KEYS.proactiveEnabled, payload.runtime.proactive_enabled);
+          if (disposed) return;
+          setResponseLanguageState(payload.runtime.response_language);
+          setProactiveEnabledState(payload.runtime.proactive_enabled);
+          window.dispatchEvent(new CustomEvent("kokoro-character-runtime-changed", {
+            detail: payload,
+          }));
+        } catch (error) {
+          console.warn("[CharacterActivation] failed to sync committed runtime", error);
+        }
+      })();
+    });
+    return () => {
+      disposed = true;
+      void unlisten.then((stop) => stop()).catch(() => {});
+    };
+  }, []);
   const characterRuntimeOverrides = createCharacterRuntimeOverrideService({
     getCharacter: async (characterId) => {
       const all = await listCharacters();

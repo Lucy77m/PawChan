@@ -86,7 +86,15 @@ fn start_harness(
 ) {
     log_stage(startup_begin, "harness.start");
     let scope = app_lifecycle.scope(TaskStage::Service, "harness");
-    let sink = Arc::new(crate::harness::TauriHarnessSink::new(app.handle().clone()));
+    let persona = crate::harness::persona::HarnessPersonaRuntime::new(
+        app.handle().clone(),
+        app_data.to_path_buf(),
+    );
+    app.manage(persona.clone());
+    let sink = Arc::new(crate::harness::TauriHarnessSink::new(
+        app.handle().clone(),
+        persona,
+    ));
     tauri::async_runtime::block_on(async {
         match crate::harness::start(app_data, &scope, sink) {
             Ok(bridge) => {

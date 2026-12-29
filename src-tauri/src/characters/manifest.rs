@@ -62,6 +62,12 @@ pub struct CharacterTemplateManifest {
     pub example_dialogue: Option<String>,
     #[serde(default)]
     pub assets: Option<CharacterAssets>,
+    /// Case-insensitive glob patterns matched against the active harness
+    /// `model_name` (for example `deepseek*` or `harness:claude-code`).
+    /// A matching character can be selected automatically when the active
+    /// model changes, unless the user locked their 本命 character.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub harness_matchers: Vec<String>,
     #[serde(default)]
     pub runtime: Option<CharacterRuntimeProfile>,
     #[serde(default)]
@@ -97,6 +103,11 @@ pub struct CharacterRuntimeProfile {
     pub response_language: Option<String>,
     #[serde(default)]
     pub proactive_enabled: Option<bool>,
+    /// Copy of the package manifest's `harness_matchers` kept in the runtime
+    /// profile so the active character can be resolved without re-parsing the
+    /// template snapshot. Manual characters may declare it directly.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub harness_matchers: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, specta::Type)]
@@ -196,7 +207,18 @@ impl CharacterTemplateManifest {
             }
         }
 
+        for pattern in &self.harness_matchers {
+            if !is_valid_harness_matcher(pattern) {
+                return Err(ManifestError::InvalidRuntime("harness_matchers"));
+            }
+        }
+
         if let Some(runtime) = &self.runtime {
+            for pattern in &runtime.harness_matchers {
+                if !is_valid_harness_matcher(pattern) {
+                    return Err(ManifestError::InvalidRuntime("runtime.harness_matchers"));
+                }
+            }
             if runtime
                 .vrm_model
                 .as_deref()
@@ -336,6 +358,24 @@ fn validate_identifier(field: &'static str, value: &Option<String>) -> Result<()
     }
 }
 
+pub const MAX_HARNESS_MATCHER_CHARS: usize = 64;
+
+/// Accepts trimmed glob patterns made of printable ASCII. Patterns are matched
+/// case-insensitively against the harness model name; `harness:<kind>` matches
+/// the harness kind instead.
+pub fn is_valid_harness_matcher(pattern: &str) -> bool {
+    !pattern.is_empty()
+        && pattern.trim() == pattern
+        && pattern.chars().count() <= MAX_HARNESS_MATCHER_CHARS
+        && pattern.chars().all(|ch| {
+            ch.is_ascii_alphanumeric()
+                || matches!(
+                    ch,
+                    '*' | '?' | '-' | '_' | '.' | '/' | ':' | '+' | '@' | '[' | ']' | '(' | ')'
+                )
+        })
+}
+
 fn is_valid_character_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 64
@@ -405,6 +445,32 @@ mod tests {
         assert!(matches!(
             CharacterTemplateManifest::from_json(&value.to_string()),
             Err(ManifestError::InvalidRuntime("runtime.vrm_model"))
+        ));
+    }
+
+    #[test]
+    fn harness_matchers_are_validated_and_roundtrip() {
+        let mut value = valid_manifest_json();
+        value["harness_matchers"] = json!(["deepseek*", "harness:claude-code"]);
+        let manifest = CharacterTemplateManifest::from_json(&value.to_string()).unwrap();
+        assert_eq!(manifest.harness_matchers, vec!["deepseek*", "harness:claude-code"]);
+        let serialized = serde_json::to_value(&manifest).unwrap();
+        assert_eq!(serialized["harness_matchers"][0], "deepseek*");
+
+        let long = "x".repeat(MAX_HARNESS_MATCHER_CHARS + 1);
+        for invalid in ["", " deepseek", "deep seek", long.as_str()] {
+            value["harness_matchers"] = json!([invalid]);
+            assert!(matches!(
+                CharacterTemplateManifest::from_json(&value.to_string()),
+                Err(ManifestError::InvalidRuntime("harness_matchers"))
+            ));
+        }
+
+        value["harness_matchers"] = json!([]);
+        value["runtime"]["harness_matchers"] = json!(["bad pattern"]);
+        assert!(matches!(
+            CharacterTemplateManifest::from_json(&value.to_string()),
+            Err(ManifestError::InvalidRuntime("runtime.harness_matchers"))
         ));
     }
 

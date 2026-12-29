@@ -1,4 +1,5 @@
 import { commands, events } from "@/lib/generated/ipc";
+import type { HarnessPersonaPolicy_Serialize } from "@/lib/generated/ipc";
 import { useSpeechPlayback } from "@/ui/hooks/useIdleFrameLimit";
 import { ttsService } from "../core/services";
 // pattern: Imperative Shell
@@ -17,8 +18,11 @@ import { resolveFrontendAssetSource } from "../features/characters/character-run
 import { BUILTIN_LIVE2D_MODEL_PATH, mapLive2dModelUrl } from "../features/live2d/live2d-model-url";
 import { selectPetModelSelection } from "./pet-runtime-selection";
 import { useHarnessState } from "../features/harness/useHarnessState";
+import { useHarnessQuota } from "../features/harness/useHarnessQuota";
 import { isHarnessActiveState } from "../features/harness/harness-state";
+import { isQuotaLow } from "../features/harness/quota";
 import HarnessStatusPill from "../features/harness/HarnessStatusPill";
+import HarnessQuotaRing from "../features/harness/HarnessQuotaRing";
 
 type ResizeDirection = "East" | "North" | "NorthEast" | "NorthWest" | "South" | "SouthEast" | "SouthWest" | "West";
 
@@ -38,6 +42,8 @@ export default function PetWindow() {
 
     const [model, setModelSelection] = useState<AvatarModel>();
     const [selectionReady, setSelectionReady] = useState(false);
+    const [activeCharacter, setActiveCharacter] = useState<{ id: string; name: string } | null>(null);
+    const [personaPolicy, setPersonaPolicy] = useState<HarnessPersonaPolicy_Serialize | null>(null);
     const gazeTracking = useSyncExternalStore(
         subscribeGazeTracking,
         () => readBooleanSetting(APP_SETTING_KEYS.gazeTracking, true),
@@ -50,6 +56,12 @@ export default function PetWindow() {
         let modelUpdateRevision = 0;
         let lastCommittedRevision: number | null = null;
         const applyCommittedSelection = (committed: Awaited<ReturnType<typeof getCommittedCharacterRuntime>>) => {
+            if (committed?.runtime.character_id) {
+                setActiveCharacter({
+                    id: committed.runtime.character_id,
+                    name: committed.runtime.character_name || committed.runtime.character_id,
+                });
+            }
             const vrmModel = committed?.runtime.vrm_model;
             if (vrmModel) {
                 setModelSelection({ kind: "vrm", id: vrmModel });
@@ -144,6 +156,22 @@ export default function PetWindow() {
     const [renderFps, setRenderFps] = useState(60);
     const { isStreaming, sendMessage } = usePetChat();
     const harnessState = useHarnessState();
+    const harnessQuotas = useHarnessQuota();
+    const harnessQuotaLow = harnessQuotas.some(isQuotaLow);
+
+    useEffect(() => {
+        let disposed = false;
+        void commands.getHarnessPersonaPolicy().then((policy) => {
+            if (!disposed && policy) setPersonaPolicy(policy);
+        }).catch(() => {});
+        const unlisten = events.harnessPersonaUpdated.listen(({ payload }) => {
+            if (!disposed && payload) setPersonaPolicy(payload);
+        });
+        return () => {
+            disposed = true;
+            void unlisten.then((stop) => stop()).catch(() => {});
+        };
+    }, []);
 
     const speaking = useSpeechPlayback();
     const [stageState, setStageState] = useState<"visible" | "hidden" | "released">("visible");
@@ -633,6 +661,21 @@ export default function PetWindow() {
         if (e.key === "Escape") setChatInputVisible(false);
     }, [handleSendChat]);
 
+    const togglePersonaLock = useCallback(() => {
+        if (!activeCharacter) return;
+        const nextLocked = personaPolicy?.locked_character_id ? null : activeCharacter.id;
+        void commands.setHarnessPersonaLock(nextLocked)
+            .then((policy) => setPersonaPolicy(policy))
+            .catch((error) => console.error("[PetWindow] Failed to update persona lock:", error));
+    }, [activeCharacter, personaPolicy?.locked_character_id]);
+
+    const toggleAutoSwitch = useCallback(() => {
+        const nextEnabled = !(personaPolicy?.auto_switch_enabled ?? true);
+        void commands.setHarnessAutoSwitch(nextEnabled)
+            .then((policy) => setPersonaPolicy(policy))
+            .catch((error) => console.error("[PetWindow] Failed to update auto switch:", error));
+    }, [personaPolicy?.auto_switch_enabled]);
+
     const contextMenuItems = useMemo(() => [
         {
             label: isResizeMode ? "退出调整大小模式" : "调整窗口大小",
@@ -641,16 +684,31 @@ export default function PetWindow() {
                 setContextMenu(m => ({ ...m, visible: false }));
             }
         },
+        ...(activeCharacter ? [{
+            label: personaPolicy?.locked_character_id
+                ? `解除本命锁定（${activeCharacter.name}）`
+                : `锁定本命角色（${activeCharacter.name}）`,
+            onClick: togglePersonaLock,
+        }] : []),
+        {
+            label: `${(personaPolicy?.auto_switch_enabled ?? true) ? "✓ " : ""}自动变身为活跃模型`,
+            onClick: toggleAutoSwitch,
+        },
         { label: "隐藏悬浮模型", onClick: () => commands.hidePetWindow().catch(console.error) },
         {
             label: "打开主界面",
             onClick: () => events.showMainWindow.emit().catch(console.error),
         },
-    ], [isResizeMode]);
+    ], [activeCharacter, isResizeMode, personaPolicy?.auto_switch_enabled, personaPolicy?.locked_character_id, toggleAutoSwitch, togglePersonaLock]);
 
     return (
         <div style={{ width: "100vw", height: "100vh", position: "relative", overflow: "hidden", background: "transparent" }}>
             <HarnessStatusPill snapshot={harnessState} />
+            <HarnessQuotaRing
+                quotas={harnessQuotas}
+                activeHarness={harnessState?.harness}
+                visible={hovered || harnessActive || harnessQuotaLow}
+            />
             {/* Drag overlay — always present but only visible in drag mode */}
             <div
                 data-tauri-drag-region

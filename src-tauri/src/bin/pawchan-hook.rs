@@ -36,8 +36,8 @@ fn run() -> i32 {
     };
     let flags = parse_flags(&args[1..]);
     match mode {
-        "claude" => {
-            run_claude_mode(&flags);
+        "claude" | "hook" => {
+            run_hook_mode(mode, &flags);
             0
         }
         "event" => {
@@ -67,6 +67,7 @@ fn print_help() {
         "pawchan-hook {}\n\
          Usage:\n\
          \x20 pawchan-hook claude [--timeout SECS]\n\
+         \x20 pawchan-hook hook --harness KIND [--timeout SECS] [--approve-tools LIST]\n\
          \x20 pawchan-hook event --harness KIND --state STATE [--summary TEXT] [--session ID] [--model NAME] [--subagents N]\n\
          \x20 pawchan-hook approval --harness KIND --tool NAME --summary TEXT [--detail TEXT] [--session ID] [--timeout SECS]\n\
          \x20 pawchan-hook install-claude [--settings PATH] [--backup-dir DIR]\n\
@@ -108,44 +109,109 @@ fn read_stdin_if_available() -> Option<String> {
     }
 }
 
-fn run_claude_mode(flags: &HashMap<String, String>) {
+fn run_hook_mode(mode: &str, flags: &HashMap<String, String>) {
+    let harness = if mode == "claude" {
+        HarnessKind::ClaudeCode
+    } else {
+        match flags.get("harness").and_then(|value| HarnessKind::parse(value)) {
+            Some(harness) => harness,
+            None => return,
+        }
+    };
     let Some(raw) = read_stdin_if_available() else {
         return;
     };
     let Ok(payload) = serde_json::from_str::<Value>(&raw) else {
         return;
     };
-    match protocol::map_claude_hook(&payload) {
-        ClaudeHookAction::Event(event) => post_event(&event),
+    let approve_tools = protocol::parse_approve_tools(
+        flags
+            .get("approve-tools")
+            .map(String::as_str)
+            .unwrap_or_default(),
+    );
+    match protocol::map_generic_hook(harness, &payload) {
+        ClaudeHookAction::Event(event) => {
+            // Antigravity optional blocking approval guard: only a `PreToolUse`
+            // for a listed tool goes through `/v1/harness/approvals`; every
+            // other event stays a fast, non-blocking status report with no stdout.
+            if harness == HarnessKind::Antigravity {
+                if let Some(mut request) =
+                    protocol::antigravity_approval_request(&payload, &approve_tools)
+                {
+                    apply_timeout(&mut request, flags);
+                    if let Some(response) = post_approval(&request) {
+                        print_antigravity_decision(&response);
+                    }
+                    return;
+                }
+            }
+            post_event(&event);
+        }
         ClaudeHookAction::Approval(mut request) => {
-            if let Some(timeout) = flags.get("timeout").and_then(|value| value.parse::<u64>().ok()) {
-                request.timeout_secs = Some(timeout);
+            apply_timeout(&mut request, flags);
+            if harness == HarnessKind::Antigravity {
+                if let Some(response) = post_approval(&request) {
+                    print_antigravity_decision(&response);
+                }
+                return;
             }
             if let Some(response) = post_approval(&request) {
-                let output = match response.decision {
-                    ApprovalDecision::Allow => Some(json!({
-                        "hookSpecificOutput": {
-                            "hookEventName": "PermissionRequest",
-                            "decision": { "behavior": "allow" }
-                        }
-                    })),
-                    ApprovalDecision::Deny => Some(json!({
-                        "hookSpecificOutput": {
-                            "hookEventName": "PermissionRequest",
-                            "decision": {
-                                "behavior": "deny",
-                                "message": response.reason.clone().unwrap_or_else(|| "Denied in PawChan".to_string())
+                if harness == HarnessKind::ClaudeCode {
+                    let output = match response.decision {
+                        ApprovalDecision::Allow => Some(json!({
+                            "hookSpecificOutput": {
+                                "hookEventName": "PermissionRequest",
+                                "decision": { "behavior": "allow" }
                             }
-                        }
-                    })),
-                    ApprovalDecision::Timeout => None,
-                };
-                if let Some(output) = output {
-                    let _ = writeln!(io::stdout(), "{output}");
+                        })),
+                        ApprovalDecision::Deny => Some(json!({
+                            "hookSpecificOutput": {
+                                "hookEventName": "PermissionRequest",
+                                "decision": {
+                                    "behavior": "deny",
+                                    "message": response.reason.clone().unwrap_or_else(|| "Denied in PawChan".to_string())
+                                }
+                            }
+                        })),
+                        ApprovalDecision::Timeout => None,
+                    };
+                    if let Some(output) = output {
+                        let _ = writeln!(io::stdout(), "{output}");
+                    }
+                } else if let Ok(text) = serde_json::to_string(&response) {
+                    let _ = writeln!(io::stdout(), "{text}");
                 }
             }
         }
         ClaudeHookAction::Ignore => {}
+    }
+}
+
+fn apply_timeout(request: &mut HarnessApprovalRequest, flags: &HashMap<String, String>) {
+    if let Some(timeout) = flags.get("timeout").and_then(|value| value.parse::<u64>().ok()) {
+        request.timeout_secs = Some(timeout);
+    }
+}
+
+/// Antigravity expects strict protojson on stdout for blocking `PreToolUse`
+/// decisions: `{"decision":"allow"}` or `{"decision":"deny","reason":"..."}`.
+/// Timeouts stay silent so Antigravity falls back to its fail-open default.
+fn print_antigravity_decision(response: &ApprovalResolution) {
+    let output = match response.decision {
+        ApprovalDecision::Allow => Some(json!({ "decision": "allow" })),
+        ApprovalDecision::Deny => {
+            let reason = response
+                .reason
+                .clone()
+                .filter(|text| !text.trim().is_empty())
+                .unwrap_or_else(|| "Denied in PawChan".to_string());
+            Some(json!({ "decision": "deny", "reason": reason }))
+        }
+        ApprovalDecision::Timeout => None,
+    };
+    if let Some(output) = output {
+        let _ = writeln!(io::stdout(), "{output}");
     }
 }
 

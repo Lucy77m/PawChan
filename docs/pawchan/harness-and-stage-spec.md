@@ -30,10 +30,30 @@
 - **优雅降级**（暂不支持阻塞回传的平台）：直接显示「提醒气泡 + 一键聚焦回对应终端/应用窗口」。
 
 ### 1.4 首批 4 大核心 Harness 适配计划
-1. **DeepSeek Harness (`dsh`)**：独立薄 Cordis 插件 `integrations/dsh-plugin-pawchan/`，订阅会话状态 + 余额接口，支持 `dsh plugin add` 或控制台一键挂载。
+1. **DeepSeek Harness (`dsh`)**：独立薄 Cordis 插件 `integrations/dsh-plugin-pawchan/`，订阅会话状态 + 账户余额/额度事件（`account/balance`、`account/quota`、`account/usage`）并上报到额度接口，支持 `dsh plugin add` 或控制台一键挂载。
 2. **Claude Code**：向 `~/.claude/settings.json` 合并 `PreToolUse` / `PostToolUse` / `PermissionRequest` / `Stop` Hooks，调用 `pawchan-hook`。
-3. **Codex**：向 `~/.codex/hooks.json` 合并全生命周期 Hooks（含 `SubagentStart/Stop`、`PreCompact`）+ 本地会话/额度读取。
-4. **Antigravity**：合并 `PreInvocation` / `PostToolUse` / `Stop` Hooks + 额度/状态监控。
+3. **Codex**：向 `~/.codex/hooks.json` 合并全生命周期 Hooks（含 `SubagentStart/Stop`、`PreCompact`）+ 本地会话事件读取。
+4. **Antigravity**：合并 `PreInvocation` / `PostToolUse` / `Stop` Hooks + 状态监控。
+
+### 1.5 额度 / 余额上报接口（`GET/POST /v1/harness/quota`）
+
+- 鉴权与事件接口一致（Bearer Token）；`POST` 接收 `HarnessQuotaReport`：
+
+```json
+{
+  "harness": "deepseek-harness",
+  "provider": "deepseek",
+  "model_name": "deepseek-v4-pro",
+  "kind": "balance",
+  "remaining": 42.5,
+  "limit": null,
+  "unit": "CNY",
+  "resets_at": null,
+  "label": "DeepSeek 余额"
+}
+```
+
+- `kind = "quota"` 搭配 `limit` 时按 `remaining / limit` 绘制百分比环，`kind = "balance"` 无 `limit` 时显示余额数值环；同 `(harness, provider)` 覆盖更新，默认 15 分钟过期；更新通过 `harness-quota-updated` 事件广播给 `PetWindow`。
 
 ---
 
@@ -49,8 +69,12 @@
 | **LangCore 2D** | `src/features/langcore/`（**纯净室自研**） | **严禁引入 AGPL 的 `banana-live2d-player`**；自行用 TypeScript + WebGL2 读取社区公开的 `langcore.json` + `pack.json`（表情参数、眼动 `eyeGaze`）+ `rig.json`（`head9Axis` 九向形变）+ `parts/` 分层贴图，100% 纯 MIT |
 
 ### 2.2 AI 娘自动变身 & 锁定本命（Phase 1 单宠模式）
-- 角色包清单扩展 `harness_matchers`（如 `deepseek*` → 大肥鱼、`gpt*`/`codex*` → GPT 龙娘、`gemini*` → Gemini 猫猫、`claude*` → Claude 娘）。
-- 默认开启 **自动跟随活跃模型变身**（走 Kokoro 后端串行化的 activation owner 防止并发竞态）；用户可在托盘或右键菜单一键 **锁定本命角色**。
+- **匹配来源（二选一或叠加）**：
+  1. 角色包清单 `character.json` 顶层新增可选 `harness_matchers`（实例化时同步写入角色 `runtime_profile_json`，并在模板升级三方合并中保留）：大小写不敏感 glob（`*`、`?`），支持 `harness:<kind>` 按 Harness 类型匹配，例如 `["deepseek*"]`、`["gpt*", "codex*"]`、`["gemini-*"]`、`["claude-*"]`；精确模型名优先，其次字面量更长者，同分按角色 id 字典序稳定决胜。
+  2. 可选本地映射 `app_data/harness/model-map.json`（`{"deepseek*": "dafeiyu"}`），仅对已存在角色生效。
+- **自动变身（默认开启）**：`HarnessBridge` 收到带 `model_name` 的快照后经 900ms 防抖调用后端串行化 activation owner（`ActivationCoordinator` prepare/commit，后台切换不弹本地 TTS 确认、不传本地预设），提交成功后广播 `character-runtime-committed`，`PetWindow` 与主控制台同步切换到新角色；同一模型只评估一次，用户手动换角色不会被同一模型反复覆盖。
+- **锁定本命**：`PetWindow` 右键菜单提供「锁定本命角色 / 解除本命锁定」与「自动变身为活跃模型」开关；策略持久化于 `app_data/harness/persona.json`（`auto_switch_enabled` 默认 `true`，`locked_character_id` 默认为空）；锁定期间自动变身暂停，解除后按当前快照立即重新评估。
+- **额度/余额环**：`PetWindow` 右下角在悬停、Harness 活跃或额度偏低（≤20%）时淡入显示环形额度/余额与详情胶囊；`PetWindow` 右键菜单与主控制台状态随自动变身实时刷新。
 
 ### 2.3 社区 AI 娘合规导入向导（复用 Kokoro `registry/` + `license_acceptance.rs`）
 - 主仓库**零非商二创素材**；

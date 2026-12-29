@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 pub const HOOK_COMMAND_MARKER: &str = "pawchan-hook";
 
-const CLAUDE_EVENTS: &[&str] = &[
+pub const CLAUDE_EVENTS: &[&str] = &[
     "SessionStart",
     "UserPromptSubmit",
     "PreToolUse",
@@ -61,17 +61,18 @@ fn ensure_object(value: &mut Value) -> &mut Map<String, Value> {
     value.as_object_mut().expect("value is an object")
 }
 
-/// Merge PawChan hook entries into an existing Claude settings document.
+/// Merge PawChan hook entries into an existing hooks document.
 /// Unrelated settings and hook entries are preserved; existing PawChan entries
-/// are replaced so the installer stays idempotent.
-pub fn merge_settings(existing: &Value, command: &str) -> Value {
+/// are replaced so the installer stays idempotent. Shared by every hook-based
+/// harness adapter.
+pub fn merge_hooks_with_events(existing: &Value, events: &[&str], command: &str) -> Value {
     let mut settings = existing.clone();
     let root = ensure_object(&mut settings);
     let hooks_value = root
         .entry("hooks")
         .or_insert_with(|| Value::Object(Map::new()));
     let hooks = ensure_object(hooks_value);
-    for event in CLAUDE_EVENTS {
+    for event in events {
         let mut entries = hooks
             .get(*event)
             .and_then(Value::as_array)
@@ -84,8 +85,15 @@ pub fn merge_settings(existing: &Value, command: &str) -> Value {
     settings
 }
 
+/// Merge PawChan hook entries into an existing Claude settings document.
+/// Unrelated settings and hook entries are preserved; existing PawChan entries
+/// are replaced so the installer stays idempotent.
+pub fn merge_settings(existing: &Value, command: &str) -> Value {
+    merge_hooks_with_events(existing, CLAUDE_EVENTS, command)
+}
+
 /// Remove PawChan hook entries while preserving every other setting.
-pub fn remove_settings(existing: &Value, marker: &str) -> Value {
+pub fn remove_hooks_with_marker(existing: &Value, marker: &str) -> Value {
     let mut settings = existing.clone();
     let Some(root) = settings.as_object_mut() else {
         return settings;
@@ -122,6 +130,11 @@ pub fn remove_settings(existing: &Value, marker: &str) -> Value {
         root.remove("hooks");
     }
     settings
+}
+
+/// Remove PawChan hook entries while preserving every other setting.
+pub fn remove_settings(existing: &Value, marker: &str) -> Value {
+    remove_hooks_with_marker(existing, marker)
 }
 
 fn write_atomic(path: &Path, contents: &str) -> io::Result<()> {

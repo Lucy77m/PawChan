@@ -3,6 +3,7 @@ use crate::harness::protocol::{
     ApprovalDecision, ApprovalResolution, HarnessApprovalRequest, HarnessEvent, HarnessKind,
     HarnessState, HarnessStateSnapshot, PendingApproval,
 };
+use crate::harness::quota::{HarnessQuotaReport, HarnessQuotaSnapshot, QuotaKind};
 use crate::harness::runtime::runtime_file_path;
 use crate::harness::server::{start, HarnessBridge, HarnessEventSink};
 use crate::lifecycle::{AppLifecycle, TaskScope, TaskStage};
@@ -17,6 +18,7 @@ struct RecordingSink {
     states: Mutex<Vec<HarnessStateSnapshot>>,
     approvals: Mutex<Vec<PendingApproval>>,
     resolutions: Mutex<Vec<ApprovalResolution>>,
+    quotas: Mutex<Vec<Vec<HarnessQuotaSnapshot>>>,
 }
 
 impl HarnessEventSink for RecordingSink {
@@ -30,6 +32,10 @@ impl HarnessEventSink for RecordingSink {
 
     fn emit_approval_resolved(&self, resolution: &ApprovalResolution) {
         self.resolutions.lock().unwrap().push(resolution.clone());
+    }
+
+    fn emit_quota(&self, quotas: &[HarnessQuotaSnapshot]) {
+        self.quotas.lock().unwrap().push(quotas.to_vec());
     }
 }
 
@@ -244,6 +250,71 @@ async fn approval_times_out_and_resets_state() {
         ApprovalDecision::Timeout
     );
     assert_eq!(test.bridge.snapshot().state, HarnessState::Idle);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn quota_reports_require_auth_and_emit_snapshots() {
+    let test = TestBridge::start();
+    let client = reqwest::Client::new();
+    let report = HarnessQuotaReport {
+        harness: HarnessKind::DeepseekHarness,
+        provider: "deepseek".into(),
+        model_name: Some("deepseek-v4-pro".into()),
+        kind: QuotaKind::Balance,
+        remaining: 42.5,
+        limit: None,
+        unit: "CNY".into(),
+        resets_at: None,
+        label: Some("DeepSeek 余额".into()),
+        updated_at: None,
+    };
+
+    let unauthorized = client
+        .post(format!("{}/v1/harness/quota", test.base_url()))
+        .json(&report)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(unauthorized.status(), 401);
+
+    let response = client
+        .post(format!("{}/v1/harness/quota", test.base_url()))
+        .bearer_auth(&test.info.token)
+        .json(&report)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), 200);
+    let _: Vec<HarnessQuotaSnapshot> = response.json().await.unwrap();
+    let emitted = test.sink.quotas.lock().unwrap();
+    assert_eq!(emitted.len(), 1);
+    assert_eq!(emitted[0].len(), 1);
+    assert_eq!(emitted[0][0].remaining, 42.5);
+    assert_eq!(emitted[0][0].unit, "CNY");
+    drop(emitted);
+
+    let listed = client
+        .get(format!("{}/v1/harness/quota", test.base_url()))
+        .bearer_auth(&test.info.token)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(listed.status(), 200);
+    let listed: Vec<HarnessQuotaSnapshot> = listed.json().await.unwrap();
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].provider, "deepseek");
+
+    let invalid = client
+        .post(format!("{}/v1/harness/quota", test.base_url()))
+        .bearer_auth(&test.info.token)
+        .json(&HarnessQuotaReport {
+            remaining: -1.0,
+            ..report
+        })
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(invalid.status(), 400);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

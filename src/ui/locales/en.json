@@ -18,6 +18,7 @@
         "bot": "Pick a messaging service, enter bot credentials and limit who can chat before connecting.",
         "mods": "Try a focus timer from the Online Market. Disable, uninstall or update individual extensions under Installed MODs.",
         "mcp": "MCP lets your character use external tools. Review what each tool can read or change before enabling it.",
+        "harness": "Connect PawChan to your coding harnesses. Each install backs up the config first and can be undone at any time.",
         "bg": "Change the interface language or background. Import several images to set up a slideshow.",
         "pet": "Keep your companion on the desktop. Set a shortcut to hide or show the pet while you work.",
         "privacy": "See where voice, images and chat data go. Select a feature to review its settings.",
@@ -266,6 +267,49 @@
         }
     },
     "settings": {
+        "harness": {
+            "title": "Harness integrations",
+            "description": "Connect PawChan to your local AI coding harnesses. Installing backs up the existing configuration first and only adds entries that call pawchan-hook, so your other settings stay untouched.",
+            "refresh": "Refresh",
+            "loading": "Checking installed integrations…",
+            "mode": {
+                "hooks": "Hooks",
+                "plugin": "Plugin"
+            },
+            "status": {
+                "connected": "Connected",
+                "disconnected": "Not connected"
+            },
+            "kinds": {
+                "claude_code": "Claude Code",
+                "codex": "Codex",
+                "antigravity": "Antigravity",
+                "deepseek_harness": "DeepSeek Harness"
+            },
+            "action": {
+                "install": "Install",
+                "reinstall": "Reinstall",
+                "uninstall": "Uninstall"
+            },
+            "backups": "{{count}} backup(s) saved",
+            "notice": {
+                "installed": "{{name}} integration installed.",
+                "uninstalled": "{{name}} integration removed.",
+                "backup": "Backup: {{path}}"
+            },
+            "footnote": "Uninstalling only removes PawChan's own hook entries or plugin folder; your other configuration is preserved. Claude Code keeps blocking Allow / Deny approval cards.",
+            "antigravity": {
+                "guardTitle": "Antigravity dangerous-tool approval (optional)",
+                "guardDescription": "When enabled, only Antigravity PreToolUse events matching the listed tools show a blocking approval card and return Allow / Deny in Antigravity's protojson format; offline or timed-out requests fail open silently.",
+                "guardEnabled": "Block PreToolUse for listed tools",
+                "guardToolsLabel": "Tools that require approval (comma separated)",
+                "guardToolsPlaceholder": "run_command",
+                "guardSave": "Save approval policy",
+                "guardSaved": "Approval policy saved.",
+                "guardEnabledHint": "Enabled: only listed tools block for approval; all other tools stay silent, non-blocking status updates.",
+                "guardDisabledHint": "Disabled: PreToolUse only reports status silently and never blocks the host."
+            }
+        },
         "title": "SETTINGS",
         "privacy": {
             "apply": "Save to apply automatic capture settings. Manual recording and attachment sharing remain separate.",
@@ -334,7 +378,8 @@
             "jailbreak": "JAILBREAK",
             "backup": "Backup & restore",
             "pet": "Desktop pet",
-            "about": "About"
+            "about": "About",
+            "harness": "Harness"
         },
         "app_language": {
             "label": "Application Language",

@@ -213,6 +213,14 @@ pub(crate) fn builder() -> Builder<Wry> {
             commands::harness::get_harness_state,
             commands::harness::get_pending_harness_approvals,
             commands::harness::resolve_harness_approval,
+            commands::harness::get_harness_quota,
+            commands::harness::get_harness_persona_policy,
+            commands::harness::set_harness_persona_lock,
+            commands::harness::set_harness_auto_switch,
+            commands::harness::get_harness_integrations,
+            commands::harness::install_harness_integration,
+            commands::harness::uninstall_harness_integration,
+            commands::harness::set_antigravity_approval_guard,
             stt::stream::process_audio_chunk,
             stt::stream::complete_audio_stream,
             stt::stream::discard_audio_stream,
@@ -236,7 +244,8 @@ fn registered_events() -> tauri_specta::Events {
     use crate::commands::pet::PetConfigUpdated;
     use crate::desktop_heartbeat::IdleBehaviorEvent;
     use crate::harness::events::{
-        HarnessApprovalRequested, HarnessApprovalResolved, HarnessStateUpdated,
+        HarnessApprovalRequested, HarnessApprovalResolved, HarnessPersonaUpdated,
+        HarnessQuotaUpdated, HarnessStateUpdated,
     };
     use crate::mods::manager::{ScriptEventPayload, UiMessagePayload};
     use crate::stt::{mic::MicVolumeEvent, sensevoice_local::SenseVoiceLocalDownloadProgress};
@@ -266,6 +275,8 @@ fn registered_events() -> tauri_specta::Events {
         CueEvent,
         HarnessApprovalRequested,
         HarnessApprovalResolved,
+        HarnessPersonaUpdated,
+        HarnessQuotaUpdated,
         HarnessStateUpdated,
         IdleBehaviorEvent,
         ImagegenError,

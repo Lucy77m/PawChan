@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
     CircleHelp, X, Plug, UserRound, AudioLines, Blocks, Box, Check, Sparkles, Search, ChevronRight,
-    BrainCircuit, Mic, ScanEye, Server, Bot, Shield, DatabaseBackup, Ghost, Info, RotateCcw, Globe2, Monitor,
+    BrainCircuit, Mic, ScanEye, Server, Bot, Shield, DatabaseBackup, Ghost, Info, RotateCcw, Globe2, Monitor, Cable,
 } from "lucide-react";
 import { APP_SETTING_KEYS, readBooleanSetting, writeBooleanSetting } from "@/lib/app-settings";
 import logo from "../../../../src-tauri/icons/128x128.png";
@@ -18,12 +18,13 @@ const icons = {
     persona: UserRound, model: Box, tts: AudioLines, stt: Mic, bg: Monitor, imagegen: Sparkles,
     vision: ScanEye, memory: BrainCircuit, mcp: Server, mods: Blocks, bot: Bot, api: Plug,
     privacy: Shield, jailbreak: Shield, pet: Ghost, backup: DatabaseBackup, about: Info,
+    harness: Cable,
 } satisfies Record<SettingsTabId, typeof Box>;
 
 const keywords: Partial<Record<SettingsTabId, string>> = {
     api: "api llm openai ollama anthropic deepseek", model: "vrm live2d hiyori fps",
     tts: "tts edge gpt-sovits", stt: "stt whisper", bot: "bot qq telegram discord line webhook",
-    mcp: "mcp", mods: "mod", about: "kokoro engine",
+    mcp: "mcp", mods: "mod", about: "kokoro engine", harness: "harness claude code codex antigravity deepseek dsh cli",
 };
 
 // Search only localized control labels and fixed provider names, never user-entered values.
@@ -39,6 +40,7 @@ const searchableLabels: Partial<Record<SettingsTabId, string[]>> = {
     vision: ["vision.auto.label", "vision.proactive.label", "vision.camera.enable.label"],
     backup: ["backup.auto_title"],
     pet: ["sidebar.pet_terms", "pet.title", "pet.shortcut_label"],
+    harness: ["harness.title"],
 };
 
 interface SettingsDialogProps {

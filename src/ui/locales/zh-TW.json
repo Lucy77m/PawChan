@@ -18,6 +18,7 @@
         "bot": "選擇通訊平台，填入機器人憑證並限制可用帳號，再啟動連線。",
         "mods": "線上市場有角色和模組。試試專注鐘，在已安裝模組中可以停用、移除或更新。",
         "mcp": "MCP 讓角色使用外部工具。先看工具能讀寫哪些資料，再開啟需要的項目。",
+        "harness": "把 PawChan 接入你的程式設計 Harness。安裝前會自動備份原設定，隨時可以一鍵解除安裝還原。",
         "bg": "切換語言和背景，匯入多張圖片後還能自動輪播。",
         "pet": "讓角色留在桌面，設定快捷鍵就能隨時隱藏或顯示。",
         "privacy": "查看語音、畫面與對話資料的去向，點選功能即可檢查設定。",
@@ -267,6 +268,49 @@
         }
     },
     "settings": {
+        "harness": {
+            "title": "Harness 一鍵接入",
+            "description": "把 PawChan 接入本機的 AI 程式設計 Harness。安裝前會先備份原有設定，只附加呼叫 pawchan-hook 的項目，不會更動你的其他設定。",
+            "refresh": "重新整理",
+            "loading": "正在檢查已安裝的接入…",
+            "mode": {
+                "hooks": "Hooks",
+                "plugin": "外掛"
+            },
+            "status": {
+                "connected": "已接入",
+                "disconnected": "未接入"
+            },
+            "kinds": {
+                "claude_code": "Claude Code",
+                "codex": "Codex",
+                "antigravity": "Antigravity",
+                "deepseek_harness": "DeepSeek Harness"
+            },
+            "action": {
+                "install": "安裝接入",
+                "reinstall": "重新安裝",
+                "uninstall": "解除安裝"
+            },
+            "backups": "已儲存 {{count}} 份備份",
+            "notice": {
+                "installed": "已安裝 {{name}} 接入。",
+                "uninstalled": "已移除 {{name}} 接入。",
+                "backup": "備份：{{path}}"
+            },
+            "footnote": "解除安裝只會移除 PawChan 自己的 Hook 項目或外掛目錄，其餘設定完整保留。Claude Code 支援阻塞式 Allow / Deny 懸浮審批卡。",
+            "antigravity": {
+                "guardTitle": "Antigravity 危險工具審批（可選）",
+                "guardDescription": "開啟後，僅當 Antigravity 的 PreToolUse 事件命中下方工具清單時才會顯示阻塞審批卡，並依 Antigravity 規範回寫 Allow / Deny；離線或逾時會靜默放行。",
+                "guardEnabled": "啟用 PreToolUse 阻塞審批",
+                "guardToolsLabel": "需要審批的工具（逗號分隔）",
+                "guardToolsPlaceholder": "run_command",
+                "guardSave": "儲存審批策略",
+                "guardSaved": "審批策略已儲存。",
+                "guardEnabledHint": "已開啟：僅清單中的工具走阻塞審批，其他工具仍為靜默的非阻塞回報。",
+                "guardDisabledHint": "關閉中：PreToolUse 僅靜默回報狀態，不會阻塞宿主。"
+            }
+        },
         "title": "設定",
         "privacy": {
             "apply": "儲存後生效。這裡控制自動擷取，手動錄音與傳送附件由你另行操作。",
@@ -335,7 +379,8 @@
             "jailbreak": "破限提示詞",
             "backup": "備份與還原",
             "pet": "桌寵",
-            "about": "關於引擎"
+            "about": "關於引擎",
+            "harness": "Harness 接入"
         },
         "app_language": {
             "label": "應用語言",

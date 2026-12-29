@@ -15,6 +15,7 @@ export const settingsApplyMode = {
     imagegen: "draft",
     bot: "mixed",
     mcp: "instant",
+    harness: "actions",
     mods: "actions",
     bg: "mixed",
     pet: "instant",

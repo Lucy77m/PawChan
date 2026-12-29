@@ -18,6 +18,7 @@
         "bot": "메신저를 고르고 봇 인증 정보와 허용할 사용자를 설정한 뒤 연결하세요.",
         "mods": "마켓에서 집중 타이머를 찾아보세요. 설치한 모드는 각각 끄거나 삭제하거나 업데이트할 수 있어요.",
         "mcp": "MCP로 외부 도구를 연결해요. 각 도구가 읽고 수정할 수 있는 정보를 확인한 뒤 켜세요.",
+        "harness": "코딩 Harness에 PawChan을 연결합니다. 설치 전에 설정을 자동으로 백업하며 언제든 되돌릴 수 있습니다.",
         "bg": "언어와 배경을 바꿔 보세요. 여러 이미지를 추가하면 슬라이드 쇼를 만들 수 있어요.",
         "pet": "데스크톱 펫을 켜고 단축키로 숨기거나 표시하세요.",
         "privacy": "음성, 이미지와 대화가 전송되는 곳을 확인하고 각 기능의 설정을 열어 보세요.",
@@ -266,6 +267,49 @@
         }
     },
     "settings": {
+        "harness": {
+            "title": "Harness 원클릭 연결",
+            "description": "로컬 AI 코딩 Harness에 PawChan을 연결합니다. 설치 전 기존 설정을 백업하고 pawchan-hook을 호출하는 항목만 추가하므로 다른 설정은 그대로 유지됩니다.",
+            "refresh": "새로고침",
+            "loading": "설치된 연결을 확인하는 중…",
+            "mode": {
+                "hooks": "후크",
+                "plugin": "플러그인"
+            },
+            "status": {
+                "connected": "연결됨",
+                "disconnected": "연결 안 됨"
+            },
+            "kinds": {
+                "claude_code": "Claude Code",
+                "codex": "Codex",
+                "antigravity": "Antigravity",
+                "deepseek_harness": "DeepSeek Harness"
+            },
+            "action": {
+                "install": "설치",
+                "reinstall": "다시 설치",
+                "uninstall": "제거"
+            },
+            "backups": "백업 {{count}}개 저장됨",
+            "notice": {
+                "installed": "{{name}} 연결을 설치했습니다.",
+                "uninstalled": "{{name}} 연결을 제거했습니다.",
+                "backup": "백업: {{path}}"
+            },
+            "footnote": "제거 시 PawChan의 후크 항목이나 플러그인 폴더만 삭제되며 나머지 설정은 유지됩니다. Claude Code는 Allow / Deny 승인 카드를 지원합니다.",
+            "antigravity": {
+                "guardTitle": "Antigravity 위험 도구 승인 (선택)",
+                "guardDescription": "활성화하면 Antigravity PreToolUse 이벤트가 아래 도구 목록과 일치할 때만 차단 승인 카드를 표시하고 Antigravity 규격의 protojson으로 Allow / Deny를 돌려줍니다. 오프라인이나 시간 초과 시에는 조용히 통과합니다.",
+                "guardEnabled": "PreToolUse 차단 승인 활성화",
+                "guardToolsLabel": "승인이 필요한 도구 (쉼표로 구분)",
+                "guardToolsPlaceholder": "run_command",
+                "guardSave": "승인 정책 저장",
+                "guardSaved": "승인 정책이 저장되었습니다.",
+                "guardEnabledHint": "활성: 목록의 도구만 차단 승인을 거치며 나머지는 조용한 비차단 보고를 유지합니다.",
+                "guardDisabledHint": "비활성: PreToolUse는 상태만 조용히 보고하며 호스트를 차단하지 않습니다."
+            }
+        },
         "title": "설정",
         "privacy": {
             "apply": "저장하면 자동 수집 설정이 적용됩니다. 수동 녹음과 첨부는 별개입니다.",
@@ -334,7 +378,8 @@
             "jailbreak": "제한 해제",
             "backup": "백업 및 복원",
             "pet": "데스크톱 펫",
-            "about": "앱 정보"
+            "about": "앱 정보",
+            "harness": "Harness 연결"
         },
         "app_language": {
             "label": "애플리케이션 언어",

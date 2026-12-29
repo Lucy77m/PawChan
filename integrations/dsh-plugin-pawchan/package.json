@@ -1,0 +1,12 @@
+{
+  "name": "dsh-plugin-pawchan",
+  "version": "0.1.0",
+  "description": "Thin DeepSeek Harness (dsh) plugin that forwards session lifecycle events to the local PawChan desktop bridge.",
+  "main": "index.js",
+  "license": "MIT",
+  "keywords": ["dsh-plugin", "pawchan", "deepseek-harness", "cordis"],
+  "pawchan": {
+    "harness": "deepseek-harness",
+    "protocolVersion": 1
+  }
+}
