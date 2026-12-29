@@ -1,9 +1,11 @@
 // pattern: Imperative Shell
 import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import type { HarnessKind } from "@/lib/generated/ipc";
 import {
     formatQuotaBadge,
     formatQuotaDetail,
+    formatQuotaReset,
     formatQuotaTitle,
     isQuotaLow,
     quotaRatio,
@@ -37,13 +39,15 @@ export default function HarnessQuotaRing({
     activeHarness?: HarnessKind | null;
     visible: boolean;
 }) {
+    const { t } = useTranslation();
     const quota = selectPrimaryQuota(quotas, activeHarness);
     if (!quota) return null;
     const ratio = quotaRatio(quota);
     const low = isQuotaLow(quota);
     const color = quotaRingColor(quota);
     const badge = formatQuotaBadge(quota);
-    const title = formatQuotaTitle(quota);
+    const title = formatQuotaTitle(quota, t);
+    const reset = formatQuotaReset(quota, t);
     const ringLabel = quota.label?.trim() || quota.provider || quota.harness;
     const dashOffset = ratio === null
         ? 0
@@ -54,8 +58,7 @@ export default function HarnessQuotaRing({
             data-quota-ring={quota.kind}
             data-quota-low={low ? "true" : "false"}
             data-quota-harness={quota.harness}
-            title={title}
-            aria-label={`${title}`}
+            aria-label={title}
             role="status"
             style={{
                 ...containerStyle,
@@ -90,11 +93,17 @@ export default function HarnessQuotaRing({
                     fontSize: "11px",
                     lineHeight: 1.25,
                     fontWeight: 600,
-                    whiteSpace: "nowrap",
+                    textAlign: "right",
+                    overflowWrap: "anywhere",
                     color: low ? "var(--paw-danger)" : "var(--paw-text)",
                 }}>
-                    {formatQuotaDetail(quota)}
+                    {formatQuotaDetail(quota, t)}
                 </span>
+                {reset && (
+                    <span data-quota-reset style={{ fontSize: "10px", lineHeight: 1.25, opacity: 0.62, textAlign: "right" }}>
+                        {reset}
+                    </span>
+                )}
             </div>
             <div style={{
                 position: "relative",

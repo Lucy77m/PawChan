@@ -768,8 +768,8 @@ async function renderPowerWindow(onBattery = false) {
     await act(async () => { await Promise.resolve(); await Promise.resolve(); });
     const stage = () => container.querySelector<HTMLButtonElement>("[data-vrm]");
     const power = async (payload: unknown) => {
-        const listener = vi.mocked(listen).mock.calls.find(([name]) => name === "pet-power-status-updated")![1];
-        await act(async () => listener({ event: "pet-power-status-updated", id: 7, payload }));
+        const listeners = vi.mocked(listen).mock.calls.filter(([name]) => name === "pet-power-status-updated");
+        await act(async () => { for (const [, listener] of listeners) listener({ event: "pet-power-status-updated", id: 7, payload }); });
     };
     const applyConfig = async (compute: (current: PetConfig_Serialize) => PetConfig_Serialize) => {
         config = compute(config);
@@ -778,6 +778,20 @@ async function renderPowerWindow(onBattery = false) {
     };
     return { stage, power, applyConfig };
 }
+
+it("draws the pet again after fullscreen even when settings changed while it was hidden", async () => {
+    const { stage, power, applyConfig } = await renderPowerWindow();
+    win.isVisible.mockResolvedValue(false);
+    await power({ on_battery: false, fullscreen: true, auto_hidden: true });
+    await applyConfig(current => ({ ...current }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(5100); });
+    expect(stage()).toBeNull();
+
+    win.isVisible.mockResolvedValue(true);
+    await power({ on_battery: false, fullscreen: false, auto_hidden: false });
+    expect(stage()).toBeTruthy();
+    expect(stage()?.closest("[hidden]")).toBeNull();
+});
 
 it("applies battery caps, fullscreen pause and fullscreen throttle to the live pet stage", async () => {
     const { stage, power, applyConfig } = await renderPowerWindow();

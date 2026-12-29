@@ -1,4 +1,5 @@
 // pattern: Functional Core
+import type { TFunction } from "i18next";
 import { describe, expect, it } from "vitest";
 import {
     formatQuotaBadge,
@@ -22,11 +23,13 @@ function quota(overrides: Partial<QuotaSnapshot> = {}): QuotaSnapshot {
         limit: null,
         unit: "CNY",
         resets_at: null,
-        label: "DeepSeek 余额",
+        label: "DeepSeek",
         updated_at: "2026-12-29T09:00:00.000Z",
         ...overrides,
     };
 }
+
+const t = ((key: string, values: Record<string, string>) => `${key.split(".").pop()} ${Object.values(values).join(" / ")}`) as unknown as TFunction;
 
 describe("harness quota helpers", () => {
     it("validates quota snapshots", () => {
@@ -58,19 +61,19 @@ describe("harness quota helpers", () => {
     it("formats badges, details and titles", () => {
         const usage = quota({ kind: "quota", remaining: 80, limit: 100, unit: "requests", label: null });
         expect(formatQuotaBadge(usage)).toBe("80%");
-        expect(formatQuotaDetail(usage)).toBe("剩余 80 requests / 100 requests");
+        expect(formatQuotaDetail(usage, t)).toBe("remaining_of 80 / 100 requests");
 
         const balance = quota();
         expect(formatQuotaBadge(balance)).toBe("¥42.5");
-        expect(formatQuotaDetail(balance)).toBe("余额 ¥42.5");
-        expect(formatQuotaTitle(balance)).toBe("DeepSeek 余额 · 余额 ¥42.5");
+        expect(formatQuotaDetail(balance, t)).toBe("balance ¥42.5");
+        expect(formatQuotaTitle(balance, t)).toBe("DeepSeek · balance ¥42.5");
 
         const usd = quota({ remaining: 12.345, unit: "USD", label: "API" });
-        expect(formatQuotaDetail(usd)).toBe("余额 $12.35");
+        expect(formatQuotaDetail(usd, t)).toBe("balance $12.35");
 
         const credits = quota({ remaining: 1_250_000, unit: "tokens", kind: "quota", limit: 5_000_000 });
         expect(formatQuotaBadge(credits)).toBe("25%");
-        expect(formatQuotaDetail(credits)).toBe("剩余 1.3M tokens / 5M tokens");
+        expect(formatQuotaDetail(credits, t)).toBe("remaining_of 1.3M / 5M tokens");
     });
 
     it("prefers the active harness and falls back to the most recent entry", () => {
@@ -79,5 +82,8 @@ describe("harness quota helpers", () => {
         expect(selectPrimaryQuota([claude, deepseek], "claude-code")).toBe(claude);
         expect(selectPrimaryQuota([claude, deepseek], "codex")).toBe(claude);
         expect(selectPrimaryQuota([], "codex")).toBeNull();
+        const low = quota({ harness: "codex", provider: "openai", kind: "quota", remaining: 5, limit: 100 });
+        expect(selectPrimaryQuota([deepseek, low], null)).toBe(low);
+        expect(selectPrimaryQuota([deepseek, low], "deepseek-harness")).toBe(deepseek);
     });
 });

@@ -11,10 +11,10 @@
 ## M2 · 多 Harness 大一统 + AI 娘生态 MVP（对外可发 v0.1 预览版）
 **目标**：做出让人一眼想 Star 的核心差异化 MVP。
 - [x] 补齐四大核心 Harness 一键安装/备份/卸载器：**DeepSeek Harness (`dsh-plugin-pawchan`)**、**Claude Code（含阻塞式 Allow/Deny 审批卡）**、**Codex**、**Antigravity**（控制台「Harness 接入」设置页；Codex/Antigravity/DSH 真实宿主格式待实机复核）；
-- [x] 落地 `PetWindow` 悬浮额度/余额环 + 活跃模型自动变身 / 锁定本命切换（`harness_matchers` / `model-map.json` + `persona.json` 策略 + `POST /v1/harness/quota` + 右键菜单锁定/自动变身开关，DSH 薄插件已上报余额）；实机视觉与真实宿主余额事件形状待复核
+- [x] 落地 `PetWindow` 悬浮额度/余额环 + 活跃模型自动变身 / 锁定本命切换（`harness_matchers` / `model-map.json` + `persona.json` 策略 + `POST /v1/harness/quota` + 右键菜单锁定/自动变身开关，DSH 薄插件已上报余额）；实机视觉已隔离验收，真实宿主余额事件形状未实测；
 - [x] 落地「首次启动社区 AI 娘导入向导」（复用 `registry/` + `license_acceptance.rs`，支持本地拖入与 GitHub 原仓拉取，强制署名确认）；
 - [x] 落地 `PetWindow` 空闲降帧（15–20 FPS）与全屏游戏/离电自动省电；
-- [ ] 品牌视觉与文案初步替换为 **PawChan**（在 README 与关于页明确致谢上游 `Kokoro-Engine`、参考项目 `CoPet`/`Meuxe`/`CrossPet` 以及前身 `FEIXUE`）。
+- [x] 品牌视觉与文案初步替换为 **PawChan**（在 README 与关于页明确致谢上游 `Kokoro-Engine`、参考项目 `CoPet`/`Meuxe`/`CrossPet` 以及前身 `FEIXUE`）。
 
 ## M3 · Meuxe 精华融合（ACP 大脑 + 可读记忆小本子 + 克制 UI 精修）
 **目标**：把“工具监控桌宠”升级成“真正懂你、好看又顺手的 AI 桌面伙伴”。

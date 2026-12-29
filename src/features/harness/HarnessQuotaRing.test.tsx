@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HarnessQuotaSnapshot_Serialize } from "@/lib/generated/ipc";
 import HarnessQuotaRing from "./HarnessQuotaRing";
+
+vi.mock("react-i18next", async () => (await import("@/ui/locales/zh-test-translation")).mockChineseTranslation());
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -19,7 +21,7 @@ const balance: HarnessQuotaSnapshot_Serialize = {
     limit: null,
     unit: "CNY",
     resets_at: null,
-    label: "DeepSeek 余额",
+    label: "DeepSeek",
     updated_at: "2026-12-29T09:00:00.000Z",
 };
 
@@ -48,7 +50,7 @@ describe("HarnessQuotaRing", () => {
         expect(ring).toBeTruthy();
         expect(ring?.dataset.quotaRing).toBe("balance");
         expect(ring?.style.opacity).toBe("0");
-        expect(ring?.textContent).toContain("DeepSeek 余额");
+        expect(ring?.textContent).toContain("DeepSeek");
         expect(ring?.textContent).toContain("余额 ¥42.5");
         expect(ring?.textContent).toContain("¥42.5");
 
@@ -69,12 +71,13 @@ describe("HarnessQuotaRing", () => {
     it("marks low quotas for attention", () => {
         act(() => root.render(
             <HarnessQuotaRing
-                quotas={[{ ...balance, kind: "quota", remaining: 5, limit: 100, unit: "requests" }]}
+                quotas={[{ ...balance, kind: "quota", remaining: 5, limit: 100, unit: "requests", resets_at: "tomorrow" }]}
                 visible
             />,
         ));
         const ring = container.querySelector<HTMLElement>("[data-quota-ring]");
         expect(ring?.dataset.quotaLow).toBe("true");
-        expect(ring?.getAttribute("aria-label")).toContain("剩余 5 requests / 100 requests");
+        expect(ring?.querySelector("[data-quota-reset]")?.textContent).toBe("重置于 tomorrow");
+        expect(ring?.getAttribute("aria-label")).toContain("剩余 5 / 100 requests");
     });
 });

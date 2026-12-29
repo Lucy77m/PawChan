@@ -55,7 +55,7 @@ ctx.pawchan.reportQuota({
   limit: null,          // quota 类型可传入总额以绘制百分比环
   unit: "CNY",
   model_name: "deepseek-v4-pro",
-  label: "DeepSeek 余额",
+  label: "DeepSeek",
 });
 ```
 

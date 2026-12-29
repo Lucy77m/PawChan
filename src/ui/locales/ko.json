@@ -1958,9 +1958,6 @@
         "title": "커뮤니티 AI 캐릭터 가져오기",
         "subtitle": "PawChan은 커뮤니티 모델을 포함하거나 미러링하지 않습니다. 가져오기 전에 원작자, 라이선스, 출처를 표시하고 명시적인 동의를 받습니다.",
         "loading": "메타데이터를 불러오는 중…",
-        "errors": {
-            "drop_fallback": "끌어다 놓은 파일 경로를 읽을 수 없습니다. “파일 선택”을 사용하세요."
-        },
         "tabs": {
             "label": "가져오기 소스",
             "local": "로컬 .vrm / .zip",
@@ -2003,6 +2000,13 @@
             "library_button": "커뮤니티 AI 캐릭터"
         },
         "imported_message": "“{{name}}”을(를) 원작자 출처 표시와 함께 가져왔습니다.",
+        "notes": {
+            "non_commercial": "이 라이선스는 비상업적 이용(NC)으로 제한됩니다.",
+            "no_derivatives": "이 라이선스는 2차 창작물(ND)을 제한합니다.",
+            "no_redistribution": "모델 정보에서 재배포를 허용하지 않습니다.",
+            "commercial_usage": "모델 정보에 표시된 상업적 이용 조건: {{usage}}.",
+            "keep_license": "원작자의 라이선스를 유지하고, 라이선스가 허용하지 않는 한 파일을 재배포하지 마세요."
+        },
         "attribution": {
             "title": "커뮤니티 출처 표시",
             "summary": "제작 {{author}} · {{license}}",
@@ -2154,6 +2158,12 @@
             "relieved_why": "{{harness}}이(가) 오류 {{count}}번 끝에 완료",
             "proud_why": "{{harness}}이(가) {{count}}분 작업을 완료",
             "caring_why": "쉬지 않고 {{count}}분"
+        },
+        "quota": {
+            "balance": "잔액 {{amount}}",
+            "remaining": "남음 {{amount}}",
+            "remaining_of": "남음 {{amount}} / {{limit}}",
+            "resets": "{{time}}에 초기화"
         },
         "chat": {
             "placeholder": "말을 걸어 보세요…",

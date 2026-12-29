@@ -265,7 +265,7 @@ async fn quota_reports_require_auth_and_emit_snapshots() {
         limit: None,
         unit: "CNY".into(),
         resets_at: None,
-        label: Some("DeepSeek 余额".into()),
+        label: Some("DeepSeek".into()),
         updated_at: None,
     };
 
@@ -315,6 +315,15 @@ async fn quota_reports_require_auth_and_emit_snapshots() {
         .await
         .unwrap();
     assert_eq!(invalid.status(), 400);
+
+    let malformed = client
+        .post(format!("{}/v1/harness/quota", test.base_url()))
+        .bearer_auth(&test.info.token)
+        .json(&serde_json::json!({ "remaining": "not a number" }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(malformed.status(), 400);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

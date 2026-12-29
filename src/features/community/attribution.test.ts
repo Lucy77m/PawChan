@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readCharacterAttribution } from "./attribution";
+import type { TFunction } from "i18next";
+import { localizeLicenseNote, readCharacterAttribution } from "./attribution";
 
 const attribution = {
   author: "Original Artist",
@@ -9,6 +10,17 @@ const attribution = {
   accepted_at: 1700000000000,
   terms_sha256: "a".repeat(64),
 };
+
+describe("localizeLicenseNote", () => {
+  const t = ((key: string, values: { usage?: string }) => `[${key.split(".").pop()}${values.usage ? ` ${values.usage}` : ""}]`) as unknown as TFunction;
+
+  it("translates every known sentence and keeps unknown text", () => {
+    expect(localizeLicenseNote(
+      "The license marks this work as non-commercial (NC). VRM metadata commercial usage: personalNonProfit. Ask the artist.",
+      t,
+    )).toBe("[non_commercial] [commercial_usage personalNonProfit] Ask the artist.");
+  });
+});
 
 describe("readCharacterAttribution", () => {
   it("reads permanent community attribution from runtime_profile_json", () => {

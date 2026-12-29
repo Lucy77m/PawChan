@@ -12,7 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
 import { Plus, Upload, Trash2, UserCircle, Check, X, User, ShieldCheck, ExternalLink } from "lucide-react";
 import CommunityImportWizard from "@/features/community/CommunityImportWizard";
-import { readCharacterAttribution } from "@/features/community/attribution";
+import { localizeLicenseNote, readCharacterAttribution } from "@/features/community/attribution";
 import { parseCharacterCard } from "../../lib/character-card-parser";
 import { migrateLegacyCharactersToSqlite } from "../../lib/legacy-character-migration";
 import { getKokoroErrorMessage, setUserName, setUserPersona, getProactiveEnabled, listCharacters, createCharacter, createCharacterWithAvatar, updateCharacter, updateCharacterWithAvatar, deleteCharacter } from "../../lib/kokoro-bridge";
@@ -1012,7 +1012,7 @@ function AttributionCard({ raw }: { readonly raw: string | undefined }) {
                 {t("communityImport.attribution.license", { defaultValue: "License" })}: <strong>{attribution.license}</strong>
             </p>
             {attribution.commercial_note && (
-                <p className="text-[var(--color-text-muted)]">{attribution.commercial_note}</p>
+                <p className="text-[var(--color-text-muted)]">{localizeLicenseNote(attribution.commercial_note, t)}</p>
             )}
             {attribution.source_url && (
                 <button

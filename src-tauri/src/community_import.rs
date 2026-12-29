@@ -621,6 +621,16 @@ fn remove_staged_files(app_data: &Path, token: &str) {
     }
 }
 
+/// Drops previews that were neither confirmed nor cancelled before the last exit.
+pub fn clear_abandoned_staging(app_data: &Path) {
+    match fs::remove_dir_all(staging_directory(app_data)) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+            tracing::warn!(target: "characters", "failed to clear community import staging: {error}");
+        }
+        _ => {}
+    }
+}
+
 fn append_receipt(app_data: &Path, receipt: CommunityLicenseReceipt) -> KokoroResult<()> {
     let _guard = RECEIPT_WRITE.lock().unwrap_or_else(|error| error.into_inner());
     let path = receipts_path(app_data);

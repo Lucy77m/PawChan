@@ -1,4 +1,5 @@
 // pattern: Functional Core
+import type { TFunction } from "i18next";
 import type { HarnessKind, HarnessQuotaSnapshot_Serialize } from "@/lib/generated/ipc";
 
 export type QuotaSnapshot = HarnessQuotaSnapshot_Serialize;
@@ -52,7 +53,8 @@ export function selectPrimaryQuota(
         const matching = quotas.find((quota) => quota.harness === activeHarness);
         if (matching) return matching;
     }
-    return quotas[0] ?? null;
+    // A low allowance keeps the ring on screen, so it must be the one shown.
+    return quotas.find(isQuotaLow) ?? quotas[0] ?? null;
 }
 
 function compactNumber(value: number): string {
@@ -87,24 +89,33 @@ export function formatQuotaBadge(quota: QuotaSnapshot): string {
     return compactNumber(quotaRemaining(quota));
 }
 
-export function formatQuotaDetail(quota: QuotaSnapshot): string {
+export function formatQuotaDetail(quota: QuotaSnapshot, t: TFunction): string {
     const amount = formatQuotaAmount(quota);
-    if (quota.kind === "balance") return `余额 ${amount}`;
+    if (quota.kind === "balance") return t("petStatus.quota.balance", { amount });
     if (typeof quota.limit === "number" && quota.limit > 0) {
-        const limit = currencySymbol(quota.unit)
-            ? `${currencySymbol(quota.unit)}${compactNumber(quota.limit)}`
-            : `${compactNumber(quota.limit)} ${quota.unit}`;
-        return `剩余 ${amount} / ${limit}`;
+        const symbol = currencySymbol(quota.unit);
+        // The unit is named once, after the limit, so the pair stays short.
+        return t("petStatus.quota.remaining_of", {
+            amount: symbol ? amount : compactNumber(quotaRemaining(quota)),
+            limit: symbol ? `${symbol}${compactNumber(quota.limit)}` : `${compactNumber(quota.limit)} ${quota.unit}`,
+        });
     }
-    return `剩余 ${amount}`;
+    return t("petStatus.quota.remaining", { amount });
 }
 
-export function formatQuotaTitle(quota: QuotaSnapshot): string {
-    const title = quota.label?.trim() || quota.provider || quota.harness;
+export function formatQuotaReset(quota: QuotaSnapshot, t: TFunction): string | null {
     const reset = quota.resets_at?.trim();
-    const parts = [title, formatQuotaDetail(quota)];
-    if (reset) parts.push(`重置于 ${reset}`);
-    return parts.join(" · ");
+    if (!reset) return null;
+    const date = new Date(reset);
+    const time = Number.isNaN(date.getTime())
+        ? reset
+        : date.toLocaleString(undefined, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    return t("petStatus.quota.resets", { time });
+}
+
+export function formatQuotaTitle(quota: QuotaSnapshot, t: TFunction): string {
+    const title = quota.label?.trim() || quota.provider || quota.harness;
+    return [title, formatQuotaDetail(quota, t), formatQuotaReset(quota, t)].filter(Boolean).join(" · ");
 }
 
 export function quotaRingColor(quota: QuotaSnapshot): string {

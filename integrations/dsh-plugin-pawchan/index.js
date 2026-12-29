@@ -301,7 +301,7 @@ function createBridge(config) {
       limit: Number.isFinite(limit) && limit > 0 ? limit : null,
       unit: String(input.unit || input.currency || (kind === "balance" ? "CNY" : "quota")).slice(0, 24),
       resets_at: input.resets_at || input.reset_at || null,
-      label: input.label || (kind === "balance" ? "DeepSeek 余额" : null),
+      label: input.label || (kind === "balance" ? "DeepSeek" : null),
       updated_at: input.updated_at || null,
     }, 800);
   };

@@ -1970,9 +1970,6 @@
         "title": "导入社区 AI 娘",
         "subtitle": "PawChan 不会内置或镜像任何社区模型。每次导入都会展示原作者、许可协议与原链，并必须由你明确确认后才能入库。",
         "loading": "正在读取元数据…",
-        "errors": {
-            "drop_fallback": "无法读取拖入文件路径，请改用“选择文件”。"
-        },
         "tabs": {
             "label": "导入来源",
             "local": "本地 .vrm / .zip",
@@ -2015,6 +2012,13 @@
             "library_button": "社区 AI 娘"
         },
         "imported_message": "已导入“{{name}}”，并永久保留原作者署名。",
+        "notes": {
+            "non_commercial": "该许可标明仅限非商业用途（NC）。",
+            "no_derivatives": "该许可限制二次改作（ND）。",
+            "no_redistribution": "模型信息标明不允许再分发。",
+            "commercial_usage": "模型信息标明的商业用途限制：{{usage}}。",
+            "keep_license": "请保留原作者的许可；除非许可允许，不要再分发文件。"
+        },
         "attribution": {
             "title": "社区角色署名",
             "summary": "作者 {{author}} · {{license}}",
@@ -2166,6 +2170,12 @@
             "relieved_why": "{{harness}} 在 {{count}} 次报错后完成了",
             "proud_why": "{{harness}} 完成了 {{count}} 分钟的任务",
             "caring_why": "已经连续工作 {{count}} 分钟"
+        },
+        "quota": {
+            "balance": "余额 {{amount}}",
+            "remaining": "剩余 {{amount}}",
+            "remaining_of": "剩余 {{amount}} / {{limit}}",
+            "resets": "重置于 {{time}}"
         },
         "chat": {
             "placeholder": "说点什么...",

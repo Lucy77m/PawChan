@@ -353,3 +353,16 @@ async fn confirm_installs_zip_character_package_and_cancel_cleans_staging() {
         .join(format!("{}.json", staged.staged_token))
         .exists());
 }
+
+#[test]
+fn startup_clears_previews_abandoned_by_the_last_run() {
+    let root = TempDir::new().unwrap();
+    clear_abandoned_staging(root.path());
+    let staging = staging_directory(root.path());
+    fs::create_dir_all(&staging).unwrap();
+    fs::write(staging.join("left-over.zip"), b"zip").unwrap();
+    fs::write(receipts_path(root.path()), b"{}").unwrap();
+    clear_abandoned_staging(root.path());
+    assert!(!staging.exists());
+    assert!(receipts_path(root.path()).exists());
+}

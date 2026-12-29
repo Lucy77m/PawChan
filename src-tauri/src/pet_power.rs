@@ -66,6 +66,23 @@ pub fn system_power_sample() -> PetPowerSample {
     PetPowerSample::default()
 }
 
+/// Debug builds can read the sample from the file named by
+/// `KOKORO_TEST_POWER_FILE` (words `battery` and `fullscreen`), so isolated
+/// checks need neither an unplugged computer nor a real fullscreen window.
+#[cfg(debug_assertions)]
+fn injected_sample() -> Option<PetPowerSample> {
+    let text = std::fs::read_to_string(std::env::var_os("KOKORO_TEST_POWER_FILE")?).ok()?;
+    Some(PetPowerSample {
+        on_battery: text.contains("battery"),
+        fullscreen: text.contains("fullscreen"),
+    })
+}
+
+#[cfg(not(debug_assertions))]
+fn injected_sample() -> Option<PetPowerSample> {
+    None
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct PowerDecision {
     pub(crate) status: PetPowerStatus,
@@ -159,7 +176,9 @@ impl PetPowerRuntime {
     }
 
     pub fn system() -> Self {
-        Self::new(Arc::new(system_power_sample))
+        Self::new(Arc::new(|| {
+            injected_sample().unwrap_or_else(system_power_sample)
+        }))
     }
 
     pub fn status(&self) -> PetPowerStatus {

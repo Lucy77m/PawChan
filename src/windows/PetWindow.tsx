@@ -279,6 +279,8 @@ export default function PetWindow() {
             }).catch(console.error);
         };
         window.addEventListener("focus", syncVisibility);
+        // Leaving fullscreen shows the window again without focusing it.
+        const unlistenPower = events.petPowerStatusUpdated.listen(syncVisibility);
         const unlisten = events.petConfigUpdated.listen((event) => {
             syncVisibility();
             const cfg = event.payload;
@@ -310,6 +312,7 @@ export default function PetWindow() {
             window.removeEventListener("focus", syncVisibility);
             scaleRevision.current++;
             unlisten.then(fn => fn()).catch(console.error);
+            unlistenPower.then(fn => fn()).catch(console.error);
         };
     }, [currentWindow]);
 
@@ -782,7 +785,7 @@ export default function PetWindow() {
             <HarnessStatusPill snapshot={harnessState} mood={mood} expanded={hovered && !isResizeMode} />
             <HarnessQuotaRing
                 quotas={harnessQuotas}
-                activeHarness={harnessState?.harness}
+                activeHarness={harnessActive ? harnessState?.harness : null}
                 visible={hovered || harnessActive || harnessQuotaLow}
             />
             {/* Drag overlay — always present but only visible in drag mode */}

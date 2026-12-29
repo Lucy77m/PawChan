@@ -1970,9 +1970,6 @@
         "title": "Import a community AI companion",
         "subtitle": "PawChan never bundles community models. Every import shows the original author, license and source, and requires your explicit confirmation.",
         "loading": "Fetching metadata…",
-        "errors": {
-            "drop_fallback": "Drag-and-drop path unavailable. Use “Choose file” instead."
-        },
         "tabs": {
             "label": "Import source",
             "local": "Local .vrm / .zip",
@@ -2015,6 +2012,13 @@
             "library_button": "Community AI companion"
         },
         "imported_message": "Imported “{{name}}” with permanent author attribution.",
+        "notes": {
+            "non_commercial": "The license marks this work as non-commercial (NC).",
+            "no_derivatives": "The license restricts derivative works (ND).",
+            "no_redistribution": "The model metadata does not allow redistribution.",
+            "commercial_usage": "VRM metadata commercial usage: {{usage}}.",
+            "keep_license": "Keep the original author's license; do not redistribute files unless the license allows it."
+        },
         "attribution": {
             "title": "Community attribution",
             "summary": "by {{author}} · {{license}}",
@@ -2166,6 +2170,12 @@
             "relieved_why": "{{harness}} made it after {{count}} errors",
             "proud_why": "{{harness}} finished {{count}} minutes of work",
             "caring_why": "{{count}} minutes without a break"
+        },
+        "quota": {
+            "balance": "Balance {{amount}}",
+            "remaining": "{{amount}} left",
+            "remaining_of": "{{amount}} of {{limit}} left",
+            "resets": "Resets {{time}}"
         },
         "chat": {
             "placeholder": "Say something…",

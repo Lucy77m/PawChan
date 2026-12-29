@@ -64,6 +64,7 @@ pub(super) fn initialize(app: &tauri::App, desktop: TauriChatDesktop) {
         }
     }
     log_stage(startup_begin, "ai.init.done");
+    crate::community_import::clear_abandoned_staging(&app_data);
     install_characters(app, &app_data);
     register_providers(app, &app_data, &lifecycle, startup_begin);
     register_tools(app, &app_data, &lifecycle, &startup, startup_begin);

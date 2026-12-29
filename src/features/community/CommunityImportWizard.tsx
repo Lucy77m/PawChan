@@ -6,6 +6,7 @@
 //! before anything is imported into the local library or character catalog.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
   AlertTriangle,
@@ -27,6 +28,7 @@ import {
   type CommunityImportPreview,
   type CommunityImportResult,
 } from "@/lib/kokoro-bridge";
+import { localizeLicenseNote } from "./attribution";
 import catalog from "./community-catalog.json";
 
 type WizardTab = "local" | "url" | "catalog";
@@ -44,6 +46,11 @@ type CatalogEntry = {
   readonly note: string;
 };
 
+type FileDropHandlers = {
+  readonly onHover: (hovering: boolean) => void;
+  readonly onDrop: (path: string) => void;
+};
+
 export type CommunityImportWizardDependencies = {
   readonly preview: (source: string) => Promise<CommunityImportPreview>;
   readonly confirm: (request: {
@@ -56,6 +63,7 @@ export type CommunityImportWizardDependencies = {
   readonly cancel: (stagedToken: string) => Promise<void>;
   readonly pickFile: () => Promise<string | null>;
   readonly openExternalUrl: (url: string) => Promise<void>;
+  readonly listenFileDrop: (handlers: FileDropHandlers) => Promise<() => void>;
 };
 
 export type CommunityImportWizardProps = {
@@ -71,6 +79,14 @@ async function defaultPickFile(): Promise<string | null> {
     filters: [{ name: "AI Companion (.vrm / .zip)", extensions: ["vrm", "zip"] }],
   });
   return typeof selected === "string" ? selected : null;
+}
+
+/** Tauri consumes file drops before the page sees them, so only its own event carries the path. */
+async function defaultListenFileDrop({ onHover, onDrop }: FileDropHandlers): Promise<() => void> {
+  return getCurrentWebview().onDragDropEvent(({ payload }) => {
+    onHover(payload.type === "enter" || payload.type === "over");
+    if (payload.type === "drop" && payload.paths[0]) onDrop(payload.paths[0]);
+  });
 }
 
 async function defaultOpenExternalUrl(url: string): Promise<void> {
@@ -100,6 +116,7 @@ export default function CommunityImportWizard({
     cancel: dependencies?.cancel ?? cancelCommunityImport,
     pickFile: dependencies?.pickFile ?? defaultPickFile,
     openExternalUrl: dependencies?.openExternalUrl ?? defaultOpenExternalUrl,
+    listenFileDrop: dependencies?.listenFileDrop ?? defaultListenFileDrop,
   }), [dependencies]);
 
   const [tab, setTab] = useState<WizardTab>("local");
@@ -113,7 +130,8 @@ export default function CommunityImportWizard({
   const [accepted, setAccepted] = useState(false);
   const [importing, setImporting] = useState(false);
   const stagedTokenRef = useRef<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [dropping, setDropping] = useState(false);
+  const previewDropRef = useRef<((path: string) => void) | null>(null);
 
   const reset = useCallback(() => {
     const token = stagedTokenRef.current;
@@ -135,7 +153,28 @@ export default function CommunityImportWizard({
     if (!isOpen) reset();
   }, [isOpen, reset]);
 
+  const acceptsDrop = isOpen && tab === "local" && !preview;
+  useEffect(() => {
+    if (!acceptsDrop) return;
+    let disposed = false;
+    const listening = deps.listenFileDrop({
+      onHover: hovering => { if (!disposed) setDropping(hovering); },
+      onDrop: path => { if (!disposed) previewDropRef.current?.(path); },
+    });
+    listening.catch(error => console.warn("[CommunityImportWizard] File drop unavailable", error));
+    return () => {
+      disposed = true;
+      setDropping(false);
+      void listening.then(stop => stop()).catch(() => undefined);
+    };
+  }, [acceptsDrop, deps]);
+
   if (!isOpen) return null;
+
+  // Both fields carry the same sentence when the license restricts the work.
+  const licenseNotes = preview
+    ? [...new Set([preview.commercial_note, preview.redistribution_note])].filter((note): note is string => !!note)
+    : [];
 
   const discardPreview = () => {
     const token = stagedTokenRef.current;
@@ -173,6 +212,8 @@ export default function CommunityImportWizard({
     }
   };
 
+  previewDropRef.current = path => { if (!busy) void runPreview(path); };
+
   const pickLocalFile = async () => {
     if (busy) return;
     setError(null);
@@ -181,19 +222,6 @@ export default function CommunityImportWizard({
       if (path) await runPreview(path);
     } catch (reason) {
       setError(getKokoroErrorMessage(reason));
-    }
-  };
-
-  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    const file = event.dataTransfer?.files?.[0] as (File & { path?: string }) | undefined;
-    const path = file?.path;
-    if (path) {
-      void runPreview(path);
-    } else {
-      setError(t("communityImport.errors.drop_fallback", {
-        defaultValue: "Drag-and-drop path unavailable. Use “Choose file” instead.",
-      }));
     }
   };
 
@@ -242,7 +270,7 @@ export default function CommunityImportWizard({
         aria-modal="true"
         aria-labelledby={`${id}-title`}
         data-community-import-wizard
-        className="flex max-h-[90dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-3xl border border-[var(--color-border-accent)]/60 bg-[var(--color-bg-elevated)] text-sm text-[var(--color-text-primary)] shadow-2xl"
+        className="flex max-h-[90dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-3xl border border-[var(--color-border-accent)]/60 bg-[var(--color-bg-elevated)] text-sm text-[var(--color-text-primary)] shadow-2xl backdrop-blur-2xl"
       >
         <header className="flex items-start justify-between gap-4 border-b border-[var(--color-border)] px-5 py-4">
           <div className="flex items-start gap-3">
@@ -295,9 +323,12 @@ export default function CommunityImportWizard({
               {tab === "local" && (
                 <div
                   data-community-dropzone
-                  onDragOver={event => event.preventDefault()}
-                  onDrop={handleDrop}
-                  className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[var(--color-border-accent)]/60 bg-black/15 px-4 py-8 text-center"
+                  data-dropping={dropping || undefined}
+                  className={`flex flex-col items-center gap-3 rounded-2xl border border-dashed px-4 py-8 text-center transition ${
+                    dropping
+                      ? "border-[var(--color-accent)] bg-[var(--color-accent)]/10"
+                      : "border-[var(--color-border-accent)]/60 bg-black/15"
+                  }`}
                 >
                   <FolderUp size={28} className="text-[var(--color-accent)]" aria-hidden="true" />
                   <div>
@@ -310,24 +341,11 @@ export default function CommunityImportWizard({
                       })}
                     </p>
                   </div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".vrm,.zip"
-                    data-community-file-input
-                    className="hidden"
-                    onChange={event => {
-                      const file = event.currentTarget.files?.[0] as (File & { path?: string }) | undefined;
-                      event.currentTarget.value = "";
-                      if (file?.path) void runPreview(file.path);
-                      else void pickLocalFile();
-                    }}
-                  />
                   <button
                     type="button"
                     data-community-pick-file
                     disabled={busy}
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => void pickLocalFile()}
                     className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] px-4 py-2 text-xs font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:opacity-50"
                   >
                     {busy ? <Loader2 size={14} className="animate-spin" /> : <FileUp size={14} />}
@@ -478,10 +496,9 @@ export default function CommunityImportWizard({
                   {preview.source_url ?? preview.source}
                 </dd>
               </dl>
-              {(preview.commercial_note || preview.redistribution_note) && (
+              {licenseNotes.length > 0 && (
                 <div data-community-preview-notes className="mt-3 space-y-1.5 rounded-xl border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-[11px] leading-5 text-amber-200">
-                  {preview.commercial_note && <p>{preview.commercial_note}</p>}
-                  <p>{preview.redistribution_note}</p>
+                  {licenseNotes.map(note => <p key={note}>{localizeLicenseNote(note, t)}</p>)}
                 </div>
               )}
               <details className="mt-3 text-[11px] text-[var(--color-text-muted)]">

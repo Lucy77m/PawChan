@@ -64,6 +64,7 @@ function renderWizard(overrides: Partial<CommunityImportWizardProps> = {}, deps:
     cancel: vi.fn(async () => undefined),
     pickFile: vi.fn(async () => "/tmp/DeepSeek-Fish.vrm"),
     openExternalUrl: vi.fn(async () => undefined),
+    listenFileDrop: vi.fn(async () => () => undefined),
     ...deps,
   };
   act(() => {
@@ -95,18 +96,30 @@ afterEach(() => {
 });
 
 describe("CommunityImportWizard", () => {
+  test("previews a file dropped on the window and stops listening once it is previewed", async () => {
+    const stop = vi.fn();
+    let handlers: Parameters<CommunityImportWizardDependencies["listenFileDrop"]>[0] | undefined;
+    const { container, deps, unmount } = renderWizard({}, {
+      listenFileDrop: vi.fn(async next => { handlers = next; return stop; }),
+    });
+
+    act(() => handlers?.onHover(true));
+    expect(container.querySelector<HTMLElement>("[data-community-dropzone]")?.dataset.dropping).toBe("true");
+    await act(async () => { handlers?.onDrop("/tmp/dropped.zip"); });
+    expect(deps.preview).toHaveBeenCalledWith("/tmp/dropped.zip");
+    expect(container.querySelector("[data-community-preview-step]")).not.toBeNull();
+    expect(stop).toHaveBeenCalledOnce();
+    unmount();
+  });
+
   test("previews locally, requires explicit license acceptance, and confirms with editable name and matchers", async () => {
     const { container, deps, onImported, onClose, unmount } = renderWizard();
 
     await act(async () => {
-      const input = container.querySelector<HTMLInputElement>("[data-community-file-input]")!;
-      Object.defineProperty(input, "files", {
-        configurable: true,
-        value: [{ name: "DeepSeek-Fish.vrm", path: "/tmp/DeepSeek-Fish.vrm" }],
-      });
-      input.dispatchEvent(new Event("change", { bubbles: true }));
+      click(container, "[data-community-pick-file]");
       await Promise.resolve();
     });
+    expect(deps.pickFile).toHaveBeenCalledOnce();
     expect(deps.preview).toHaveBeenCalledWith("/tmp/DeepSeek-Fish.vrm");
     expect(container.querySelector("[data-community-preview-author]")?.textContent).toContain("Original Artist");
     expect(container.querySelector("[data-community-preview-license]")?.textContent).toContain("CC BY-NC-SA 4.0");

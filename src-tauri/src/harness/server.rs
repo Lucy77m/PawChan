@@ -500,6 +500,9 @@ async fn handle_rejection(
         (warp::http::StatusCode::NOT_FOUND, "not found")
     } else if rejection.find::<Unauthorized>().is_some() {
         (warp::http::StatusCode::UNAUTHORIZED, "unauthorized")
+    } else if rejection.find::<warp::body::BodyDeserializeError>().is_some() {
+        // Checked before the method: sibling routes on the same path always add a 405.
+        (warp::http::StatusCode::BAD_REQUEST, "bad request")
     } else if rejection
         .find::<warp::reject::MethodNotAllowed>()
         .is_some()

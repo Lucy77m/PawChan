@@ -1958,9 +1958,6 @@
         "title": "コミュニティ AI 娘をインポート",
         "subtitle": "PawChan はコミュニティモデルを同梱・ミラーしません。インポート前に必ず原作者・ライセンス・出典を表示し、明示的な同意を求めます。",
         "loading": "メタデータを取得中…",
-        "errors": {
-            "drop_fallback": "ドロップされたファイルのパスを取得できません。「ファイルを選択」をご利用ください。"
-        },
         "tabs": {
             "label": "インポート元",
             "local": "ローカル .vrm / .zip",
@@ -2003,6 +2000,13 @@
             "library_button": "コミュニティ AI 娘"
         },
         "imported_message": "「{{name}}」を原作者クレジット付きでインポートしました。",
+        "notes": {
+            "non_commercial": "このライセンスは非営利目的（NC）に限定されています。",
+            "no_derivatives": "このライセンスは改変（ND）を制限しています。",
+            "no_redistribution": "モデル情報で再配布が許可されていません。",
+            "commercial_usage": "モデル情報に記載された商用利用の条件：{{usage}}。",
+            "keep_license": "原作者のライセンスを保持し、ライセンスで許可されていない限り再配布しないでください。"
+        },
         "attribution": {
             "title": "コミュニティクレジット",
             "summary": "作者 {{author}} · {{license}}",
@@ -2154,6 +2158,12 @@
             "relieved_why": "{{harness}} が {{count}} 回のエラーを越えて完了",
             "proud_why": "{{harness}} が {{count}} 分の作業を完了",
             "caring_why": "休憩なしで {{count}} 分"
+        },
+        "quota": {
+            "balance": "残高 {{amount}}",
+            "remaining": "残り {{amount}}",
+            "remaining_of": "残り {{amount}} / {{limit}}",
+            "resets": "{{time}} にリセット"
         },
         "chat": {
             "placeholder": "話しかける…",
