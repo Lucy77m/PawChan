@@ -1912,5 +1912,101 @@
                 "collapsed_description": "먼저 채팅 패널을 펼친 뒤 입력창에 글을 입력하세요."
             }
         }
+    },
+    "communityImport": {
+        "title": "커뮤니티 AI 캐릭터 가져오기",
+        "subtitle": "PawChan은 커뮤니티 모델을 포함하거나 미러링하지 않습니다. 가져오기 전에 원작자, 라이선스, 출처를 표시하고 명시적인 동의를 받습니다.",
+        "loading": "메타데이터를 불러오는 중…",
+        "errors": {
+            "drop_fallback": "끌어다 놓은 파일 경로를 읽을 수 없습니다. “파일 선택”을 사용하세요."
+        },
+        "tabs": {
+            "label": "가져오기 소스",
+            "local": "로컬 .vrm / .zip",
+            "url": "GitHub / HTTPS 링크",
+            "catalog": "커뮤니티 목록"
+        },
+        "local": {
+            "drop_title": ".vrm 모델 또는 캐릭터 .zip을 여기에 놓으세요",
+            "drop_desc": "작성자, 라이선스, 제한 사항을 확인하기 전에는 모델 라이브러리나 캐릭터 목록에 기록되지 않습니다.",
+            "choose": "파일 선택…"
+        },
+        "url": {
+            "label": "공개 GitHub Release 또는 HTTPS 링크",
+            "preview": "미리보기",
+            "hint": "HTTPS 링크만 허용됩니다. GitHub Release 다운로드는 GitHub 서명 자산 호스트로의 1회 리디렉션만 허용합니다."
+        },
+        "catalog": {
+            "notice": "목록은 원작자 페이지로 연결되는 링크만 제공합니다. 각 라이선스에 따라 원작자 페이지에서 모델을 받은 뒤 .vrm 또는 .zip을 로컬 탭으로 가져와 주세요.",
+            "author": "작성자",
+            "open": "원작자 페이지 열기",
+            "back_to_local": "다운로드 완료 — 로컬 탭으로"
+        },
+        "preview": {
+            "character_package": "캐릭터 패키지(.zip)",
+            "author": "원작자",
+            "license": "라이선스",
+            "license_link": "라이선스 페이지",
+            "source": "출처",
+            "terms_summary": "라이선스 확인 요약 보기",
+            "character_name": "캐릭터 이름",
+            "harness_matchers": "자동 전환 매처",
+            "matcher_placeholder": "예: deepseek*",
+            "add_matcher": "추가",
+            "accept": "위의 원작자({{author}}), 라이선스({{license}}), 재배포 안내를 읽었으며 가져온 캐릭터에 이 출처 표시를 유지하는 데 동의합니다.",
+            "back": "뒤로",
+            "confirm": "출처 표시와 함께 가져오기"
+        },
+        "entry": {
+            "button": "커뮤니티",
+            "library_button": "커뮤니티 AI 캐릭터"
+        },
+        "imported_message": "“{{name}}”을(를) 원작자 출처 표시와 함께 가져왔습니다.",
+        "attribution": {
+            "title": "커뮤니티 출처 표시",
+            "summary": "제작 {{author}} · {{license}}",
+            "author": "원작자",
+            "license": "라이선스",
+            "source": "원본 출처"
+        }
+    },
+    "pawchanQuickStart": {
+        "back": "뒤로",
+        "welcome": {
+            "title": "멀티 Harness AI 컴패니언 PawChan",
+            "description": "Claude Code, Codex, Antigravity, DeepSeek Harness가 작업할 때 데스크톱에 함께 있습니다. 세 단계면 시작할 수 있고 LLM은 나중에 설정해도 됩니다.",
+            "bullet_harness": "원클릭 로컬 Harness 연결",
+            "bullet_character": "내장 Tsumugi 또는 출처 표시가 있는 커뮤니티 AI 캐릭터",
+            "bullet_pet": "LLM 설정 전에도 데스크톱 펫 모드 실행",
+            "start": "시작하기"
+        },
+        "harness": {
+            "title": "로컬 Harness 연결",
+            "description": "설치된 코딩 에이전트를 감지하고 각 설정 파일에 Hook 통합을 추가합니다. 건너뛰고 나중에 설정할 수도 있습니다.",
+            "detecting": "로컬 Harness 설정 감지 중…",
+            "installed": "연결됨",
+            "unavailable": "이 컴퓨터에서 감지되지 않음",
+            "ready": "연결 가능",
+            "connect": "연결",
+            "connecting": "연결 중…",
+            "connect_all": "감지된 Harness 모두 연결",
+            "skip_or_next": "계속",
+            "detect_failed": "로컬 Harness 설정을 확인할 수 없습니다. 건너뛰고 나중에 설정 → Harness 접속에서 연결하세요.",
+            "install_failed": "Harness 통합을 업데이트하지 못했습니다. 설정 → Harness 접속에서 상태를 확인하고 다시 시도하세요.",
+            "empty": "아직 감지된 Harness 통합이 없습니다. 설정 → Harness 접속에서 언제든 설정할 수 있습니다."
+        },
+        "character": {
+            "title": "AI 컴패니언 선택",
+            "description": "내장 Tsumugi VRM으로 시작하거나 원작자 라이선스에 따라 커뮤니티 AI 캐릭터를 가져오세요.",
+            "open_import": "커뮤니티 AI 캐릭터 가져오기(원작자 출처 표시 포함)",
+            "next": "계속"
+        },
+        "ready": {
+            "title": "준비 완료",
+            "description": "데스크톱 펫 모드로 바로 표시됩니다. 전체 대화가 필요할 때 언제든 LLM을 설정할 수 있습니다.",
+            "starting": "시작 중…",
+            "start_pet": "데스크톱 펫 모드 실행(LLM은 나중에)",
+            "continue_llm": "LLM 대화 설정 계속하기"
+        }
     }
 }

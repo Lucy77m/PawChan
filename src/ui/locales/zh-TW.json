@@ -1915,5 +1915,101 @@
                 "collapsed_description": "先展開聊天面板，然後就可以在聊天框輸入文字。"
             }
         }
+    },
+    "communityImport": {
+        "title": "匯入社群 AI 娘",
+        "subtitle": "PawChan 不會內建或鏡像任何社群模型。每次匯入都會顯示原作者、授權條款與原連結，並必須由你明確確認後才能入庫。",
+        "loading": "正在讀取中繼資料…",
+        "errors": {
+            "drop_fallback": "無法讀取拖入檔案路徑，請改用「選擇檔案」。"
+        },
+        "tabs": {
+            "label": "匯入來源",
+            "local": "本機 .vrm / .zip",
+            "url": "GitHub / HTTPS 連結",
+            "catalog": "熱門社群目錄"
+        },
+        "local": {
+            "drop_title": "將 .vrm 模型或角色 .zip 拖到此處",
+            "drop_desc": "在確認作者、授權與限制之前，不會寫入任何模型庫或角色目錄。",
+            "choose": "選擇檔案…"
+        },
+        "url": {
+            "label": "公開 GitHub Release 或 HTTPS 直連",
+            "preview": "預覽",
+            "hint": "僅接受 HTTPS 連結；GitHub Release 下載最多允許 1 跳重新導向到 GitHub 簽章資源網域。"
+        },
+        "catalog": {
+            "notice": "目錄僅提供原作者頁面外連：請到原作者頁面依對應授權下載模型，再把下載好的 .vrm 或 .zip 帶回「本機檔案」分頁匯入。",
+            "author": "作者",
+            "open": "前往原作者頁面",
+            "back_to_local": "已下載完成，去本機檔案匯入"
+        },
+        "preview": {
+            "character_package": "角色包（.zip）",
+            "author": "原作者",
+            "license": "授權條款",
+            "license_link": "授權頁面",
+            "source": "來源網址",
+            "terms_summary": "查看授權確認摘要",
+            "character_name": "角色名稱",
+            "harness_matchers": "自動變身比對規則",
+            "matcher_placeholder": "例如 deepseek*",
+            "add_matcher": "新增",
+            "accept": "我已閱讀上方原作者（{{author}}）、授權條款（{{license}}）與再散布提醒，並同意在匯入角色上永久保留此署名。",
+            "back": "返回",
+            "confirm": "確認署名並匯入"
+        },
+        "entry": {
+            "button": "社群匯入",
+            "library_button": "社群 AI 娘"
+        },
+        "imported_message": "已匯入「{{name}}」，並永久保留原作者署名。",
+        "attribution": {
+            "title": "社群角色署名",
+            "summary": "作者 {{author}} · {{license}}",
+            "author": "原作者",
+            "license": "授權條款",
+            "source": "查看原連結"
+        }
+    },
+    "pawchanQuickStart": {
+        "back": "返回",
+        "welcome": {
+            "title": "認識 PawChan，你的多 Harness AI 娘桌寵",
+            "description": "Claude Code、Codex、Antigravity 或 DeepSeek Harness 工作時，PawChan 陪在你的桌面。三步即可上手，LLM 對話可以稍後再設定。",
+            "bullet_harness": "一鍵探測並接入本機 Harness",
+            "bullet_character": "內建 Tsumugi，或合規匯入帶署名的社群 AI 娘",
+            "bullet_pet": "不設定 LLM 也能直接啟動桌寵模式",
+            "start": "開始"
+        },
+        "harness": {
+            "title": "接入本機 Harness",
+            "description": "PawChan 可探測本機已安裝的程式設計 Agent，並把 Hook 整合寫入各自的設定檔。也可以跳過，稍後在設定中接入。",
+            "detecting": "正在探測本機 Harness 設定…",
+            "installed": "已接入",
+            "unavailable": "未偵測到本機設定",
+            "ready": "可接入",
+            "connect": "接入",
+            "connecting": "接入中…",
+            "connect_all": "一鍵接入全部已偵測 Harness",
+            "skip_or_next": "繼續",
+            "detect_failed": "無法檢查本機 Harness 設定。可以跳過，稍後在 設定 → Harness 接入。",
+            "install_failed": "更新該 Harness 整合失敗，請到 設定 → Harness 接入 查看狀態並重試。",
+            "empty": "暫未偵測到 Harness 整合。可隨時在 設定 → Harness 接入 中設定。"
+        },
+        "character": {
+            "title": "選擇你的 AI 夥伴",
+            "description": "可以先使用內建 Tsumugi VRM，或按原作者授權匯入社群 AI 娘。",
+            "open_import": "開啟社群 AI 娘合規匯入（保留原作者署名）",
+            "next": "繼續"
+        },
+        "ready": {
+            "title": "準備就緒",
+            "description": "桌寵模式會立刻顯示你的夥伴；需要完整對話時，隨時可以再設定 LLM。",
+            "starting": "啟動中…",
+            "start_pet": "直接啟動桌寵模式（稍後再設定 LLM）",
+            "continue_llm": "繼續設定對話 LLM"
+        }
     }
 }

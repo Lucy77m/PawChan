@@ -6,7 +6,8 @@
  * Application adapters for the generated Tauri IPC contract.
  */
 // Reason: This boundary module only declares IPC contracts and delegates side effects to Tauri.
-import { commands, events, type JsonValue } from "@/lib/generated/ipc";
+import { commands, events, type HarnessKind, type JsonValue } from "@/lib/generated/ipc";
+export type { HarnessKind };
 import type { EventCallback, UnlistenFn } from "@tauri-apps/api/event";
 import type { ModManifest, TtsAudioFormat, TtsConfig, ProviderStatus, VoiceProfile, TtsSystemConfig, ModThemeJson } from "../core/types/mod";
 export type { ModManifest, TtsAudioFormat, TtsConfig, ProviderStatus, VoiceProfile, TtsSystemConfig, ModThemeJson };
@@ -1529,6 +1530,44 @@ export async function removeCharacterPackage(
     version: string,
 ): Promise<CharacterPackageRemoval> {
     return withKokoroError(commands.removeCharacterPackage(characterId, version));
+}
+
+// ── Community AI Companion Import ──────────────────────────────────────────
+
+export type CommunityImportPreview = IpcResponse<"previewCommunityImport">;
+
+export type ConfirmCommunityImportRequest = Parameters<typeof commands.confirmCommunityImport>[0];
+
+export type CommunityImportResult = IpcResponse<"confirmCommunityImport">;
+
+export async function previewCommunityImport(source: string): Promise<CommunityImportPreview> {
+    return withKokoroError(commands.previewCommunityImport(source));
+}
+
+export async function confirmCommunityImport(
+    request: ConfirmCommunityImportRequest,
+): Promise<CommunityImportResult> {
+    return withKokoroError(commands.confirmCommunityImport(request));
+}
+
+export async function cancelCommunityImport(stagedToken: string): Promise<void> {
+    await withKokoroError(commands.cancelCommunityImport(stagedToken));
+}
+
+// ── Harness Access ─────────────────────────────────────────────────────────
+
+export type HarnessIntegrationStatus = IpcResponse<"getHarnessIntegrations">[number];
+
+export async function getHarnessIntegrations(): Promise<HarnessIntegrationStatus[]> {
+    return withKokoroError(commands.getHarnessIntegrations());
+}
+
+export async function installHarnessIntegration(harness: HarnessKind) {
+    return withKokoroError(commands.installHarnessIntegration(harness));
+}
+
+export async function showPetWindow(): Promise<void> {
+    await withKokoroError(commands.showPetWindow());
 }
 
 // ── Auto Backup ────────────────────────────────────

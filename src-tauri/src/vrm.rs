@@ -26,6 +26,19 @@ static DEFAULT_MODEL: &[u8] = include_bytes!("../resources/vrm/AvatarSample_A_Ko
 #[cfg(omit_default_vrm)]
 static DEFAULT_MODEL: &[u8] = &[];
 
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+pub struct VrmMetadata {
+    pub spec_version: String,
+    pub name: Option<String>,
+    pub version: Option<String>,
+    pub authors: Vec<String>,
+    pub license_name: Option<String>,
+    pub license_url: Option<String>,
+    pub other_license_url: Option<String>,
+    pub commercial_usage: Option<String>,
+    pub allow_redistribution: Option<bool>,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq, specta::Type)]
 pub struct VrmModelInfo {
     pub id: String,
@@ -182,7 +195,9 @@ pub(crate) fn import_model_matching(
     if cfg!(omit_default_vrm) && id == DEFAULT_MODEL_ID {
         return Err(invalid("vrm_model_built_in"));
     }
-    let (title, version) = format::inspect(&bytes)?;
+    let metadata = format::inspect(&bytes)?;
+    let title = metadata.name;
+    let version = metadata.spec_version;
     let name = title
         .as_deref()
         .or_else(|| path.file_stem()?.to_str())
@@ -276,6 +291,17 @@ pub(crate) fn list_models(app_data: &Path) -> KokoroResult<Vec<VrmModelInfo>> {
     }
     models[builtin_count..].sort_by(|a, b| a.name.cmp(&b.name).then(a.id.cmp(&b.id)));
     Ok(models)
+}
+
+/// Read metadata for a candidate `.vrm` file without writing to the library.
+pub(crate) fn inspect_file(path: &Path) -> KokoroResult<VrmMetadata> {
+    let bytes = read_bounded(path, MAX_MODEL_BYTES)?;
+    format::inspect(&bytes)
+}
+
+/// Validate candidate bytes and return their descriptive metadata.
+pub(crate) fn inspect_metadata(bytes: &[u8]) -> KokoroResult<VrmMetadata> {
+    format::inspect(bytes)
 }
 
 pub(crate) fn read_model(app_data: &Path, id: &str) -> KokoroResult<Cow<'static, [u8]>> {

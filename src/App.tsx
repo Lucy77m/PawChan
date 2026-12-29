@@ -204,6 +204,7 @@ import { CameraWatcher } from "./features/camera/CameraWatcher";
 import { characterAvatarPath, mapCharacterAvatarUrl } from "./ui/widgets/character-avatar-url";
 
 const OnboardingOverlay = lazy(() => import("./ui/widgets/OnboardingOverlay"));
+const CommunityImportWizard = lazy(() => import("./features/community/CommunityImportWizard"));
 
 // Register the default slots before the first render. Mods may replace them later.
 registerCoreComponents();
@@ -234,6 +235,7 @@ function App({ revealApp }: { revealApp?: () => void }) {
   const { ask: askBot, dialog: botDialog } = useActionDialog();
   const [tourFromWelcome, setTourFromWelcome] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [globalCommunityImportOpen, setGlobalCommunityImportOpen] = useState(false);
   const [activeSettingsTab, setActiveSettingsTab] = useState<SettingsTabId>(() => {
     const saved = readStringSetting(APP_SETTING_KEYS.settingsActiveTab, "");
     return normalizeSettingsTabId(saved);
@@ -1895,6 +1897,7 @@ function App({ revealApp }: { revealApp?: () => void }) {
               setSettingsOpen(true);
             }}
             onInstallMemoryModel={memoryModelDialog.installOptional}
+            onOpenCommunityImport={() => setGlobalCommunityImportOpen(true)}
             characters={characters.map<OnboardingCharacter>((character) => ({
               id: character.id,
               name: character.name,
@@ -1903,6 +1906,24 @@ function App({ revealApp }: { revealApp?: () => void }) {
                 ? mapCharacterAvatarUrl(character.avatar_path, convertFileSrc)
                 : characterAvatarPath(character),
             }))}
+          />
+        </Suspense>
+      )}
+
+      {globalCommunityImportOpen && (
+        <Suspense fallback={null}>
+          <CommunityImportWizard
+            open
+            onClose={() => setGlobalCommunityImportOpen(false)}
+            onImported={async (result) => {
+              setCharacters(await listCharacters());
+              setGlobalCommunityImportOpen(false);
+              try {
+                await onboarding.overlay.onCharacterSelect(result.character_id);
+              } catch {
+                onboarding.overlay.onEvent({ type: "select-character", characterId: result.character_id });
+              }
+            }}
           />
         </Suspense>
       )}

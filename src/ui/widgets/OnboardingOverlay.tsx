@@ -16,6 +16,10 @@ import type { LlmConnectionTestResult } from "../../lib/kokoro-bridge";
 import { Select } from "@/components/ui/select";
 import { normalizeProviderSetup } from "@/features/onboarding/provider-setup-core";
 import { ProviderSetupStep } from "./onboarding/ProviderSetupStep";
+import PawChanQuickStart, {
+  type QuickStartHarnessStatus,
+  type QuickStartLanguage,
+} from "@/features/onboarding/PawChanQuickStart";
 
 export type OnboardingLanguageCode = "en" | "zh" | "zh-TW" | "ja" | "ko" | "ru";
 
@@ -47,6 +51,10 @@ export type OnboardingOverlayProps = Readonly<{
   onFirstReplySucceeded: (reply: string) => void;
   onSkipChat?: () => void;
   onSettingsTour?: () => void;
+  onDetectHarness?: () => Promise<ReadonlyArray<QuickStartHarnessStatus>>;
+  onInstallHarness?: (harness: string) => Promise<void>;
+  onOpenCommunityImport?: () => void;
+  onStartPetMode?: () => void | Promise<void>;
   onDismiss: () => void;
   onResume: () => void;
 }>;
@@ -152,7 +160,16 @@ function Welcome({ onLanguageSelect, onProviderChange, providerSetup, onDismiss,
  * delegates persistence and side effects to App's onboarding service.
  */
 export default function OnboardingOverlay(props: OnboardingOverlayProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [quickActive, setQuickActive] = useState(false);
+  const [quickLanguage, setQuickLanguage] = useState<QuickStartLanguage>(() => {
+    const current = i18n?.resolvedLanguage ?? i18n?.language ?? "en";
+    const normalized = current.replace("_", "-");
+    if (LANGUAGE_OPTIONS.some(option => option.code === normalized)) return normalized as QuickStartLanguage;
+    const base = normalized.split("-")[0];
+    if (base === "zh") return "zh";
+    return (LANGUAGE_OPTIONS.find(option => option.code === base)?.code ?? "en") as QuickStartLanguage;
+  });
   const [chatMessage, setChatMessage] = useState("");
   const [chatError, setChatError] = useState<string | null>(null);
   const [characterError, setCharacterError] = useState<string | null>(props.characterError ?? null);
@@ -182,6 +199,38 @@ export default function OnboardingOverlay(props: OnboardingOverlayProps) {
 
   const isDismissed = props.draft.dismissed;
   const activeStep = props.draft.step;
+  const quickLanguageCode: QuickStartLanguage = (
+    ["en", "zh", "zh-TW", "ja", "ko", "ru"].includes(quickLanguage) ? quickLanguage : "en"
+  ) as QuickStartLanguage;
+
+  if (!isDismissed && (activeStep === "language" || quickActive)) {
+    return (
+      <PawChanQuickStart
+        characters={props.characters}
+        draftCharacterId={props.draft.characterId}
+        initialLanguage={quickLanguageCode}
+        characterError={characterError ?? props.characterError ?? null}
+        onLanguageSelect={(language) => {
+          setQuickActive(true);
+          setQuickLanguage(language);
+          props.onLanguageSelect(language);
+        }}
+        onCharacterSelect={async (characterId) => {
+          await selectCharacter(characterId);
+        }}
+        onDetectHarness={props.onDetectHarness}
+        onInstallHarness={props.onInstallHarness}
+        onOpenCommunityImport={props.onOpenCommunityImport}
+        onStartPetMode={async () => {
+          if (props.onStartPetMode) await props.onStartPetMode();
+          else props.onDismiss();
+        }}
+        onContinueLlmSetup={() => setQuickActive(false)}
+        onDismiss={props.onDismiss}
+      />
+    );
+  }
+
   const activeStepIndex = STEP_ORDER.indexOf(activeStep);
   const chatFailure = chatError ?? props.draft.chat.error;
   const blockedMessage = moderationMessage(chatFailure, t);

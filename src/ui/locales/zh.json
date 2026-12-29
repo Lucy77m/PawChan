@@ -1924,5 +1924,101 @@
                 "collapsed_description": "先展开聊天面板，然后就可以在聊天框输入文字。"
             }
         }
+    },
+    "communityImport": {
+        "title": "导入社区 AI 娘",
+        "subtitle": "PawChan 不会内置或镜像任何社区模型。每次导入都会展示原作者、许可协议与原链，并必须由你明确确认后才能入库。",
+        "loading": "正在读取元数据…",
+        "errors": {
+            "drop_fallback": "无法读取拖入文件路径，请改用“选择文件”。"
+        },
+        "tabs": {
+            "label": "导入来源",
+            "local": "本地 .vrm / .zip",
+            "url": "GitHub / HTTPS 链接",
+            "catalog": "热门社区目录"
+        },
+        "local": {
+            "drop_title": "将 .vrm 模型或角色 .zip 拖到此处",
+            "drop_desc": "在确认作者、许可与限制之前，不会写入任何模型库或角色目录。",
+            "choose": "选择文件…"
+        },
+        "url": {
+            "label": "公开 GitHub Release 或 HTTPS 直链",
+            "preview": "预览",
+            "hint": "仅接受 HTTPS 链接；GitHub Release 下载最多放行 1 跳重定向到 GitHub 签名资源域名。"
+        },
+        "catalog": {
+            "notice": "目录仅提供原作者页面外链：请到原作者主页按对应许可下载模型，再把下载好的 .vrm 或 .zip 带回“本地文件”标签导入。",
+            "author": "作者",
+            "open": "前往原作者主页",
+            "back_to_local": "已下载完成，去本地文件导入"
+        },
+        "preview": {
+            "character_package": "角色包（.zip）",
+            "author": "原作者",
+            "license": "许可协议",
+            "license_link": "协议页面",
+            "source": "来源地址",
+            "terms_summary": "查看许可确认摘要",
+            "character_name": "角色名称",
+            "harness_matchers": "自动变身匹配规则",
+            "matcher_placeholder": "例如 deepseek*",
+            "add_matcher": "添加",
+            "accept": "我已阅读上方原作者（{{author}}）、许可协议（{{license}}）与再分发提醒，并同意在导入角色上永久保留该署名。",
+            "back": "返回",
+            "confirm": "确认署名并导入"
+        },
+        "entry": {
+            "button": "社区导入",
+            "library_button": "社区 AI 娘"
+        },
+        "imported_message": "已导入“{{name}}”，并永久保留原作者署名。",
+        "attribution": {
+            "title": "社区角色署名",
+            "summary": "作者 {{author}} · {{license}}",
+            "author": "原作者",
+            "license": "许可协议",
+            "source": "查看原链"
+        }
+    },
+    "pawchanQuickStart": {
+        "back": "返回",
+        "welcome": {
+            "title": "认识 PawChan，你的多 Harness AI 娘桌宠",
+            "description": "Claude Code、Codex、Antigravity 或 DeepSeek Harness 工作时，PawChan 陪在你的桌面。三步即可上手，LLM 对话可以稍后再配。",
+            "bullet_harness": "一键探测并接入本机 Harness",
+            "bullet_character": "内置 Tsumugi，或合规导入带署名的社区 AI 娘",
+            "bullet_pet": "不配置 LLM 也能直接启动桌宠模式",
+            "start": "开始"
+        },
+        "harness": {
+            "title": "接入本机 Harness",
+            "description": "PawChan 可探测本机已装的编程 Agent，并把 Hook 集成写入各自的配置文件。也可以跳过，稍后在设置里接入。",
+            "detecting": "正在探测本机 Harness 配置…",
+            "installed": "已接入",
+            "unavailable": "未检测到本机配置",
+            "ready": "可接入",
+            "connect": "接入",
+            "connecting": "接入中…",
+            "connect_all": "一键接入全部已探测 Harness",
+            "skip_or_next": "继续",
+            "detect_failed": "无法检查本机 Harness 配置。可以跳过，稍后在 设置 → Harness 接入。",
+            "install_failed": "更新该 Harness 集成失败，请到 设置 → Harness 接入 查看状态并重试。",
+            "empty": "暂未检测到 Harness 集成。可随时在 设置 → Harness 接入 中配置。"
+        },
+        "character": {
+            "title": "选择你的 AI 伙伴",
+            "description": "可以先使用内置 Tsumugi VRM，或按原作者许可导入社区 AI 娘。",
+            "open_import": "打开社区 AI 娘合规导入（保留原作者署名）",
+            "next": "继续"
+        },
+        "ready": {
+            "title": "准备就绪",
+            "description": "桌宠模式会立刻显示你的伙伴；需要完整对话时，随时可以再配置 LLM。",
+            "starting": "启动中…",
+            "start_pet": "直接启动桌宠模式（稍后再配 LLM）",
+            "continue_llm": "继续配置对话 LLM"
+        }
     }
 }

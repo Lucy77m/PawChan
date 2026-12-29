@@ -2,7 +2,15 @@ import { useRef, useState } from "react";
 import { connectionHint } from "@/features/onboarding/connection-feedback";
 import { useTranslation } from "react-i18next";
 import { APP_SETTING_KEYS, readStringSetting } from "@/lib/app-settings";
-import { getLlmConfig, type LlmConfig, type LlmConnectionTestResult } from "@/lib/kokoro-bridge";
+import {
+  getHarnessIntegrations,
+  getLlmConfig,
+  installHarnessIntegration,
+  showPetWindow,
+  type HarnessKind,
+  type LlmConfig,
+  type LlmConnectionTestResult,
+} from "@/lib/kokoro-bridge";
 import { chatApplication } from "@/lib/chat/application";
 import { OnboardingChat } from "@/features/onboarding/onboarding-chat";
 import {
@@ -133,6 +141,19 @@ export function useOnboarding({ llmConfig, setLlmConfig, activateCharacter, appl
     setOnboardingOpen(false);
   };
 
+  const handleStartPetMode = async (): Promise<void> => {
+    chat.dismiss();
+    setOnboardingSubmittingChat(false);
+    localStorage.removeItem(ONBOARDING_DRAFT_KEY);
+    localStorage.setItem(ONBOARDING_STATUS_KEY, "completed");
+    setOnboardingOpen(false);
+    try {
+      await showPetWindow();
+    } catch (error) {
+      console.warn("[Onboarding] Failed to open desktop-pet mode", error);
+    }
+  };
+
   const show = () => setOnboardingOpen(true);
   const overlay = {
     draft: onboardingDraft,
@@ -157,6 +178,18 @@ export function useOnboarding({ llmConfig, setLlmConfig, activateCharacter, appl
     onTestConnection: handleOnboardingConnectionTest,
     onChatSubmit: handleOnboardingChatSubmit,
     onFirstReplySucceeded: handleOnboardingFirstReplySucceeded,
+    onDetectHarness: async () => {
+      const statuses = await getHarnessIntegrations();
+      return statuses.map(status => ({
+        harness: status.harness,
+        installed: Boolean(status.installed),
+        available: Boolean(status.installed || status.config_exists),
+      }));
+    },
+    onInstallHarness: async harness => {
+      await installHarnessIntegration(harness as HarnessKind);
+    },
+    onStartPetMode: handleStartPetMode,
     onSkipChat() {
       chat.dismiss();
       setOnboardingSubmittingChat(false);

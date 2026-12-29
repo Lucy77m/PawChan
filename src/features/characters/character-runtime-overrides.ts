@@ -37,6 +37,8 @@ export type CharacterRuntimeProfileObject = {
   readonly background?: string | null;
   readonly cue_profile?: string | null;
   readonly tts?: Readonly<Record<string, unknown>> | null;
+  readonly harness_matchers?: readonly string[];
+  readonly attribution?: Readonly<Record<string, unknown>>;
 };
 
 export function readCharacterRuntimeProfile(raw: string | undefined): CharacterRuntimeProfileObject {
@@ -58,6 +60,12 @@ export function readCharacterRuntimeProfile(raw: string | undefined): CharacterR
       ...(typeof record.cue_profile === "string" ? { cue_profile: record.cue_profile } : {}),
       ...(typeof record.tts === "object" && record.tts !== null && !Array.isArray(record.tts)
         ? { tts: record.tts as Readonly<Record<string, unknown>> }
+        : {}),
+      ...(Array.isArray(record.harness_matchers)
+        ? { harness_matchers: record.harness_matchers.filter((entry): entry is string => typeof entry === "string") }
+        : {}),
+      ...(typeof record.attribution === "object" && record.attribution !== null && !Array.isArray(record.attribution)
+        ? { attribution: record.attribution as Readonly<Record<string, unknown>> }
         : {}),
     };
   } catch {

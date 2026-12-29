@@ -112,45 +112,79 @@ afterEach(() => {
 });
 
 describe("OnboardingOverlay workflow", () => {
-  test("selects a language and reports the next setup action", () => {
+  test("PawChan quick start advances from welcome to harness and reports the language", () => {
     const onLanguageSelect = vi.fn();
     const { container, unmount } = renderOverlay({ onLanguageSelect });
 
-    click(container, '[data-intro="local"]');
+    expect(container.querySelector("[data-quick-start]")).not.toBeNull();
+    click(container, '[data-quick-start-next="harness"]');
 
     expect(onLanguageSelect).toHaveBeenCalledWith("en");
+    expect(container.querySelector('[data-quick-start-stage="harness"]')).not.toBeNull();
     unmount();
   });
 
-  test("offers the settings tour before and after the demo without sending chat", () => {
-    const onSettingsTour = vi.fn();
-    const onChatSubmit = vi.fn();
-    const { container, unmount } = renderOverlay({ onSettingsTour, onChatSubmit });
-    expect(container.querySelector('[data-intro="tour"]')).not.toBeNull();
-    for (const step of ["demo", "hello", "ask", "tour"]) click(container, `[data-intro="${step}"]`);
-    expect(onSettingsTour).toHaveBeenCalledOnce();
-    expect(onChatSubmit).not.toHaveBeenCalled();
-    unmount();
-  });
-
-  test("keeps the scripted greeting separate from provider setup and persisted chat", () => {
-    const onChatSubmit = vi.fn();
-    const onFirstReplySucceeded = vi.fn();
+  test("PawChan quick start detects, connects Harness, picks a character and launches pet mode", async () => {
     const onLanguageSelect = vi.fn();
-    const onProviderChange = vi.fn();
-    const { container, unmount } = renderOverlay({ onChatSubmit, onFirstReplySucceeded, onLanguageSelect, onProviderChange });
-    click(container, '[data-intro="demo"]');
-    expect(container.textContent).toContain("onboarding.intro.scripted");
-    click(container, '[data-intro="hello"]');
-    expect(container.textContent).toContain("onboarding.intro.reply");
-    click(container, '[data-intro="ask"]');
-    expect(container.textContent).toContain("onboarding.intro.answer");
-    expect(onChatSubmit).not.toHaveBeenCalled();
-    expect(onFirstReplySucceeded).not.toHaveBeenCalled();
-    expect(onProviderChange).not.toHaveBeenCalled();
-    expect(onLanguageSelect).not.toHaveBeenCalled();
-    click(container, '[data-intro="cloud"]');
-    expect(onProviderChange).toHaveBeenCalledWith(expect.objectContaining({ providerType: "openai", apiKey: null }));
+    const onCharacterSelect = vi.fn(async () => undefined);
+    const onInstallHarness = vi.fn(async () => undefined);
+    const onStartPetMode = vi.fn(async () => undefined);
+    const onDetectHarness = vi.fn(async () => [
+      { harness: "claude-code", installed: false, available: true },
+      { harness: "codex", installed: true, available: true },
+    ]);
+    const { container, unmount } = renderOverlay({
+      onLanguageSelect,
+      onCharacterSelect,
+      onInstallHarness,
+      onStartPetMode,
+      onDetectHarness,
+    });
+
+    click(container, '[data-quick-start-next="harness"]');
+    await act(async () => { await Promise.resolve(); });
+    expect(onDetectHarness).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('[data-quick-start-install-harness="claude-code"]')).not.toBeNull();
+    expect(container.querySelector('[data-quick-start-install-harness="codex"]')).toBeNull();
+
+    await act(async () => {
+      click(container, '[data-quick-start-install-all]');
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(onInstallHarness).toHaveBeenCalledWith("claude-code");
+
+    click(container, '[data-quick-start-next="character"]');
+    expect(container.querySelector('[data-quick-start-panel="character"]')).not.toBeNull();
+    await act(async () => {
+      click(container, '[data-quick-start-character-id="kokoro"]');
+      await Promise.resolve();
+    });
+    expect(onCharacterSelect).toHaveBeenCalledWith("kokoro");
+
+    await act(async () => {
+      click(container, '[data-quick-start-next="ready"]');
+      await Promise.resolve();
+    });
+    expect(container.querySelector('[data-quick-start-panel="ready"]')).not.toBeNull();
+    await act(async () => {
+      click(container, "[data-quick-start-start-pet]");
+      await Promise.resolve();
+    });
+    expect(onStartPetMode).toHaveBeenCalledOnce();
+    unmount();
+  });
+
+  test("PawChan quick start lets the user skip Harness and open the community importer", () => {
+    const onOpenCommunityImport = vi.fn();
+    const onDetectHarness = vi.fn(async () => []);
+    const { container, unmount } = renderOverlay({ onOpenCommunityImport, onDetectHarness });
+
+    click(container, '[data-quick-start-next="harness"]');
+    click(container, '[data-quick-start-next="character"]');
+    click(container, "[data-quick-start-open-import]");
+
+    expect(onOpenCommunityImport).toHaveBeenCalledOnce();
     unmount();
   });
 

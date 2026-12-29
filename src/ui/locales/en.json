@@ -1924,5 +1924,101 @@
                 "collapsed_description": "Expand the chat panel first, then you can type in the chat box."
             }
         }
+    },
+    "communityImport": {
+        "title": "Import a community AI companion",
+        "subtitle": "PawChan never bundles community models. Every import shows the original author, license and source, and requires your explicit confirmation.",
+        "loading": "Fetching metadata…",
+        "errors": {
+            "drop_fallback": "Drag-and-drop path unavailable. Use “Choose file” instead."
+        },
+        "tabs": {
+            "label": "Import source",
+            "local": "Local .vrm / .zip",
+            "url": "GitHub / HTTPS link",
+            "catalog": "Community directory"
+        },
+        "local": {
+            "drop_title": "Drop a .vrm model or character .zip here",
+            "drop_desc": "Nothing is installed before you review the author, license and restrictions.",
+            "choose": "Choose file…"
+        },
+        "url": {
+            "label": "Public GitHub Release or HTTPS link",
+            "preview": "Preview",
+            "hint": "Only HTTPS links are accepted. GitHub Release downloads may follow one hop to GitHub's signed asset hosts."
+        },
+        "catalog": {
+            "notice": "Directory links open the original creator's page. Download the model there under its own license, then bring the .vrm or .zip back to the Local tab to import.",
+            "author": "Author",
+            "open": "Open creator page",
+            "back_to_local": "I downloaded it — open Local tab"
+        },
+        "preview": {
+            "character_package": "Character package (.zip)",
+            "author": "Original author",
+            "license": "License",
+            "license_link": "License page",
+            "source": "Source",
+            "terms_summary": "View license receipt summary",
+            "character_name": "Character name",
+            "harness_matchers": "Auto-switch model matchers",
+            "matcher_placeholder": "e.g. deepseek*",
+            "add_matcher": "Add",
+            "accept": "I have read the original author ({{author}}), license ({{license}}) and redistribution notes above, and I agree to keep this attribution with the imported character.",
+            "back": "Back",
+            "confirm": "Import with attribution"
+        },
+        "entry": {
+            "button": "Community",
+            "library_button": "Community AI companion"
+        },
+        "imported_message": "Imported “{{name}}” with permanent author attribution.",
+        "attribution": {
+            "title": "Community attribution",
+            "summary": "by {{author}} · {{license}}",
+            "author": "Author",
+            "license": "License",
+            "source": "Original source"
+        }
+    },
+    "pawchanQuickStart": {
+        "back": "Back",
+        "welcome": {
+            "title": "Meet PawChan, your multi-Harness AI companion",
+            "description": "PawChan stays on your desktop while Claude Code, Codex, Antigravity or DeepSeek Harness work. Set it up in three quick steps — you can bring your own LLM later.",
+            "bullet_harness": "One-click local Harness connection",
+            "bullet_character": "Built-in Tsumugi or a community AI companion with author credit",
+            "bullet_pet": "Desktop-pet mode works before configuring an LLM",
+            "start": "Get started"
+        },
+        "harness": {
+            "title": "Connect your local Harness",
+            "description": "PawChan can detect installed coding agents and add its hook integration to their own config files. You can skip and configure this later.",
+            "detecting": "Detecting local Harness configs…",
+            "installed": "Connected",
+            "unavailable": "Not detected on this machine",
+            "ready": "Ready to connect",
+            "connect": "Connect",
+            "connecting": "Connecting…",
+            "connect_all": "Connect all detected Harness",
+            "skip_or_next": "Continue",
+            "detect_failed": "Could not inspect local Harness configs. You can skip this step and connect later in Settings → Harness.",
+            "install_failed": "Could not update that Harness integration. Check the status and retry in Settings → Harness.",
+            "empty": "No Harness integrations were detected yet. You can connect them anytime in Settings → Harness."
+        },
+        "character": {
+            "title": "Choose your AI companion",
+            "description": "Start with the built-in Tsumugi VRM, or bring a community AI companion under its original author's license.",
+            "open_import": "Import a community AI companion (with author credit)",
+            "next": "Continue"
+        },
+        "ready": {
+            "title": "You are ready to go",
+            "description": "Desktop-pet mode shows your companion right away. You can configure an LLM at any time later for full conversations.",
+            "starting": "Starting…",
+            "start_pet": "Launch desktop-pet mode (configure LLM later)",
+            "continue_llm": "Continue to LLM conversation setup"
+        }
     }
 }

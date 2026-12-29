@@ -435,7 +435,7 @@ fn install_verified_package(
 
 // This restriction belongs to new registry and URL installs. Restoring an old
 // backup still preserves its package data; activation controls its presentation.
-pub(super) fn check_package_model_policy(
+pub(crate) fn check_package_model_policy(
     verified: &crate::registry::client::VerifiedCharacterPackage<'_>,
 ) -> Result<(), KokoroError> {
     if crate::distribution::ALLOW_CUSTOM_LIVE2D {

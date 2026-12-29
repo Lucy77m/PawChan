@@ -108,6 +108,25 @@ pub struct CharacterRuntimeProfile {
     /// template snapshot. Manual characters may declare it directly.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub harness_matchers: Vec<String>,
+    /// Permanent attribution for community-imported characters. Kept in the
+    /// runtime profile so the credit survives template/instance edits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attribution: Option<CharacterAttribution>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(deny_unknown_fields)]
+pub struct CharacterAttribution {
+    pub author: String,
+    pub license: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub commercial_note: Option<String>,
+    /// Unix epoch milliseconds when the user accepted the import terms.
+    pub accepted_at: i64,
+    /// SHA-256 of the exact license/terms summary shown before confirmation.
+    pub terms_sha256: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, specta::Type)]
@@ -227,6 +246,25 @@ impl CharacterTemplateManifest {
                 return Err(ManifestError::InvalidRuntime("runtime.vrm_model"));
             }
             validate_optional_text("runtime.response_language", &runtime.response_language)?;
+            if let Some(attribution) = &runtime.attribution {
+                if attribution.author.trim().is_empty()
+                    || attribution.license.trim().is_empty()
+                    || attribution.accepted_at <= 0
+                    || attribution.terms_sha256.len() != 64
+                    || !attribution
+                        .terms_sha256
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit())
+                {
+                    return Err(ManifestError::InvalidRuntime("runtime.attribution"));
+                }
+                if let Some(url) = attribution.source_url.as_deref() {
+                    if !url.starts_with("https://") {
+                        return Err(ManifestError::InvalidRuntime("runtime.attribution"));
+                    }
+                }
+                validate_optional_text("runtime.attribution.commercial_note", &attribution.commercial_note)?;
+            }
             if let Some(tts) = &runtime.tts {
                 validate_optional_text("runtime.tts.provider_type", &tts.provider_type)?;
                 validate_optional_text("runtime.tts.provider_id", &tts.provider_id)?;

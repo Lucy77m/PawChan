@@ -147,6 +147,9 @@ export const commands = {
 	installCharacterFromRegistry: (characterId: string, version: string, registryUrl: string | null, options?: InvokeOptions) => __TAURI_INVOKE<InstalledCharacterPackage>("install_character_from_registry", { characterId, version, registryUrl }, options),
 	installCharacterFromUrl: (url: string, options?: InvokeOptions) => __TAURI_INVOKE<InstalledCharacterPackage>("install_character_from_url", { url }, options),
 	removeCharacterPackage: (characterId: string, version: string, options?: InvokeOptions) => __TAURI_INVOKE<CharacterPackageRemoval_Serialize>("remove_character_package", { characterId, version }, options),
+	previewCommunityImport: (source: string, options?: InvokeOptions) => __TAURI_INVOKE<CommunityImportPreview_Serialize>("preview_community_import", { source }, options),
+	confirmCommunityImport: (request: ConfirmCommunityImportRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<CommunityImportResult_Serialize>("confirm_community_import", { request }, options),
+	cancelCommunityImport: (stagedToken: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("cancel_community_import", { stagedToken }, options),
 	listConversations: (request: ListConversationsRequest, options?: InvokeOptions) => __TAURI_INVOKE<ConversationInfo[]>("list_conversations", { request }, options),
 	loadConversation: (request: LoadConversationRequest, options?: InvokeOptions) => __TAURI_INVOKE<Response<LoadedConversation_Serialize>>("load_conversation", { request }, options),
 	deleteConversation: (request: DeleteConversationRequest, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_conversation", { request }, options),
@@ -660,6 +663,30 @@ export type CharacterAssets_Serialize = {
 	cue_profile: string | null,
 };
 
+export type CharacterAttribution = CharacterAttribution_Serialize | CharacterAttribution_Deserialize;
+
+export type CharacterAttribution_Deserialize = {
+	author: string,
+	license: string,
+	source_url?: string | null,
+	commercial_note?: string | null,
+	/**  Unix epoch milliseconds when the user accepted the import terms. */
+	accepted_at: number,
+	/**  SHA-256 of the exact license/terms summary shown before confirmation. */
+	terms_sha256: string,
+};
+
+export type CharacterAttribution_Serialize = {
+	author: string,
+	license: string,
+	source_url?: string,
+	commercial_note?: string,
+	/**  Unix epoch milliseconds when the user accepted the import terms. */
+	accepted_at: number,
+	/**  SHA-256 of the exact license/terms summary shown before confirmation. */
+	terms_sha256: string,
+};
+
 /**  Routes the rows of one imported character to a local character instance. */
 export type CharacterMerge = {
 	/**  Character id as stored inside the backup. */
@@ -765,6 +792,11 @@ export type CharacterRuntimeProfile_Deserialize = {
 	 *  template snapshot. Manual characters may declare it directly.
 	 */
 	harness_matchers?: string[],
+	/**
+	 *  Permanent attribution for community-imported characters. Kept in the
+	 *  runtime profile so the credit survives template/instance edits.
+	 */
+	attribution?: CharacterAttribution_Deserialize | null,
 };
 
 export type CharacterRuntimeProfile_Serialize = {
@@ -782,6 +814,11 @@ export type CharacterRuntimeProfile_Serialize = {
 	 *  template snapshot. Manual characters may declare it directly.
 	 */
 	harness_matchers?: string[],
+	/**
+	 *  Permanent attribution for community-imported characters. Kept in the
+	 *  runtime profile so the credit survives template/instance edits.
+	 */
+	attribution?: CharacterAttribution_Serialize,
 };
 
 export type CharacterState = {
@@ -1305,6 +1342,84 @@ export type CommittedCharacterRuntime_Serialize = {
 	revision: number,
 	runtime: BackendRuntimeSnapshot_Serialize,
 	target_conversation_id: string,
+};
+
+export type CommunityImportPreview = CommunityImportPreview_Serialize | CommunityImportPreview_Deserialize;
+
+export type CommunityImportPreview_Deserialize = {
+	staged_token: string,
+	format: string,
+	name: string,
+	author: string,
+	license: string,
+	license_url?: string | null,
+	other_license_url?: string | null,
+	commercial_usage?: string | null,
+	allow_redistribution?: boolean | null,
+	commercial_note?: string | null,
+	redistribution_note: string,
+	source: string,
+	source_url?: string | null,
+	suggested_harness_matchers: string[],
+	terms_sha256: string,
+	terms_text: string,
+};
+
+export type CommunityImportPreview_Serialize = {
+	staged_token: string,
+	format: string,
+	name: string,
+	author: string,
+	license: string,
+	license_url: string | null,
+	other_license_url: string | null,
+	commercial_usage: string | null,
+	allow_redistribution: boolean | null,
+	commercial_note: string | null,
+	redistribution_note: string,
+	source: string,
+	source_url: string | null,
+	suggested_harness_matchers: string[],
+	terms_sha256: string,
+	terms_text: string,
+};
+
+export type CommunityImportResult = CommunityImportResult_Serialize | CommunityImportResult_Deserialize;
+
+export type CommunityImportResult_Deserialize = {
+	character_id: string,
+	name: string,
+	format: string,
+	vrm_model?: string | null,
+	attribution: CharacterAttribution_Deserialize,
+	activated: boolean,
+};
+
+export type CommunityImportResult_Serialize = {
+	character_id: string,
+	name: string,
+	format: string,
+	vrm_model: string | null,
+	attribution: CharacterAttribution_Serialize,
+	activated: boolean,
+};
+
+export type ConfirmCommunityImportRequest = ConfirmCommunityImportRequest_Serialize | ConfirmCommunityImportRequest_Deserialize;
+
+export type ConfirmCommunityImportRequest_Deserialize = {
+	staged_token: string,
+	license_accepted: boolean,
+	character_name?: string | null,
+	harness_matchers?: string[] | null,
+	activate?: boolean | null,
+};
+
+export type ConfirmCommunityImportRequest_Serialize = {
+	staged_token: string,
+	license_accepted: boolean,
+	character_name: string | null,
+	harness_matchers: string[] | null,
+	activate: boolean | null,
 };
 
 export type ConflictStrategy = "skip" | "overwrite";

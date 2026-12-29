@@ -1,5 +1,5 @@
 use crate::lifecycle::{AppLifecycle, Phase, Stopping, TaskStage, WorkLease};
-use crate::{commands, stt};
+use crate::{commands, community_import, stt};
 use specta_typescript::Typescript;
 use std::path::Path;
 use tauri::ipc::{Invoke, InvokeBody};
@@ -143,6 +143,9 @@ pub(crate) fn builder() -> Builder<Wry> {
             commands::registry::install_character_from_registry,
             commands::registry::install_character_from_url,
             commands::registry::remove_character_package,
+            community_import::preview_community_import,
+            community_import::confirm_community_import,
+            community_import::cancel_community_import,
             commands::conversation::list_conversations,
             commands::conversation::load_conversation,
             commands::conversation::delete_conversation,

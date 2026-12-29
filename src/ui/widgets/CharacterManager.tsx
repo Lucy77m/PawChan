@@ -10,7 +10,9 @@ import { SettingsSwitchRow } from "@/ui/widgets/settings/SettingsSwitch";
 import { useState, useEffect, useLayoutEffect, useRef, forwardRef, useImperativeHandle, type ChangeEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
-import { Plus, Upload, Trash2, UserCircle, Check, X, User } from "lucide-react";
+import { Plus, Upload, Trash2, UserCircle, Check, X, User, ShieldCheck, ExternalLink } from "lucide-react";
+import CommunityImportWizard from "@/features/community/CommunityImportWizard";
+import { readCharacterAttribution } from "@/features/community/attribution";
 import { parseCharacterCard } from "../../lib/character-card-parser";
 import { migrateLegacyCharactersToSqlite } from "../../lib/legacy-character-migration";
 import { getKokoroErrorMessage, setUserName, setUserPersona, getProactiveEnabled, listCharacters, createCharacter, createCharacterWithAvatar, updateCharacter, updateCharacterWithAvatar, deleteCharacter } from "../../lib/kokoro-bridge";
@@ -255,6 +257,7 @@ const CharacterManager = forwardRef<CharacterManagerRef, CharacterManagerProps>(
         const [isLoading, setIsLoading] = useState(true);
         const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
         const [importFeedback, setImportFeedback] = useState<ImportFeedback | null>(null);
+        const [communityImportOpen, setCommunityImportOpen] = useState(false);
         const avatarInputRef = useRef<HTMLInputElement | null>(null);
         const [avatarWrite, setAvatarWrite] = useState<Promise<void> | null>(null);
         const avatarBusy = avatarWrite !== null || (editId !== null && savingIds.has(editId));
@@ -631,6 +634,37 @@ const CharacterManager = forwardRef<CharacterManagerRef, CharacterManagerProps>(
         input.click();
     };
 
+    const handleCommunityImported = async (result: { readonly character_id: string; readonly name: string }) => {
+        try {
+            const all = await listCharacters();
+            publishCharacters(all);
+            const imported = all.find(character => character.id === result.character_id);
+            if (imported) {
+                await selectCharacter(
+                    imported,
+                    t("communityImport.imported_message", {
+                        defaultValue: `Imported “${result.name}” with permanent author attribution.`,
+                        name: result.name,
+                    }),
+                );
+            } else {
+                setImportFeedback({
+                    kind: "success",
+                    message: t("communityImport.imported_message", {
+                        defaultValue: `Imported “${result.name}” with permanent author attribution.`,
+                        name: result.name,
+                    }),
+                    dismissAfterMs: 4000,
+                });
+            }
+        } catch (error) {
+            setImportFeedback({
+                kind: "error",
+                message: getKokoroErrorMessage(error),
+            });
+        }
+    };
+
     // ── Render ─────────────────────────────────────
 
     if (isLoading) {
@@ -711,6 +745,16 @@ const CharacterManager = forwardRef<CharacterManagerRef, CharacterManagerProps>(
                             <Upload size={12} strokeWidth={2} />
                             {t("settings.persona.list.import")}
                         </motion.button>
+                        <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            data-community-import-open
+                            onClick={() => setCommunityImportOpen(true)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-heading font-semibold tracking-wider uppercase border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors"
+                        >
+                            <ShieldCheck size={12} strokeWidth={2} />
+                            {t("communityImport.entry.button", { defaultValue: "Community" })}
+                        </motion.button>
                     </div>
                 </div>
 
@@ -783,6 +827,7 @@ const CharacterManager = forwardRef<CharacterManagerRef, CharacterManagerProps>(
                                             {char.source_format === "template" ? t("settings.persona.list.sample_character") : char.source_format}
                                         </span>
                                     )}
+                                    <AttributionLine raw={char.runtime_profile_json} />
                                 </div>
                                 {activeId === char.id && (
                                     <Check size={14} strokeWidth={2} className="text-[var(--color-accent)] shrink-0" />
@@ -860,6 +905,9 @@ const CharacterManager = forwardRef<CharacterManagerRef, CharacterManagerProps>(
                             </div>
                         </div>
 
+                        {/* Community attribution (permanent) */}
+                        <AttributionCard raw={editChar.runtime_profile_json} />
+
                         {/* Name */}
                         <div>
                             <label className="block text-[10px] font-heading font-semibold tracking-wider uppercase text-[var(--color-text-muted)] mb-1">
@@ -909,11 +957,77 @@ const CharacterManager = forwardRef<CharacterManagerRef, CharacterManagerProps>(
                     </div>
                 )}
             </section>
+            <CommunityImportWizard
+                open={communityImportOpen}
+                onClose={() => setCommunityImportOpen(false)}
+                onImported={handleCommunityImported}
+            />
         </div>
     );
 });
 
 export default CharacterManager;
+
+function AttributionLine({ raw }: { readonly raw: string | undefined }) {
+    const { t } = useTranslation();
+    const attribution = readCharacterAttribution(raw);
+    if (!attribution) return null;
+    return (
+        <span className="block truncate text-[10px] text-[var(--color-text-muted)]" data-character-attribution-summary>
+            {t("communityImport.attribution.summary", {
+                defaultValue: "by {{author}} · {{license}}",
+                author: attribution.author,
+                license: attribution.license,
+            })}
+        </span>
+    );
+}
+
+function AttributionCard({ raw }: { readonly raw: string | undefined }) {
+    const { t } = useTranslation();
+    const attribution = readCharacterAttribution(raw);
+    if (!attribution) return null;
+    const openSource = async () => {
+        if (!attribution.source_url) return;
+        try {
+            const { openUrl } = await import("@tauri-apps/plugin-opener");
+            await openUrl(attribution.source_url);
+        } catch (error) {
+            console.warn("[CharacterManager] Failed to open attribution source", error);
+        }
+    };
+    return (
+        <div
+            data-character-attribution
+            className="rounded-md border border-[var(--color-border)] bg-[var(--color-accent)]/5 p-3 text-[11px] text-[var(--color-text-secondary)] space-y-1"
+        >
+            <div className="flex items-center gap-1.5 text-[10px] font-heading font-semibold uppercase tracking-wider text-[var(--color-accent)]">
+                <ShieldCheck size={12} />
+                {t("communityImport.attribution.title", { defaultValue: "Community attribution" })}
+            </div>
+            <p data-attribution-author>
+                {t("communityImport.attribution.author", { defaultValue: "Author" })}: <strong>{attribution.author}</strong>
+            </p>
+            <p data-attribution-license>
+                {t("communityImport.attribution.license", { defaultValue: "License" })}: <strong>{attribution.license}</strong>
+            </p>
+            {attribution.commercial_note && (
+                <p className="text-[var(--color-text-muted)]">{attribution.commercial_note}</p>
+            )}
+            {attribution.source_url && (
+                <button
+                    type="button"
+                    data-attribution-source
+                    onClick={() => void openSource()}
+                    className="inline-flex items-center gap-1 text-[var(--color-accent)] hover:underline"
+                >
+                    <ExternalLink size={11} />
+                    {t("communityImport.attribution.source", { defaultValue: "Original source" })}
+                </button>
+            )}
+        </div>
+    );
+}
 
 function ProactiveMessages({
     initialEnabled, onChange,

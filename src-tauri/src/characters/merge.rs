@@ -201,6 +201,13 @@ pub fn merge_character_template(
             &new_runtime.harness_matchers,
             &mut conflicts,
         ),
+        attribution: merge_leaf(
+            "runtime.attribution",
+            &old_runtime.attribution,
+            &user_runtime.attribution,
+            &new_runtime.attribution,
+            &mut conflicts,
+        ),
     };
 
     CharacterMergeResult {
@@ -324,6 +331,7 @@ mod tests {
                 response_language: Some("en".into()),
                 proactive_enabled: Some(false),
                 harness_matchers: Vec::new(),
+                attribution: None,
             }),
         }
     }

@@ -1,6 +1,7 @@
 // pattern: Imperative Shell
 
-import { AlertCircle, Download, ExternalLink, Package, RefreshCw, Settings2, Square, Trash2, Upload, X } from "lucide-react";
+import { AlertCircle, Download, ExternalLink, Package, RefreshCw, Settings2, ShieldCheck, Square, Trash2, Upload, X } from "lucide-react";
+import CommunityImportWizard from "@/features/community/CommunityImportWizard";
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -163,6 +164,7 @@ export default function ContentLibrary(props: Readonly<ContentLibraryProps>) {
   const [working, setWorking] = useState(false);
   const [statusUnavailable, setStatusUnavailable] = useState(false);
   const [statusRetry, setStatusRetry] = useState(0);
+  const [communityImportOpen, setCommunityImportOpen] = useState(false);
   useEffect(() => {
     if (!isActive || working) return;
     let cancelled = false;
@@ -650,6 +652,10 @@ export default function ContentLibrary(props: Readonly<ContentLibraryProps>) {
           <button type="button" className="content-action" data-content-action="import-zip" disabled={working} onClick={importZip}>
             <Upload size={15} aria-hidden="true" />{t("contentLibrary.importZip")}
           </button>
+          <button type="button" className="content-action" data-content-action="community-import" disabled={working}
+            onClick={() => setCommunityImportOpen(true)}>
+            <ShieldCheck size={15} aria-hidden="true" />{t("communityImport.entry.library_button", { defaultValue: "Community AI companion" })}
+          </button>
           <button type="button" className="content-action" data-content-action="refresh" disabled={refreshing || !!progress}
             onClick={() => { void Promise.all(relevantScopes.map(scope => readFunctions[scope]())); }}>
             <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />{t(view === "installed" ? "contentLibrary.checkUpdates" : "common.actions.refresh")}
@@ -811,6 +817,21 @@ export default function ContentLibrary(props: Readonly<ContentLibraryProps>) {
 
       {isActive && confirmation && <ConfirmContentAction target={confirmation} id={id + "-confirm"}
         cancel={() => setConfirmation(null)} cancelLabel={t("contentLibrary.cancel", { defaultValue: "Cancel" })} />}
+      <CommunityImportWizard
+        open={communityImportOpen}
+        onClose={() => setCommunityImportOpen(false)}
+        onImported={async result => {
+          setSuccess(t("communityImport.imported_message", {
+            defaultValue: "Imported “{{name}}” with permanent author attribution.",
+            name: result.name,
+          }));
+          try {
+            await props.onCharacterCatalogChanged?.();
+          } catch (reason) {
+            console.warn("[ContentLibrary] Failed to refresh characters after community import", reason);
+          }
+        }}
+      />
     </section>
   );
 }

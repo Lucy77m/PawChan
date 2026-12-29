@@ -1912,5 +1912,101 @@
                 "collapsed_description": "先にチャットパネルを開くと、入力欄に文字を入力できます。"
             }
         }
+    },
+    "communityImport": {
+        "title": "コミュニティ AI 娘をインポート",
+        "subtitle": "PawChan はコミュニティモデルを同梱・ミラーしません。インポート前に必ず原作者・ライセンス・出典を表示し、明示的な同意を求めます。",
+        "loading": "メタデータを取得中…",
+        "errors": {
+            "drop_fallback": "ドロップされたファイルのパスを取得できません。「ファイルを選択」をご利用ください。"
+        },
+        "tabs": {
+            "label": "インポート元",
+            "local": "ローカル .vrm / .zip",
+            "url": "GitHub / HTTPS リンク",
+            "catalog": "コミュニティ一覧"
+        },
+        "local": {
+            "drop_title": ".vrm モデルまたはキャラクター .zip をここにドロップ",
+            "drop_desc": "作者・ライセンス・制限を確認するまで、モデルライブラリやキャラクター一覧には書き込まれません。",
+            "choose": "ファイルを選択…"
+        },
+        "url": {
+            "label": "公開 GitHub Release または HTTPS リンク",
+            "preview": "プレビュー",
+            "hint": "HTTPS のみ対応します。GitHub Release のダウンロードは署名済みアセットホストへの 1 回のリダイレクトのみ許可します。"
+        },
+        "catalog": {
+            "notice": "一覧は原作者ページへのリンクのみです。各ライセンスに従って原作者ページからモデルをダウンロードし、.vrm または .zip を「ローカル」タブに戻してインポートしてください。",
+            "author": "作者",
+            "open": "原作者ページを開く",
+            "back_to_local": "ダウンロード済み — ローカルタブへ"
+        },
+        "preview": {
+            "character_package": "キャラクターパッケージ（.zip）",
+            "author": "原作者",
+            "license": "ライセンス",
+            "license_link": "ライセンスページ",
+            "source": "出典",
+            "terms_summary": "ライセンス確認サマリーを表示",
+            "character_name": "キャラクター名",
+            "harness_matchers": "自動切り替えマッチャー",
+            "matcher_placeholder": "例: deepseek*",
+            "add_matcher": "追加",
+            "accept": "上記の原作者（{{author}}）・ライセンス（{{license}}）・再配布の注意を確認し、インポートしたキャラクターにこのクレジットを保持することに同意します。",
+            "back": "戻る",
+            "confirm": "クレジット付きでインポート"
+        },
+        "entry": {
+            "button": "コミュニティ",
+            "library_button": "コミュニティ AI 娘"
+        },
+        "imported_message": "「{{name}}」を原作者クレジット付きでインポートしました。",
+        "attribution": {
+            "title": "コミュニティクレジット",
+            "summary": "作者 {{author}} · {{license}}",
+            "author": "原作者",
+            "license": "ライセンス",
+            "source": "元の出典"
+        }
+    },
+    "pawchanQuickStart": {
+        "back": "戻る",
+        "welcome": {
+            "title": "PawChan — マルチ Harness AI コンパニオン",
+            "description": "Claude Code、Codex、Antigravity、DeepSeek Harness の作業中にデスクトップへ寄り添います。3 ステップで完了し、LLM は後から設定できます。",
+            "bullet_harness": "ワンクリックでローカル Harness に接続",
+            "bullet_character": "内蔵 Tsumugi、またはクレジット付きコミュニティ AI 娘",
+            "bullet_pet": "LLM 未設定でもデスクトップペットを起動可能",
+            "start": "はじめる"
+        },
+        "harness": {
+            "title": "ローカル Harness に接続",
+            "description": "インストール済みのコーディングエージェントを検出し、各設定ファイルへフック連携を追加します。スキップして後から設定することもできます。",
+            "detecting": "ローカル Harness 設定を検出中…",
+            "installed": "接続済み",
+            "unavailable": "このマシンでは未検出",
+            "ready": "接続可能",
+            "connect": "接続",
+            "connecting": "接続中…",
+            "connect_all": "検出した Harness にまとめて接続",
+            "skip_or_next": "続ける",
+            "detect_failed": "ローカル Harness 設定を確認できませんでした。スキップして後から 設定 → Harness 接入 で接続できます。",
+            "install_failed": "Harness 連携の更新に失敗しました。設定 → Harness 接入 で状態を確認して再試行してください。",
+            "empty": "Harness 連携はまだ検出されていません。設定 → Harness 接入 からいつでも設定できます。"
+        },
+        "character": {
+            "title": "AI コンパニオンを選択",
+            "description": "内蔵 Tsumugi VRM から始めるか、原作者ライセンスに従ってコミュニティ AI 娘をインポートできます。",
+            "open_import": "コミュニティ AI 娘をインポート（原作者クレジット付き）",
+            "next": "続ける"
+        },
+        "ready": {
+            "title": "準備完了",
+            "description": "デスクトップペットモードですぐに表示します。会話が必要になったらいつでも LLM を設定できます。",
+            "starting": "起動中…",
+            "start_pet": "デスクトップペットを起動（LLM は後で）",
+            "continue_llm": "LLM 会話設定へ進む"
+        }
     }
 }

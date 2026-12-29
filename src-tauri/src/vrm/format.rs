@@ -1,5 +1,5 @@
 //! Validate the GLB envelope and the VRM features consumed by the renderer.
-use super::invalid;
+use super::{invalid, VrmMetadata};
 use crate::error::KokoroResult;
 use serde_json::Value;
 
@@ -76,7 +76,7 @@ fn embedded_resources(value: &Value) -> bool {
     }
 }
 
-pub(super) fn inspect(bytes: &[u8]) -> KokoroResult<(Option<String>, String)> {
+pub(super) fn inspect(bytes: &[u8]) -> KokoroResult<VrmMetadata> {
     let (json, bin_size) = decode_glb(bytes)?;
     if json["asset"]["version"] != "2.0" || !embedded_resources(&json) {
         return Err(invalid("VRM must be a self-contained glTF 2.0 model"));
@@ -109,7 +109,7 @@ pub(super) fn inspect(bytes: &[u8]) -> KokoroResult<(Option<String>, String)> {
     }
 
     let extensions = &json["extensions"];
-    let (extension, title, version) = if let Some(vrm) = extensions.get("VRMC_vrm") {
+    let (extension, spec_version, legacy) = if let Some(vrm) = extensions.get("VRMC_vrm") {
         let version = vrm["specVersion"].as_str().unwrap_or_default();
         if !matches!(version, "1.0" | "1.0-beta")
             || !json["extensionsUsed"]
@@ -118,13 +118,13 @@ pub(super) fn inspect(bytes: &[u8]) -> KokoroResult<(Option<String>, String)> {
         {
             return Err(invalid("Unsupported VRMC_vrm specification"));
         }
-        (vrm, "name", version)
+        (vrm, version, false)
     } else if let Some(vrm) = extensions.get("VRM") {
         let version = vrm["specVersion"].as_str().unwrap_or("0.0");
         if !version.starts_with("0.") || version.len() > 16 {
             return Err(invalid("Unsupported legacy VRM specification"));
         }
-        (vrm, "title", version)
+        (vrm, version, true)
     } else {
         return Err(invalid("Missing VRM extension"));
     };
@@ -133,7 +133,7 @@ pub(super) fn inspect(bytes: &[u8]) -> KokoroResult<(Option<String>, String)> {
     }
     let bones = &extension["humanoid"]["humanBones"];
     for &name in REQUIRED_BONES {
-        let bone = if version.starts_with("0.") {
+        let bone = if legacy {
             bones
                 .as_array()
                 .and_then(|all| all.iter().find(|b| b["bone"] == name))
@@ -145,10 +145,52 @@ pub(super) fn inspect(bytes: &[u8]) -> KokoroResult<(Option<String>, String)> {
             return Err(invalid("Incomplete VRM humanoid rig"));
         }
     }
-    let name = extension["meta"][title]
-        .as_str()
-        .map(str::trim)
-        .filter(|name| !name.is_empty())
-        .map(str::to_owned);
-    Ok((name, version.to_owned()))
+    let meta = &extension["meta"];
+    let meta_text = |key: &str| {
+        meta.get(key)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned)
+    };
+    let metadata = if legacy {
+        // VRM 0.x uses the original specification spelling `commercialUssageName`.
+        VrmMetadata {
+            spec_version: spec_version.to_owned(),
+            name: meta_text("title"),
+            version: meta_text("version"),
+            authors: meta_text("author").into_iter().collect(),
+            license_name: meta_text("licenseName"),
+            license_url: None,
+            other_license_url: meta_text("otherLicenseUrl"),
+            commercial_usage: meta_text("commercialUssageName"),
+            allow_redistribution: None,
+        }
+    } else {
+        let authors = meta
+            .get("authors")
+            .and_then(Value::as_array)
+            .map(|entries| {
+                entries
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(str::trim)
+                    .filter(|value| !value.is_empty())
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default();
+        VrmMetadata {
+            spec_version: spec_version.to_owned(),
+            name: meta_text("name"),
+            version: meta_text("version"),
+            authors,
+            license_name: None,
+            license_url: meta_text("licenseUrl"),
+            other_license_url: meta_text("otherLicenseUrl"),
+            commercial_usage: meta_text("commercialUsage"),
+            allow_redistribution: meta.get("allowRedistribution").and_then(Value::as_bool),
+        }
+    };
+    Ok(metadata)
 }

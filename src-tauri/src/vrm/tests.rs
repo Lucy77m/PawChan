@@ -74,9 +74,9 @@ fn default_avatar_is_self_contained_read_only_and_uses_its_content_id() {
     assert!(builtin.built_in);
     assert_eq!(builtin.name, "Tsumugi");
     assert_eq!(model_id(DEFAULT_MODEL), DEFAULT_MODEL_ID);
-    let (name, version) = format::inspect(DEFAULT_MODEL).unwrap();
-    assert_eq!(name.as_deref(), Some("AvatarSample_A · Kokoro"));
-    assert_eq!(version, builtin.version);
+    let metadata = format::inspect(DEFAULT_MODEL).unwrap();
+    assert_eq!(metadata.name.as_deref(), Some("AvatarSample_A · Kokoro"));
+    assert_eq!(metadata.spec_version, builtin.version);
     assert_eq!(list_models(&app).unwrap(), std::slice::from_ref(&builtin));
     assert!(matches!(
         read_model(&app, DEFAULT_MODEL_ID),

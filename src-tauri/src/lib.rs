@@ -8,6 +8,7 @@ pub(crate) mod bot;
 pub mod characters;
 pub mod chat;
 pub mod commands;
+pub mod community_import;
 pub mod config;
 mod desktop_chat;
 mod desktop_heartbeat;
