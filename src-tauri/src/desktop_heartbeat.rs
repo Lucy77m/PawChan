@@ -36,7 +36,7 @@ pub(crate) struct IdleBehaviorEvent {
 }
 
 /// Get a time-of-day greeting context string.
-fn time_of_day_context() -> &'static str {
+pub(crate) fn time_of_day_context() -> &'static str {
     let hour = chrono::Local::now().hour();
     match hour {
         5..=8 => "It is early morning. The user may have just woken up.",

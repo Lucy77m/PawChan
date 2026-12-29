@@ -2,10 +2,9 @@
 import { describe, expect, it } from "vitest";
 import {
     formatApprovalCountdown,
-    formatHarnessStatus,
     harnessKindLabel,
     harnessStateCue,
-    harnessStateLabel,
+    harnessStateKey,
     isHarnessActiveState,
     isHarnessSnapshot,
 } from "./harness-state";
@@ -15,7 +14,7 @@ describe("harness state helpers", () => {
         expect(harnessKindLabel("claude-code")).toBe("Claude Code");
         expect(harnessKindLabel("deepseek-harness")).toBe("DeepSeek Harness");
         expect(harnessKindLabel(null)).toBe("Harness");
-        expect(harnessStateLabel("waiting_approval")).toBe("等待审批");
+        expect(harnessStateKey("waiting_approval")).toBe("petStatus.states.waiting_approval");
         expect(harnessStateCue("thinking")).toBe("listening");
         expect(harnessStateCue("waiting_approval")).toBe("concerned");
         expect(harnessStateCue("done")).toBe("encouraging");
@@ -30,7 +29,7 @@ describe("harness state helpers", () => {
         expect(isHarnessActiveState("idle")).toBe(false);
     });
 
-    it("validates snapshots and formats status", () => {
+    it("validates snapshots", () => {
         const snapshot = {
             harness: "claude-code" as const,
             session_id: "s1",
@@ -44,7 +43,6 @@ describe("harness state helpers", () => {
         expect(isHarnessSnapshot(snapshot)).toBe(true);
         expect(isHarnessSnapshot(null)).toBe(false);
         expect(isHarnessSnapshot({ state: "bogus" })).toBe(false);
-        expect(formatHarnessStatus(snapshot)).toBe("Claude Code · 编写中");
     });
 
     it("formats approval countdowns", () => {

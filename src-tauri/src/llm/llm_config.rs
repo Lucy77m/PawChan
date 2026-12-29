@@ -12,7 +12,7 @@ use std::path::Path;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, specta::Type)]
 pub struct LlmProviderConfig {
     pub id: String,
-    /// "openai" | "openai_responses" | "anthropic" | "ollama" | "llama_cpp" | "codex_runtime"
+    /// "openai" | "openai_responses" | "anthropic" | "ollama" | "llama_cpp" | "codex_runtime" | "acp"
     pub provider_type: String,
     #[serde(default = "default_true")]
     pub enabled: bool,

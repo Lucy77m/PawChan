@@ -408,6 +408,8 @@ pub struct AIOrchestrator {
     chat_turn_lock: Arc<Mutex<Option<ActiveChatTurnContext>>>,
     /// Serializes chat admission with the instant an interrupt opens the mic.
     chat_admission: Arc<Mutex<()>>,
+    /// Why the companion currently feels the way it does.
+    pub(crate) companion_mood: crate::harness::mood::SharedMood,
 }
 
 impl AIOrchestrator {
@@ -491,6 +493,7 @@ impl AIOrchestrator {
             activation_gate: Arc::new(ActivationGate::default()),
             chat_turn_lock: Arc::new(tokio::sync::Mutex::new(None)),
             chat_admission: Arc::new(Mutex::new(())),
+            companion_mood: Default::default(),
         })
     }
 

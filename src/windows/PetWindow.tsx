@@ -17,6 +17,10 @@ import { APP_SETTING_KEYS, readBooleanSetting, readStringSetting } from "../lib/
 import { resolveFrontendAssetSource } from "../features/characters/character-runtime-profile";
 import { BUILTIN_LIVE2D_MODEL_PATH, mapLive2dModelUrl } from "../features/live2d/live2d-model-url";
 import { selectPetModelSelection } from "./pet-runtime-selection";
+import "../features/pet/pet-surface.css";
+import { useCompanionMood } from "../features/pet/useCompanionMood";
+import { useTranslation } from "react-i18next";
+import { ArrowUp } from "lucide-react";
 import { useHarnessState } from "../features/harness/useHarnessState";
 import { useHarnessQuota } from "../features/harness/useHarnessQuota";
 import { isHarnessActiveState } from "../features/harness/harness-state";
@@ -169,6 +173,8 @@ export default function PetWindow() {
     const [idleReached, setIdleReached] = useState(false);
     const { isStreaming, sendMessage } = usePetChat();
     const harnessState = useHarnessState();
+    const mood = useCompanionMood();
+    const { t } = useTranslation();
     const harnessQuotas = useHarnessQuota();
     const harnessQuotaLow = harnessQuotas.some(isQuotaLow);
 
@@ -725,39 +731,55 @@ export default function PetWindow() {
             .catch((error) => console.error("[PetWindow] Failed to update auto switch:", error));
     }, [personaPolicy?.auto_switch_enabled]);
 
+    const openChatInput = useCallback(() => {
+        setChatInputVisible(true);
+        setTimeout(() => inputRef.current?.focus(), 50);
+    }, []);
+
+    // Pats go into the notebook. A burst of clicks counts once.
+    const lastTouch = useRef(0);
+    const recordTouch = useCallback((event: React.MouseEvent) => {
+        if (event.button !== 0 || isDragModeRef.current || isResizeModeRef.current) return;
+        const now = Date.now();
+        if (now - lastTouch.current < 1000) return;
+        lastTouch.current = now;
+        void commands.recordCompanionTouch().catch(() => {});
+    }, []);
+
     const contextMenuItems = useMemo(() => [
         {
-            label: isResizeMode ? "退出调整大小模式" : "调整窗口大小",
+            label: t(isResizeMode ? "petStatus.menu.resize_exit" : "petStatus.menu.resize"),
             onClick: () => {
                 setIsResizeMode(!isResizeMode);
                 setContextMenu(m => ({ ...m, visible: false }));
             }
         },
         ...(activeCharacter ? [{
-            label: personaPolicy?.locked_character_id
-                ? `解除本命锁定（${activeCharacter.name}）`
-                : `锁定本命角色（${activeCharacter.name}）`,
+            label: t(personaPolicy?.locked_character_id ? "petStatus.menu.unlock" : "petStatus.menu.lock",
+                { name: activeCharacter.name }),
             onClick: togglePersonaLock,
         }] : []),
         {
-            label: `${(personaPolicy?.auto_switch_enabled ?? true) ? "✓ " : ""}自动变身为活跃模型`,
+            label: `${(personaPolicy?.auto_switch_enabled ?? true) ? "✓ " : ""}${t("petStatus.menu.auto_switch")}`,
             onClick: toggleAutoSwitch,
         },
-        { label: "隐藏悬浮模型", onClick: () => commands.hidePetWindow().catch(console.error) },
+        { label: t("petStatus.menu.hide"), onClick: () => commands.hidePetWindow().catch(console.error) },
         {
-            label: "打开主界面",
+            label: t("petStatus.menu.open_main"),
             onClick: () => events.showMainWindow.emit().catch(console.error),
         },
-    ], [activeCharacter, isResizeMode, personaPolicy?.auto_switch_enabled, personaPolicy?.locked_character_id, toggleAutoSwitch, togglePersonaLock]);
+    ], [activeCharacter, isResizeMode, personaPolicy?.auto_switch_enabled, personaPolicy?.locked_character_id, t, toggleAutoSwitch, togglePersonaLock]);
 
     return (
         <div
             data-pet-power-mode={powerFrame.mode}
             data-pet-power-fps={powerFrame.fps}
             data-pet-power-paused={powerFrame.paused ? "true" : "false"}
+            onPointerEnter={() => setHovered(true)}
+            onPointerLeave={() => setHovered(false)}
             style={{ width: "100vw", height: "100vh", position: "relative", overflow: "hidden", background: "transparent" }}
         >
-            <HarnessStatusPill snapshot={harnessState} />
+            <HarnessStatusPill snapshot={harnessState} mood={mood} expanded={hovered && !isResizeMode} />
             <HarnessQuotaRing
                 quotas={harnessQuotas}
                 activeHarness={harnessState?.harness}
@@ -776,56 +798,25 @@ export default function PetWindow() {
                 }}
             >
                 {isDragMode && (
-                    <div style={{
-                        position: "absolute",
-                        bottom: "16px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        background: "rgba(0,0,0,0.6)",
-                        color: "#fff",
-                        borderRadius: "8px",
-                        padding: "6px 14px",
-                        fontSize: "12px",
-                        backdropFilter: "blur(8px)",
-                        pointerEvents: "none",
-                    }}>
-                        拖动中 · 松手退出
-                    </div>
+                    <div className="paw-surface paw-toast" style={{ bottom: "16px" }}>{t("petStatus.dragging")}</div>
                 )}
             </div>
 
             {/* Resize mode indicator and border */}
             {isResizeMode && (
                 <>
-                    {/* Red border overlay */}
                     <div style={{
                         position: "absolute",
                         inset: 0,
-                        border: "2px solid rgba(255, 0, 0, 0.6)",
+                        border: "2px dashed var(--paw-warn)",
+                        borderRadius: "14px",
                         pointerEvents: "none",
                         zIndex: 150,
                     }} />
 
-                    {/* Instruction tooltip */}
-                    <div style={{
-                        position: "absolute",
-                        top: "16px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        background: "rgba(0,0,0,0.7)",
-                        color: "#fff",
-                        borderRadius: "8px",
-                        padding: "8px 16px",
-                        fontSize: "12px",
-                        backdropFilter: "blur(8px)",
-                        pointerEvents: "none",
-                        zIndex: 200,
-                        textAlign: "center",
-                    }}>
-                        <div>调整大小模式</div>
-                        <div style={{ fontSize: "11px", marginTop: "4px", opacity: 0.8 }}>
-                            拖动边缘调整窗口大小 · Ctrl+滚轮微调模型
-                        </div>
+                    <div className="paw-surface paw-toast" style={{ top: "16px", zIndex: 200 }}>
+                        {t("petStatus.resizing")}
+                        <small>{t("petStatus.resizing_hint")}</small>
                     </div>
                 </>
             )}
@@ -833,8 +824,7 @@ export default function PetWindow() {
             {/* Wait for the saved scale before mounting the avatar. */}
             <div
                 hidden={stageState !== "visible" || powerFrame.paused}
-                onPointerEnter={() => setHovered(true)}
-                onPointerLeave={() => setHovered(false)}
+                onClick={recordTouch}
                 style={{ position: "absolute", inset: 0, pointerEvents: isDragMode ? "none" : "auto" }}
             >
                 {configLoaded && selectionReady && stageState !== "released" && !powerFrame.paused && <AvatarStage
@@ -852,45 +842,36 @@ export default function PetWindow() {
                 />}
             </div>
 
+            {/* At rest the pet stands alone; hovering offers a small way to talk to it. */}
+            {hovered && !chatInputVisible && !isResizeMode && !isDragMode && !contextMenu.visible && !isStreaming && (
+                <button type="button" className="paw-surface paw-hint" onClick={openChatInput}
+                    style={harnessQuotas.length > 0 ? { bottom: "64px" } : undefined}>
+                    {t("petStatus.chat.placeholder")}
+                </button>
+            )}
+
             {/* Chat input overlay */}
             {chatInputVisible && (
-                <div
-                    style={{
-                        position: "fixed", inset: 0, zIndex: 60,
-                        display: "flex", alignItems: "flex-end",
-                        justifyContent: "center", paddingBottom: "20px",
-                    }}
+                <div className="paw-input-layer"
                     onClick={(e) => { if (e.target === e.currentTarget) setChatInputVisible(false); }}
                 >
-                    <div style={{
-                        display: "flex", gap: "8px",
-                        width: "calc(100% - 24px)",
-                        background: "rgba(20,20,30,0.92)", borderRadius: "12px",
-                        padding: "10px", border: "1px solid rgba(255,255,255,0.12)",
-                        backdropFilter: "blur(12px)", boxSizing: "border-box",
-                    }}>
+                    <div className="paw-surface paw-input">
                         <input
                             ref={inputRef}
                             value={chatInput}
                             onChange={e => setChatInput(e.target.value)}
                             onKeyDown={handleKeyDown}
-                            placeholder="说点什么..."
+                            placeholder={t("petStatus.chat.placeholder")}
+                            aria-label={t("petStatus.chat.placeholder")}
                             disabled={isStreaming}
-                            style={{
-                                flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none",
-                                color: "#fff", fontSize: "13px",
-                            }}
                         />
                         <button
+                            type="button"
                             onClick={handleSendChat}
                             disabled={isStreaming || !chatInput.trim()}
-                            style={{
-                                flexShrink: 0,
-                                background: "rgba(255,255,255,0.15)", border: "none", borderRadius: "8px",
-                                color: "#fff", padding: "4px 12px", cursor: "pointer", fontSize: "12px",
-                            }}
+                            aria-label={t("petStatus.chat.send")}
                         >
-                            发送
+                            <ArrowUp size={16} aria-hidden="true" />
                         </button>
                     </div>
                 </div>

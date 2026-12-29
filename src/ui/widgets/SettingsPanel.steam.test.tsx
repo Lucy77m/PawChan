@@ -402,7 +402,7 @@ it("walks every Steam settings page, including paired tabs, without saving", asy
     );
   }
   await act(async () => root.render(<Tour />));
-  const pages = ["persona", "model", "tts", "memory", "api", "stt", "vision", "imagegen",
+  const pages = ["persona", "model", "tts", "memory", "notebook", "api", "stt", "vision", "imagegen",
     "bot", "mods", "mcp", "harness", "bg", "pet", "privacy", "backup", "about"];
   expect(new Set(pages)).toEqual(new Set(SETTINGS_TAB_IDS));
   const next = () => act(async () => host.querySelector<HTMLButtonElement>(".settings-tour-next")!.click());

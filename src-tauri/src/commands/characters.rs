@@ -19,7 +19,7 @@ use sqlx::sqlite::SqliteRow;
 use sqlx::{Row, SqlitePool};
 use std::fs;
 use std::path::{Path, PathBuf};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use uuid::Uuid;
 
 pub(crate) struct OrchestratorActivationBackend<'a> {
@@ -445,7 +445,7 @@ pub async fn update_character(
 pub async fn delete_character(
     id: String,
     orchestrator: State<'_, AIOrchestrator>,
-    _app: AppHandle,
+    app: AppHandle,
 ) -> Result<(), KokoroError> {
     let _operation =
         crate::ipc::admit_in(&orchestrator.lifecycle, "characters", "delete_character")?;
@@ -454,6 +454,9 @@ pub async fn delete_character(
     let app_data = try_app_data_dir()?;
     delete_character_with_resources_in_pool(&orchestrator.db, &app_data, &id).await?;
     orchestrator.forget_character(&id).await;
+    if let Some(home) = app.try_state::<crate::markdown_memory::CompanionHome>() {
+        home.forget_character(&id).await;
+    }
     Ok(())
 }
 

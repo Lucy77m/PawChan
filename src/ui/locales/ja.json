@@ -23,7 +23,8 @@
         "pet": "デスクトップにキャラクターを表示し、表示を切り替えるショートカットを決めましょう。",
         "privacy": "音声や画像、会話の送信先を確認し、各機能の設定に移動できます。",
         "backup": "PC を替える前にバックアップし、復元時はキャラクターの対応を確認します。モデルの原本は別途保管してください。",
-        "about": "バージョンや更新方法を確認できます。各ページの「？」からその場所で案内を再開できます。"
+        "about": "バージョンや更新方法を確認できます。各ページの「？」からその場所で案内を再開できます。",
+        "notebook": "一緒に過ごした日々を振り返り、メモを残せます。記憶を Markdown で保存することもできます。"
     },
     "connectionHelp": {
         "beijing": "北京リージョンの API キーを使用してください",
@@ -379,7 +380,8 @@
             "backup": "バックアップと復元",
             "pet": "デスクトップペット",
             "about": "アプリ情報",
-            "harness": "Harness 連携"
+            "harness": "Harness 連携",
+            "notebook": "ふたりのノート"
         },
         "app_language": {
             "label": "アプリケーション言語",
@@ -417,7 +419,8 @@
             "provider_label": "LLM プロバイダー",
             "provider_types": {
                 "openai_responses": "OpenAI Responses API",
-                "codex_runtime": "Codex Runtime"
+                "codex_runtime": "Codex Runtime",
+                "acp": "ローカルエージェント（ACP）"
             },
             "provider_locations": {
                 "cloud": "クラウド",
@@ -509,6 +512,26 @@
                 "delete": "削除",
                 "name_prompt": "プリセット名を入力",
                 "loaded": "読み込み済み"
+            },
+            "acp": {
+                "agent": "ローカルエージェント",
+                "description": "このパソコンのコーディングエージェントを通して会話します。ログインと利用枠はそのエージェントのものを使います。",
+                "custom": "その他",
+                "custom_hint": "任意の ACP エージェント",
+                "command": "コマンド",
+                "args": "引数",
+                "detect_failed": "インストール済みのエージェントを確認できませんでした。",
+                "model_placeholder": "エージェントの既定モデルを使用",
+                "safety": "エージェントは会話だけを行います。空のフォルダーで動作し、ツールの使用やファイル変更の要求は PawChan がすべて断ります。",
+                "status": {
+                    "available": "利用可能",
+                    "adapter_missing": "アダプターがありません",
+                    "not_installed": "未インストール"
+                },
+                "setup": {
+                    "adapter_missing": "{{name}} はありますが、ACP アダプターがありません。次のコマンドで追加できます：",
+                    "not_installed": "{{name}} が見つかりません。インストールしてログインしてから、次を実行してください："
+                }
             }
         },
         "persona": {
@@ -2026,5 +2049,127 @@
             "start_pet": "デスクトップペットを起動（LLM は後で）",
             "continue_llm": "LLM 会話設定へ進む"
         }
+    },
+    "notebook": {
+        "title": "ふたりのノート",
+        "description": "一緒に過ごした日々と、覚えていること。",
+        "loading": "ノートを開いています…",
+        "totals": {
+            "days": "日数",
+            "chats": "メッセージ",
+            "tasks": "タスク",
+            "hours": "作業時間",
+            "touches": "なでた回数",
+            "busiest": "いちばん忙しかった日は {{date}}、完了したタスクは {{count}} 件。",
+            "favorite": "タスクが最も多かったのは {{harness}} です。"
+        },
+        "calendar": {
+            "previous": "前の月",
+            "next": "次の月"
+        },
+        "day": {
+            "empty": "静かな一日。",
+            "chats": "送ったメッセージ：{{count}}",
+            "tasks": "{{harness}} が完了したタスク：{{count}}",
+            "work": "一緒に作業した時間：{{count}} 分",
+            "errors": "途中のエラー：{{count}}",
+            "touches": "なでた回数：{{count}}"
+        },
+        "note": {
+            "label": "この日のメモ",
+            "placeholder": "この日のメモを残す…",
+            "save": "メモを保存",
+            "saved": "保存済み"
+        },
+        "milestones": {
+            "title": "節目",
+            "first_day": "最初のページ",
+            "days": "一緒に {{count}} 日",
+            "chats": "メッセージ {{count}} 件",
+            "tasks": "タスク完了 {{count}} 件",
+            "touches": "なでた回数 {{count}} 回"
+        },
+        "mirror": {
+            "title": "Markdown の記憶",
+            "enable": "読めるコピーをディスクに保存",
+            "enable_hint": "soul.md、PARTNER.md、日ごとのページをテキストで書き出します。編集や Git 管理ができます。ファイルは暗号化されません。",
+            "open": "フォルダーを開く",
+            "check": "変更を確認",
+            "pending": "まだ反映されていないファイルの変更：{{count}}",
+            "apply": "変更を反映",
+            "applied": "反映した変更：{{count}}",
+            "discard": "ファイルを元に戻す",
+            "discard_confirm": "PawChan のデータからファイルを書き直します。編集した版は日付付きのコピーとしてフォルダーに残ります。",
+            "damaged": "読み取れないファイルがあります。目印が消えた可能性があります。ファイルには触れていません。"
+        },
+        "changes": {
+            "add": "新しい記憶",
+            "edit": "記憶の変更",
+            "move_core": "コア記憶にする",
+            "move_ephemeral": "日常の記憶にする",
+            "forget": "忘れる",
+            "soul_persona": "性格",
+            "soul_nickname": "あなたの呼び方",
+            "soul_examples": "会話例",
+            "conflict_memory": "この記憶は PawChan 側でも変わりました。両方残します。",
+            "conflict_soul": "この内容は PawChan 側でも変わりました。反映するとその版を置き換えます。"
+        },
+        "life": {
+            "title": "日々のこと",
+            "journal": "毎日の記録",
+            "journal_hint": "メッセージ、タスク、作業時間、なでた回数だけを数えます。プロンプト、コマンド、ファイル名は保存しません。",
+            "mood": "理由のある気分",
+            "mood_hint": "エラーが続くと心配し、難しい作業が成功すると安心したり誇ったりします。会話モデルに伝わるのは回数だけです。",
+            "welcome": "おかえりのあいさつ",
+            "welcome_hint": "30 分以上離れて戻ったときに短くあいさつします。会話モデルを使い、自発メッセージが有効な場合だけ動作します。"
+        }
+    },
+    "petStatus": {
+        "states": {
+            "idle": "待機中",
+            "thinking": "考え中",
+            "reading": "読み込み中",
+            "coding": "編集中",
+            "running_tool": "ツール実行中",
+            "subagent_juggle": "サブエージェントと作業中",
+            "compacting": "コンテキスト圧縮中",
+            "waiting_approval": "承認待ち",
+            "done": "完了",
+            "error": "エラー"
+        },
+        "subagents": "サブエージェント ×{{count}}",
+        "sessions": "セッション ×{{count}}",
+        "approval": {
+            "title": "承認が必要です",
+            "expired": "時間切れ",
+            "allow": "許可",
+            "deny": "拒否"
+        },
+        "mood": {
+            "worried": "少し心配",
+            "relieved": "ほっとした",
+            "proud": "誇らしい",
+            "caring": "そろそろ休憩？",
+            "worried_why": "{{harness}} のエラー {{count}} 回",
+            "relieved_why": "{{harness}} が {{count}} 回のエラーを越えて完了",
+            "proud_why": "{{harness}} が {{count}} 分の作業を完了",
+            "caring_why": "休憩なしで {{count}} 分"
+        },
+        "chat": {
+            "placeholder": "話しかける…",
+            "send": "送信"
+        },
+        "menu": {
+            "resize": "ウィンドウサイズを変更",
+            "resize_exit": "サイズ変更を終了",
+            "lock": "{{name}} に固定",
+            "unlock": "{{name}} の固定を解除",
+            "auto_switch": "使用中のモデルに合わせてキャラクターを変更",
+            "hide": "ペットを隠す",
+            "open_main": "メイン画面を開く"
+        },
+        "dragging": "移動中 · 離すと終了",
+        "resizing": "サイズ変更中",
+        "resizing_hint": "端をドラッグしてサイズ変更 · Ctrl+ホイールでモデル調整"
     }
 }

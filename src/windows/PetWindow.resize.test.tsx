@@ -21,6 +21,7 @@ const win = vi.hoisted(() => ({
     onResized: vi.fn<(handler: (event: { payload: PhysicalSize }) => void) => Promise<() => void>>(),
     scaleFactor: vi.fn(async () => 2),
 }));
+vi.mock("react-i18next", async () => (await import("@/ui/locales/zh-test-translation")).mockChineseTranslation());
 let viewer: Live2DViewerProps;
 vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => win, PhysicalPosition: vi.fn() }));
 vi.mock("@tauri-apps/api/core", async original => ({ ...await original<typeof import("@tauri-apps/api/core")>(), invoke: vi.fn() }));
@@ -32,7 +33,6 @@ vi.mock("../features/vrm/VrmViewer", () => ({
     }) => <button data-vrm={modelId} data-gaze={gazeTracking} data-max-fps={maxFps} data-idle={String(Boolean(idle))}
         onClick={() => onLoadError(new Error("missing"))} />,
 }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("../core/services", () => ({ audioPlayer: { isPlaying: false, onPlayStateChange: () => () => {} }, ttsService: { init: vi.fn(), cleanup: vi.fn() } }));
 const sendPetMessage = vi.hoisted(() => vi.fn<(text: string) => Promise<void>>());
 vi.mock("../features/pet/usePetChat", () => ({ usePetChat: () => ({ isStreaming: false, sendMessage: sendPetMessage }) }));

@@ -26,6 +26,7 @@ import { BackupTab } from "./settings/BackupTab";
 import PetTab from "./settings/PetTab";
 import AboutTab from "./settings/AboutTab";
 import HarnessTab from "./settings/HarnessTab";
+import NotebookTab from "@/features/notebook/NotebookTab";
 import { SettingsDialog } from "./settings/SettingsDialog";
 import { useBotSettingsDraft } from "./settings/useBotSettingsDraft";
 import { useSpeechSettingsDraft } from "./settings/useSpeechSettingsDraft";
@@ -812,6 +813,9 @@ export default function SettingsPanel(props: SettingsPanelProps) {
                     />
                 ))}
                 {renderTab("harness", () => <HarnessTab />)}
+                {renderTab("notebook", () => (
+                    <NotebookTab characterId={readStringSetting(APP_SETTING_KEYS.activeCharacterId, "default") || "default"} />
+                ))}
                 {renderTab("pet", active => <PetTab isActive={active} />)}
                 {renderTab("about", () => <AboutTab />)}
             </div>

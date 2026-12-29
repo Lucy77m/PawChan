@@ -1,71 +1,58 @@
 // pattern: Imperative Shell
-import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import type { HarnessState } from "@/lib/generated/ipc";
-import { harnessKindLabel, harnessStateLabel, type HarnessSnapshot } from "./harness-state";
+import type { CompanionMood } from "@/features/pet/useCompanionMood";
+import { harnessKindLabel, harnessStateKey, type HarnessSnapshot } from "./harness-state";
 
-const STATE_COLORS: Record<HarnessState, string> = {
-    idle: "rgba(255,255,255,0.45)",
-    thinking: "#8ab4ff",
-    reading: "#7fd1ff",
-    coding: "#7ee0a6",
-    running_tool: "#ffd479",
-    subagent_juggle: "#c69bff",
-    compacting: "#9fb0c8",
-    waiting_approval: "#ff9d6c",
-    done: "#7ee0a6",
-    error: "#ff6b7a",
+type Tone = "busy" | "good" | "ask" | "bad" | "calm";
+
+const STATE_TONES: Record<HarnessState, Tone> = {
+    idle: "calm",
+    thinking: "busy",
+    reading: "busy",
+    coding: "busy",
+    running_tool: "busy",
+    subagent_juggle: "busy",
+    compacting: "calm",
+    waiting_approval: "ask",
+    done: "good",
+    error: "bad",
 };
 
-const pillStyle: CSSProperties = {
-    position: "absolute",
-    top: "10px",
-    left: "50%",
-    transform: "translateX(-50%)",
-    zIndex: 55,
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-    maxWidth: "calc(100% - 24px)",
-    padding: "5px 12px",
-    borderRadius: "999px",
-    background: "rgba(15, 15, 25, 0.86)",
-    border: "1px solid rgba(255,255,255,0.14)",
-    color: "#fff",
-    fontSize: "11px",
-    lineHeight: 1.4,
-    whiteSpace: "nowrap",
-    pointerEvents: "none",
-    overflow: "hidden",
-    backdropFilter: "blur(12px)",
+const MOOD_TONES: Record<CompanionMood["kind"], Tone> = {
+    worried: "bad", relieved: "good", proud: "good", caring: "ask",
 };
 
-export default function HarnessStatusPill({ snapshot }: { snapshot: HarnessSnapshot | null }) {
-    if (!snapshot || snapshot.state === "idle") return null;
-    const summary = snapshot.summary.trim();
+/** One short label at rest. Hovering the pet opens the details and the reason for its mood. */
+export default function HarnessStatusPill({ snapshot, mood = null, expanded = false }: {
+    snapshot: HarnessSnapshot | null;
+    mood?: CompanionMood | null;
+    expanded?: boolean;
+}) {
+    const { t } = useTranslation();
+    const working = snapshot && snapshot.state !== "idle" ? snapshot : null;
+    if (!working && !mood) return null;
+    const moodLabel = mood && t(`petStatus.mood.${mood.kind}`);
+    const reason = mood && t(`petStatus.mood.${mood.kind}_why`, {
+        harness: harnessKindLabel(mood.harness),
+        count: mood.kind === "worried" || mood.kind === "relieved" ? mood.errors : mood.minutes,
+    });
+    const summary = working?.summary.trim();
     return (
-        <div data-harness-state={snapshot.state} style={pillStyle}>
-            <span style={{
-                width: "7px",
-                height: "7px",
-                borderRadius: "50%",
-                background: STATE_COLORS[snapshot.state] ?? "#fff",
-                flexShrink: 0,
-            }} />
-            <span style={{ fontWeight: 600 }}>{harnessKindLabel(snapshot.harness)}</span>
-            <span style={{ opacity: 0.72 }}>{harnessStateLabel(snapshot.state)}</span>
-            {snapshot.active_subagents > 0 && (
-                <span style={{ opacity: 0.72 }}>×{snapshot.active_subagents}</span>
-            )}
-            {summary && (
-                <span style={{
-                    opacity: 0.85,
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    maxWidth: "170px",
-                }}>
-                    {summary}
+        <div data-harness-state={working?.state ?? "idle"} data-mood={mood?.kind} data-expanded={expanded}
+            data-tone={working ? STATE_TONES[working.state] : mood ? MOOD_TONES[mood.kind] : "calm"}
+            className="paw-surface paw-pill">
+            <div className="paw-pill-line">
+                <i />
+                <span>
+                    {working
+                        ? [expanded && harnessKindLabel(working.harness), t(harnessStateKey(working.state))].filter(Boolean).join(" · ")
+                        : moodLabel}
+                    {working && working.active_subagents > 0 && ` ×${working.active_subagents}`}
                 </span>
-            )}
+            </div>
+            {expanded && summary && <p>{summary}</p>}
+            {expanded && reason && <p>{working ? `${moodLabel} · ${reason}` : reason}</p>}
         </div>
     );
 }

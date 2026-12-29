@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { PendingApproval } from "@/lib/generated/ipc";
 import { HarnessApprovalCard, HarnessStatusCard } from "./HarnessBubbleCards";
 
+vi.mock("react-i18next", async () => (await import("@/ui/locales/zh-test-translation")).mockChineseTranslation());
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let container: HTMLDivElement;

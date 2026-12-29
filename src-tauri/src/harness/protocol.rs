@@ -369,6 +369,16 @@ pub fn map_claude_hook(payload: &Value) -> ClaudeHookAction {
             let tool = tool_name.unwrap_or_else(|| "Tool".to_string());
             make_event(HarnessState::Thinking, format!("Finished {tool}"), 0)
         }
+        // Cancelling a tool is the user's choice, not a failure.
+        "PostToolUseFailure"
+            if payload.get("is_interrupt").and_then(Value::as_bool) == Some(true) =>
+        {
+            make_event(HarnessState::Thinking, "Interrupted".into(), 0)
+        }
+        "PostToolUseFailure" => {
+            let tool = tool_name.unwrap_or_else(|| "Tool".to_string());
+            make_event(HarnessState::Error, format!("{tool} failed"), 0)
+        }
         "PermissionRequest" => {
             let tool = tool_name.unwrap_or_else(|| "Tool".to_string());
             let summary = tool_target(&tool, tool_input)
@@ -386,6 +396,7 @@ pub fn map_claude_hook(payload: &Value) -> ClaudeHookAction {
         "SubagentStop" => make_event(HarnessState::Thinking, "Subagent finished".into(), 0),
         "PreCompact" => make_event(HarnessState::Compacting, "Compacting conversation".into(), 0),
         "Stop" => make_event(HarnessState::Done, "Task completed".into(), 0),
+        "StopFailure" => make_event(HarnessState::Error, "Claude Code stopped early".into(), 0),
         "Notification" => {
             let message = string_field(payload, "message").unwrap_or_default();
             let lowered = message.to_ascii_lowercase();
@@ -816,6 +827,23 @@ mod tests {
             other => panic!("unexpected action: {other:?}"),
         }
         assert_eq!(map_claude_hook(&json!({"hook_event_name": "Unknown"})), ClaudeHookAction::Ignore);
+    }
+
+    #[test]
+    fn claude_failures_map_to_errors_but_interrupts_do_not() {
+        let state = |payload: Value| match map_claude_hook(&payload) {
+            ClaudeHookAction::Event(event) => event.state,
+            other => panic!("expected an event, got {other:?}"),
+        };
+        let failure = json!({"hook_event_name": "PostToolUseFailure", "tool_name": "Bash", "error": "exit 1"});
+        assert_eq!(state(failure.clone()), HarnessState::Error);
+        let mut interrupted = failure;
+        interrupted["is_interrupt"] = json!(true);
+        assert_eq!(state(interrupted), HarnessState::Thinking);
+        assert_eq!(
+            state(json!({"hook_event_name": "StopFailure", "error": "rate_limit"})),
+            HarnessState::Error
+        );
     }
 
     #[test]

@@ -15,6 +15,7 @@ export const SETTINGS_TAB_IDS = [
     "model",
     "imagegen",
     "memory",
+    "notebook",
     "vision",
     "mcp",
     "harness",
@@ -42,7 +43,7 @@ export interface SettingsGroup {
 }
 
 export const SETTINGS_GROUPS: Readonly<Record<SettingsGroupId, SettingsGroup>> = {
-    character: { id: "character", tabs: ["persona", "model", "tts", "memory"] },
+    character: { id: "character", tabs: ["persona", "model", "tts", "memory", "notebook"] },
     services: { id: "services", tabs: ["api", ...jailbreakTabs, "stt", "vision", "imagegen", "bot", "mods", "mcp", "harness"] },
     application: { id: "application", tabs: ["bg", "pet", ...privacyTabs, "backup", "about"] },
 };

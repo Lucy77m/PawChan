@@ -91,6 +91,18 @@ impl Default for CharacterBehavior {
     }
 }
 
+impl CharacterBehavior {
+    /// True while the user is really talking. A state that was only just
+    /// created, or that the companion itself touched, does not count.
+    pub(crate) fn user_active_within(&self, limit: std::time::Duration) -> bool {
+        self.last_activity.elapsed() < limit
+            && self
+                .last_activity
+                .saturating_duration_since(self.last_proactive)
+                > std::time::Duration::from_secs(1)
+    }
+}
+
 /// A removed owner stays revoked even if a platform later reuses its SQL ID.
 struct OwnerState<T> {
     alive: Arc<AtomicBool>,
@@ -351,6 +363,15 @@ mod tests {
         fn id(&self) -> &str {
             "paused-memory"
         }
+    }
+
+    #[test]
+    fn only_a_real_message_counts_as_the_user_talking() {
+        let minute = std::time::Duration::from_secs(60);
+        let mut behavior = CharacterBehavior::default();
+        assert!(!behavior.user_active_within(minute), "a fresh start");
+        behavior.last_activity = behavior.last_proactive + std::time::Duration::from_secs(5);
+        assert!(behavior.user_active_within(minute));
     }
 
     #[tokio::test]

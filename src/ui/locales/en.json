@@ -23,7 +23,8 @@
         "pet": "Keep your companion on the desktop. Set a shortcut to hide or show the pet while you work.",
         "privacy": "See where voice, images and chat data go. Select a feature to review its settings.",
         "backup": "Export a backup before moving computers. Check character matches before restoring and keep separate copies of custom models.",
-        "about": "Find your version and update options here. Use the question mark on any page to continue from there."
+        "about": "Find your version and update options here. Use the question mark on any page to continue from there.",
+        "notebook": "Look back on your days together, leave notes, and keep memories as Markdown files if you like."
     },
     "connectionHelp": {
         "beijing": "Use a Beijing region API key",
@@ -379,7 +380,8 @@
             "backup": "Backup & restore",
             "pet": "Desktop pet",
             "about": "About",
-            "harness": "Harness"
+            "harness": "Harness",
+            "notebook": "Our notebook"
         },
         "app_language": {
             "label": "Application Language",
@@ -418,7 +420,8 @@
             "provider_label": "LLM Provider",
             "provider_types": {
                 "openai_responses": "OpenAI Responses",
-                "codex_runtime": "Codex Runtime"
+                "codex_runtime": "Codex Runtime",
+                "acp": "Local agent (ACP)"
             },
             "provider_locations": {
                 "cloud": "Cloud",
@@ -510,6 +513,26 @@
                 "delete": "Delete",
                 "name_prompt": "Enter preset name",
                 "loaded": "Loaded"
+            },
+            "acp": {
+                "agent": "Local agent",
+                "description": "The companion talks through a coding agent installed on this computer. It uses that agent's own login and quota.",
+                "custom": "Other",
+                "custom_hint": "Any ACP agent",
+                "command": "Command",
+                "args": "Arguments",
+                "detect_failed": "Could not look for installed agents.",
+                "model_placeholder": "Use the agent's default model",
+                "safety": "The agent only talks. It runs in an empty folder, and PawChan declines every request to use tools or change files.",
+                "status": {
+                    "available": "Ready",
+                    "adapter_missing": "Adapter missing",
+                    "not_installed": "Not installed"
+                },
+                "setup": {
+                    "adapter_missing": "{{name}} is installed, but its ACP adapter is not. Install it with:",
+                    "not_installed": "{{name}} was not found on this computer. Install it and sign in, then add:"
+                }
             }
         },
         "persona": {
@@ -2038,5 +2061,127 @@
             "start_pet": "Launch desktop-pet mode (configure LLM later)",
             "continue_llm": "Continue to LLM conversation setup"
         }
+    },
+    "notebook": {
+        "title": "Our notebook",
+        "description": "The days you spent together, and what your companion remembers.",
+        "loading": "Opening the notebook…",
+        "totals": {
+            "days": "Days",
+            "chats": "Messages",
+            "tasks": "Tasks",
+            "hours": "Hours at work",
+            "touches": "Pats",
+            "busiest": "Busiest day: {{date}}, with {{count}} finished tasks.",
+            "favorite": "Most tasks came from {{harness}}."
+        },
+        "calendar": {
+            "previous": "Previous month",
+            "next": "Next month"
+        },
+        "day": {
+            "empty": "A quiet day.",
+            "chats": "Messages you sent: {{count}}",
+            "tasks": "Tasks {{harness}} finished: {{count}}",
+            "work": "Minutes at work together: {{count}}",
+            "errors": "Errors along the way: {{count}}",
+            "touches": "Pats and pokes: {{count}}"
+        },
+        "note": {
+            "label": "Note for this day",
+            "placeholder": "Leave a note for this day…",
+            "save": "Save note",
+            "saved": "Saved"
+        },
+        "milestones": {
+            "title": "Milestones",
+            "first_day": "The first page",
+            "days": "{{count}} days together",
+            "chats": "{{count}} messages",
+            "tasks": "Tasks finished: {{count}}",
+            "touches": "{{count}} pats"
+        },
+        "mirror": {
+            "title": "Memories as Markdown",
+            "enable": "Keep a readable copy on disk",
+            "enable_hint": "Writes soul.md, PARTNER.md and daily pages as plain text. You can edit them or put the folder under Git. The files are not encrypted.",
+            "open": "Open folder",
+            "check": "Check for edits",
+            "pending": "Edits in the files that are not applied yet: {{count}}",
+            "apply": "Apply edits",
+            "applied": "Edits applied: {{count}}",
+            "discard": "Restore the files",
+            "discard_confirm": "PawChan writes the files again from its own data. Your edited versions stay in the folder as dated copies.",
+            "damaged": "PawChan cannot read one of the files, for example because its markers are missing. It was left alone."
+        },
+        "changes": {
+            "add": "New memory",
+            "edit": "Changed memory",
+            "move_core": "Keep as a core memory",
+            "move_ephemeral": "Keep as an everyday memory",
+            "forget": "Forget",
+            "soul_persona": "Personality",
+            "soul_nickname": "What they call you",
+            "soul_examples": "Example dialogue",
+            "conflict_memory": "This memory also changed in PawChan. Both versions will be kept.",
+            "conflict_soul": "This text also changed in PawChan. Applying replaces that version."
+        },
+        "life": {
+            "title": "Everyday life",
+            "journal": "Count the days",
+            "journal_hint": "Counts messages, finished tasks, work time and pats. It never stores prompts, commands or file names.",
+            "mood": "Moods with a reason",
+            "mood_hint": "Worried after repeated errors, relieved or proud when hard work succeeds. The chat model only sees counts, not your work.",
+            "welcome": "Welcome me back",
+            "welcome_hint": "A short greeting after at least half an hour away. It uses your chat model and needs proactive messages to be on."
+        }
+    },
+    "petStatus": {
+        "states": {
+            "idle": "Idle",
+            "thinking": "Thinking",
+            "reading": "Reading",
+            "coding": "Writing",
+            "running_tool": "Running a tool",
+            "subagent_juggle": "Working with subagents",
+            "compacting": "Compacting context",
+            "waiting_approval": "Needs approval",
+            "done": "Done",
+            "error": "Error"
+        },
+        "subagents": "Subagents: {{count}}",
+        "sessions": "Sessions: {{count}}",
+        "approval": {
+            "title": "Approval needed",
+            "expired": "Timed out",
+            "allow": "Allow",
+            "deny": "Deny"
+        },
+        "mood": {
+            "worried": "A little worried",
+            "relieved": "Relieved",
+            "proud": "Proud",
+            "caring": "Time for a break?",
+            "worried_why": "{{harness}} errors: {{count}}",
+            "relieved_why": "{{harness}} made it after {{count}} errors",
+            "proud_why": "{{harness}} finished {{count}} minutes of work",
+            "caring_why": "{{count}} minutes without a break"
+        },
+        "chat": {
+            "placeholder": "Say something…",
+            "send": "Send"
+        },
+        "menu": {
+            "resize": "Resize window",
+            "resize_exit": "Finish resizing",
+            "lock": "Always use {{name}}",
+            "unlock": "Stop always using {{name}}",
+            "auto_switch": "Change character with the active model",
+            "hide": "Hide the pet",
+            "open_main": "Open the main window"
+        },
+        "dragging": "Moving · release to finish",
+        "resizing": "Resizing",
+        "resizing_hint": "Drag an edge to resize · Ctrl+wheel to scale the model"
     }
 }

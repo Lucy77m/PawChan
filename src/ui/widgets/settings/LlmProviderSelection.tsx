@@ -13,7 +13,7 @@ import {
 } from "./llm-provider-config";
 
 function getProviderLocationLabel(providerType: string): "cloud" | "local" | "runtime" {
-  if (providerType === "codex_runtime") return "runtime";
+  if (providerType === "codex_runtime" || providerType === "acp") return "runtime";
   return providerType === "openai"
     || providerType === "openai_responses"
     || providerType === "anthropic"
@@ -82,6 +82,7 @@ export function LlmProviderSelection({
   function providerLabel(type: string) {
     if (type === "openai_responses") return t("settings.api.provider_types.openai_responses");
     if (type === "codex_runtime") return t("settings.api.provider_types.codex_runtime", { defaultValue: "Codex Runtime" });
+    if (type === "acp") return t("settings.api.provider_types.acp");
     return getProviderTypeLabel(type);
   }
 
@@ -253,7 +254,7 @@ export function LlmProviderSelection({
               <div>
                 <div className={labelClasses}>{t("settings.workflow.protocol")}</div>
                 <div className="flex flex-wrap gap-2">
-                  {(["openai", "openai_responses", "anthropic", "ollama", "llama_cpp", "codex_runtime"] as const).map((providerType) => (
+                  {(["openai", "openai_responses", "anthropic", "ollama", "llama_cpp", "codex_runtime", "acp"] as const).map((providerType) => (
                     <button
                       key={providerType}
                       type="button"

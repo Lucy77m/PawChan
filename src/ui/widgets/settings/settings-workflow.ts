@@ -9,6 +9,7 @@ export const settingsApplyMode = {
     model: "mixed",
     tts: "draft",
     memory: "instant",
+    notebook: "instant",
     api: "mixed",
     stt: "draft",
     vision: "draft",

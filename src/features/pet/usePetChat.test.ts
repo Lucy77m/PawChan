@@ -226,6 +226,25 @@ describe("pet chat display adapter", () => {
    character_id: "char-1", conversation_id: undefined, conversation_generation: 4,
   }));
  });
+ it("shows a finished greeting of the companion, but no unfinished, empty or failed one", async () => {
+  const greeting = { ...snapshot(), client_request_id: "proactive_a", text: "PA" };
+  await act(async () => chat.set({ turns: [greeting], busy: true }));
+  await act(async () => chat.set({ turns: [{ ...greeting, status: "completed", revision: 3, text: "" }], busy: false }));
+  await act(async () => chat.set({ turns: [{ ...greeting, client_request_id: "proactive_b", revision: 4 }], busy: true }));
+  await act(async () => chat.set({ turns: [{ ...greeting, client_request_id: "proactive_b", revision: 5, status: "error", error: "offline" }], busy: false }));
+  expect(invoke).not.toHaveBeenCalled();
+  await act(async () => chat.set({ turns: [{ ...greeting, client_request_id: "proactive_c", revision: 6 }], busy: true }));
+  await act(async () => chat.set({ turns: [{ ...greeting, client_request_id: "proactive_c", revision: 7, status: "completed", text: "welcome back" }], busy: false }));
+  expect(invoke).toHaveBeenCalledExactlyOnceWith("show_bubble_window", { text: "welcome back" }, undefined);
+ });
+ it("still hides an earlier reply while the companion thinks about a greeting", async () => {
+  vi.useFakeTimers();
+  await act(async () => chat.set({ turns: [snapshot()], busy: true }));
+  await act(async () => chat.set({ turns: [snapshot("completed", 3)], busy: false }));
+  await act(async () => chat.set({ turns: [snapshot("completed", 3), { ...snapshot("streaming", 4), client_request_id: "proactive_a", text: "Hi" }], busy: true }));
+  await act(async () => vi.advanceTimersByTimeAsync(5000));
+  expect(invoke).toHaveBeenLastCalledWith("hide_bubble_window", undefined, undefined);
+ });
  it("expires a pre-admission error after five seconds", async () => {
   vi.useFakeTimers(); chat.send.mockRejectedValueOnce(new Error("chat_turn_busy"));
   await act(async () => state.sendMessage("one"));

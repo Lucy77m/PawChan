@@ -131,6 +131,7 @@ export default function ApiTab({
 
   const addressOk = () => {
     if (!activeProvider?.base_url?.trim() || activeProvider.provider_type === "codex_runtime"
+        || activeProvider.provider_type === "acp"
         || validEndpoint(activeProvider.base_url)) return true;
     setError(t("connectionHelp.address"));
     return false;

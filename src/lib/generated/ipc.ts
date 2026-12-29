@@ -172,6 +172,9 @@ export const commands = {
 	getLlamaCppStatus: (baseUrl: string, options?: InvokeOptions) => __TAURI_INVOKE<Response<LlamaCppStatus_Serialize>>("get_llama_cpp_status", { baseUrl }, options),
 	getCodexRuntimeStatus: (options?: InvokeOptions) => __TAURI_INVOKE<CodexRuntimeInfo_Serialize>("get_codex_runtime_status", undefined, options),
 	listCodexRuntimeModels: (options?: InvokeOptions) => __TAURI_INVOKE<string[]>("list_codex_runtime_models", undefined, options),
+	listAcpAgents: (options?: InvokeOptions) => __TAURI_INVOKE<AcpAgentInfo[]>("list_acp_agents", undefined, options),
+	/**  Starts the configured agent once to read the models it offers. */
+	listAcpModels: (provider: LlmProviderConfig_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string[]>("list_acp_models", { provider }, options),
 	/**  Transcribe audio bytes to text using the active STT provider. */
 	transcribeAudio: (audioBytes: number[], format: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("transcribe_audio", { audioBytes, format }, options),
 	/**
@@ -249,6 +252,18 @@ export const commands = {
 	 *  new policy immediately (the refresh itself is backed up like any install).
 	 */
 	setAntigravityApprovalGuard: (enabled: boolean, tools: string[], options?: InvokeOptions) => __TAURI_INVOKE<AntigravityApprovalPolicy_Serialize>("set_antigravity_approval_guard", { enabled, tools }, options),
+	getCompanionHome: (characterId: string, options?: InvokeOptions) => __TAURI_INVOKE<Response<CompanionHomeStatus_Serialize>>("get_companion_home", { characterId }, options),
+	setCompanionHomeConfig: (characterId: string, config: CompanionHomeConfig_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Response<CompanionHomeStatus_Serialize>>("set_companion_home_config", { characterId, config }, options),
+	/**  Apply the edits the user has just reviewed. */
+	applyCompanionHomeChanges: (characterId: string, fingerprint: string, options?: InvokeOptions) => __TAURI_INVOKE<ApplyHomeResult>("apply_companion_home_changes", { characterId, fingerprint }, options),
+	discardCompanionHomeEdits: (characterId: string, options?: InvokeOptions) => __TAURI_INVOKE<Response<CompanionHomeStatus_Serialize>>("discard_companion_home_edits", { characterId }, options),
+	openCompanionHome: (characterId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_companion_home", { characterId }, options),
+	getNotebook: (characterId: string, options?: InvokeOptions) => __TAURI_INVOKE<Response<NotebookView_Serialize>>("get_notebook", { characterId }, options),
+	getNotebookNote: (characterId: string, date: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("get_notebook_note", { characterId, date }, options),
+	saveNotebookNote: (characterId: string, date: string, note: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_notebook_note", { characterId, date, note }, options),
+	/**  The user patted or poked the pet. */
+	recordCompanionTouch: (options?: InvokeOptions) => __TAURI_INVOKE<null>("record_companion_touch", undefined, options),
+	getCompanionMood: (options?: InvokeOptions) => __TAURI_INVOKE<Response<CompanionMood | null>>("get_companion_mood", undefined, options),
 	/**  Append a chunk of audio data (float32 PCM, 16kHz mono). */
 	processAudioChunk: (chunk: (number | null)[], options?: InvokeOptions) => __TAURI_INVOKE<null>("process_audio_chunk", { chunk }, options),
 	/**  Finalize the stream and transcribe. Clears the buffer. */
@@ -288,6 +303,7 @@ export const events = {
 	chatTurnTranslation: makeEvent<ChatTurnTranslationEvent_Serialize, ChatTurnTranslationEvent_Deserialize>("chat-turn-translation"),
 	chatTyping: makeEvent<ChatTypingEvent_Serialize, ChatTypingEvent_Deserialize>("chat-typing"),
 	chatWarning: makeEvent<ChatWarningEvent_Serialize, ChatWarningEvent_Deserialize>("chat-warning"),
+	companionMoodUpdated: makeEvent<CompanionMoodUpdated_Serialize, CompanionMoodUpdated_Deserialize>("companion-mood-updated"),
 	harnessApprovalRequested: makeEvent<HarnessApprovalRequested, HarnessApprovalRequested>("harness-approval-requested"),
 	harnessApprovalResolved: makeEvent<HarnessApprovalResolved_Serialize, HarnessApprovalResolved_Deserialize>("harness-approval-resolved"),
 	harnessPersonaUpdated: makeEvent<HarnessPersonaUpdated_Serialize, HarnessPersonaUpdated_Deserialize>("harness-persona-updated"),
@@ -340,6 +356,18 @@ export const DEFAULT_VRM_MODEL_ID = "2e4376ea9caf18e86ee3bc630669bcc7b63c8b7211b
 export const DEFAULT_VRM_MODEL_NAME = "Tsumugi" as const;
 
 /* Types */
+export type AcpAgentInfo = {
+	agent: string,
+	name: string,
+	/**
+	 *  "available": ready to use. "adapter_missing": the agent is installed but
+	 *  its ACP adapter is not. "not_installed": neither was found.
+	 */
+	status: string,
+	command: string,
+	install_command: string,
+};
+
 /**  Metadata for a registered action (returned to frontend / LLM prompt). */
 export type ActionInfo = ActionInfo_Serialize | ActionInfo_Deserialize;
 
@@ -429,6 +457,15 @@ export type ApplyCharacterTemplateReconciliationRequest_Serialize = {
 	expected_new_template_version: string,
 	selected: CharacterTemplateFields_Serialize,
 	updated_at: number,
+};
+
+export type ApplyHomeResult = {
+	applied: number,
+	/**
+	 *  Readable reasons for changes that did not work. Their text stays in the
+	 *  file, so the user can try again.
+	 */
+	failed: string[],
 };
 
 export type ApprovalDecision = "allow" | "deny" | "timeout";
@@ -1406,6 +1443,75 @@ export type CommunityImportResult_Serialize = {
 	activated: boolean,
 };
 
+export type CompanionHomeConfig = CompanionHomeConfig_Serialize | CompanionHomeConfig_Deserialize;
+
+export type CompanionHomeConfig_Deserialize = {
+	/**
+	 *  Write `soul.md`, `PARTNER.md` and notebook pages to disk. Off until the
+	 *  user turns it on, because it puts memories into plain files.
+	 */
+	mirror_enabled?: boolean,
+	/**  Count chats, tasks and touches for the notebook. */
+	journal_enabled?: boolean,
+	/**  Let what happens in coding agents affect the companion's mood. */
+	mood_enabled?: boolean,
+	/**  Greet the user after a long absence. Also needs proactive messages. */
+	welcome_back_enabled?: boolean,
+	language?: HomeLanguage,
+};
+
+export type CompanionHomeConfig_Serialize = {
+	/**
+	 *  Write `soul.md`, `PARTNER.md` and notebook pages to disk. Off until the
+	 *  user turns it on, because it puts memories into plain files.
+	 */
+	mirror_enabled: boolean,
+	/**  Count chats, tasks and touches for the notebook. */
+	journal_enabled: boolean,
+	/**  Let what happens in coding agents affect the companion's mood. */
+	mood_enabled: boolean,
+	/**  Greet the user after a long absence. Also needs proactive messages. */
+	welcome_back_enabled: boolean,
+	language: HomeLanguage,
+};
+
+export type CompanionHomeStatus = CompanionHomeStatus_Serialize | CompanionHomeStatus_Deserialize;
+
+export type CompanionHomeStatus_Deserialize = {
+	config: CompanionHomeConfig_Deserialize,
+	folder: string,
+	soul: HomeFileState,
+	partner: HomeFileState,
+	changes: HomeChange[],
+	/**  Identifies exactly these changes, so nothing unseen is ever applied. */
+	fingerprint: string,
+};
+
+export type CompanionHomeStatus_Serialize = {
+	config: CompanionHomeConfig_Serialize,
+	folder: string,
+	soul: HomeFileState,
+	partner: HomeFileState,
+	changes: HomeChange[],
+	/**  Identifies exactly these changes, so nothing unseen is ever applied. */
+	fingerprint: string,
+};
+
+export type CompanionMood = {
+	kind: MoodKind,
+	harness: HarnessKind,
+	errors: number,
+	minutes: number,
+	/**  Unix seconds. */
+	expires_at: number,
+};
+
+export type CompanionMoodUpdated = CompanionMoodUpdated_Serialize | CompanionMoodUpdated_Deserialize;
+
+export type CompanionMoodUpdated_Deserialize = CompanionMood | null;
+
+export type CompanionMoodUpdated_Serialize = CompanionMood | null;
+
 export type ConfirmCommunityImportRequest = ConfirmCommunityImportRequest_Serialize | ConfirmCommunityImportRequest_Deserialize;
 
 export type ConfirmCommunityImportRequest_Deserialize = {
@@ -1891,6 +1997,21 @@ export type HistoryDeletionTarget = {
 	historyRevision: number,
 	keepThroughId: number,
 };
+
+/**  One thing that would change in PawChan if the user applies the file. */
+export type HomeChange = { kind: "add_memory"; content: string; tier: MemoryTier; 
+/**  PawChan changed the same memory meanwhile, so both are kept. */
+conflict: boolean } | { kind: "edit_memory"; id: number; before: string; after: string; tier: MemoryTier } | { kind: "move_memory"; id: number; content: string; tier: MemoryTier } | { kind: "forget_memory"; id: number; content: string } | { kind: "edit_soul"; field: string; before: string; after: string; 
+/**  PawChan changed this field meanwhile. Applying replaces that text. */
+conflict: boolean };
+
+export type HomeFileState = "missing" | "synced" | 
+/**  The user changed the file and has not applied it yet. */
+"pending" | 
+/**  The managed markers are gone, or the file is too large or unreadable. */
+"damaged";
+
+export type HomeLanguage = "en" | "zh";
 
 export type IdleBehavior = { type: "look_around"; params: {
 	direction: number | null,
@@ -2400,7 +2521,7 @@ export type LlmProviderConfig = LlmProviderConfig_Serialize | LlmProviderConfig_
 
 export type LlmProviderConfig_Deserialize = {
 	id: string,
-	/**  "openai" | "openai_responses" | "anthropic" | "ollama" | "llama_cpp" | "codex_runtime" */
+	/**  "openai" | "openai_responses" | "anthropic" | "ollama" | "llama_cpp" | "codex_runtime" | "acp" */
 	provider_type: string,
 	enabled?: boolean,
 	supports_native_tools?: boolean,
@@ -2414,7 +2535,7 @@ export type LlmProviderConfig_Deserialize = {
 
 export type LlmProviderConfig_Serialize = {
 	id: string,
-	/**  "openai" | "openai_responses" | "anthropic" | "ollama" | "llama_cpp" | "codex_runtime" */
+	/**  "openai" | "openai_responses" | "anthropic" | "ollama" | "llama_cpp" | "codex_runtime" | "acp" */
 	provider_type: string,
 	enabled: boolean,
 	supports_native_tools: boolean,
@@ -2734,6 +2855,8 @@ export type MemoryRetrievalLogRecord_Serialize = {
 	filtered_out_count: number | null,
 };
 
+export type MemoryTier = "core" | "ephemeral";
+
 export type MemoryUpdated = string;
 
 export type MemoryUpgradeConfig = MemoryUpgradeConfig_Serialize | MemoryUpgradeConfig_Deserialize;
@@ -2907,11 +3030,80 @@ export type ModThemeOverride_Serialize = ModThemeJson_Serialize;
 
 export type ModUnload = null;
 
+export type MoodKind = 
+/**  Several failures in a short time. */
+"worried" | 
+/**  It worked in the end, after failures. */
+"relieved" | 
+/**  A long task is done. */
+"proud" | 
+/**  The user has worked for a long time without a break. */
+"caring";
+
 export type NormalizedRect = {
 	x: number | null,
 	y: number | null,
 	width: number | null,
 	height: number | null,
+};
+
+/**  One day as the notebook shows it. */
+export type NotebookDay = {
+	date: string,
+	chats: number,
+	tasks: { [key in string]: number },
+	errors: number,
+	work_minutes: number,
+	touches: number,
+};
+
+export type NotebookMilestone = {
+	/**  "first_day", "chats", "tasks", "days" or "touches". */
+	kind: string,
+	count: number,
+	date: string,
+};
+
+export type NotebookTotals = NotebookTotals_Serialize | NotebookTotals_Deserialize;
+
+export type NotebookTotals_Deserialize = {
+	days: number,
+	chats: number,
+	tasks: number,
+	errors: number,
+	work_minutes: number,
+	touches: number,
+	busiest_day?: NotebookDay | null,
+	favorite_harness?: string | null,
+	milestones: NotebookMilestone[],
+};
+
+export type NotebookTotals_Serialize = {
+	days: number,
+	chats: number,
+	tasks: number,
+	errors: number,
+	work_minutes: number,
+	touches: number,
+	busiest_day: NotebookDay | null,
+	favorite_harness: string | null,
+	milestones: NotebookMilestone[],
+};
+
+export type NotebookView = NotebookView_Serialize | NotebookView_Deserialize;
+
+export type NotebookView_Deserialize = {
+	/**  Days with something to show, in date order. */
+	days: NotebookDay[],
+	totals: NotebookTotals_Deserialize,
+	today: string,
+};
+
+export type NotebookView_Serialize = {
+	/**  Days with something to show, in date order. */
+	days: NotebookDay[],
+	totals: NotebookTotals_Serialize,
+	today: string,
 };
 
 export type OllamaModelInfo = OllamaModelInfo_Serialize | OllamaModelInfo_Deserialize;

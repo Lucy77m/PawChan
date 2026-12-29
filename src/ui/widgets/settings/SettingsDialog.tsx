@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
     CircleHelp, X, Plug, UserRound, AudioLines, Blocks, Box, Check, Sparkles, Search, ChevronRight,
-    BrainCircuit, Mic, ScanEye, Server, Bot, Shield, DatabaseBackup, Ghost, Info, RotateCcw, Globe2, Monitor, Cable,
+    BrainCircuit, Mic, ScanEye, Server, Bot, Shield, DatabaseBackup, Ghost, Info, RotateCcw, Globe2, Monitor, Cable, NotebookPen
 } from "lucide-react";
 import { APP_SETTING_KEYS, readBooleanSetting, writeBooleanSetting } from "@/lib/app-settings";
 import logo from "../../../../src-tauri/icons/128x128.png";
@@ -16,7 +16,7 @@ const tourPages = Object.values(SETTINGS_GROUPS).flatMap(group => group.tabs);
 
 const icons = {
     persona: UserRound, model: Box, tts: AudioLines, stt: Mic, bg: Monitor, imagegen: Sparkles,
-    vision: ScanEye, memory: BrainCircuit, mcp: Server, mods: Blocks, bot: Bot, api: Plug,
+    vision: ScanEye, memory: BrainCircuit, notebook: NotebookPen, mcp: Server, mods: Blocks, bot: Bot, api: Plug,
     privacy: Shield, jailbreak: Shield, pet: Ghost, backup: DatabaseBackup, about: Info,
     harness: Cable,
 } satisfies Record<SettingsTabId, typeof Box>;

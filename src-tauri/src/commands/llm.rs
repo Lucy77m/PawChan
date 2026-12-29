@@ -1,13 +1,14 @@
 //! Tauri commands for LLM config management.
 // pattern: Imperative Shell
 
+use crate::acp::{detect_agents, AcpAgentInfo, AcpLaunch, AcpProvider};
 use crate::error::KokoroError;
 use crate::ipc::wire::{JsonPayload, Response};
 use crate::lifecycle::{AppLifecycle, TaskStage};
 use crate::llm::anthropic::{AnthropicModelInfo, AnthropicProvider};
 use crate::llm::codex_runtime::{detect_codex_runtime, CodexRuntimeInfo, CodexRuntimeProvider};
 use crate::llm::llama_cpp::{LlamaCppProvider, LlamaCppStatus};
-use crate::llm::llm_config::LlmConfig;
+use crate::llm::llm_config::{LlmConfig, LlmProviderConfig};
 use crate::llm::ollama::{OllamaModelInfo, OllamaProvider};
 use crate::llm::service::{test_config_connection, LlmConnectionTestResult, LlmService};
 use tauri::State;
@@ -127,6 +128,35 @@ pub async fn list_codex_runtime_models(
     .list_models()
     .await
     .map_err(KokoroError::Llm)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn list_acp_agents(
+    state: State<'_, LlmService>,
+) -> Result<Vec<AcpAgentInfo>, KokoroError> {
+    let scope = state.lifecycle.scope(TaskStage::Work, "acp agent");
+    let mut probe = scope
+        .spawn_blocking("agent detection", detect_agents)
+        .map_err(|error| KokoroError::Llm(error.to_string()))?;
+    probe
+        .join()
+        .await
+        .map_err(|error| KokoroError::Llm(error.to_string()))
+}
+
+/// Starts the configured agent once to read the models it offers.
+#[tauri::command]
+#[specta::specta]
+pub async fn list_acp_models(
+    provider: LlmProviderConfig,
+    state: State<'_, LlmService>,
+) -> Result<Vec<String>, KokoroError> {
+    let launch = AcpLaunch::from_extra(&provider.extra).map_err(KokoroError::Config)?;
+    AcpProvider::new("acp-model-list".into(), launch, None, &state.lifecycle)
+        .list_models()
+        .await
+        .map_err(KokoroError::Llm)
 }
 
 #[cfg(test)]

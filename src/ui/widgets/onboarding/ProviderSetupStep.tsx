@@ -1,4 +1,4 @@
-import { endpointRegion } from "@/features/onboarding/provider-setup-core";
+import { endpointRegion, getProviderTypeLabel } from "@/features/onboarding/provider-setup-core";
 // pattern: Imperative Shell
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -31,7 +31,7 @@ export type ProviderSetupStepProps = Readonly<{
 const manualModelOption = " ";
 
 function requiresApiKey(setup: Readonly<ProviderSetup>): boolean {
-    if (setup.providerType === "ollama" || setup.providerType === "llama_cpp" || setup.providerType === "codex_runtime") return false;
+    if (setup.providerType === "ollama" || setup.providerType === "llama_cpp" || setup.providerType === "codex_runtime" || setup.providerType === "acp") return false;
     const preset = OPENAI_COMPATIBLE_PRESETS.find((candidate) => candidate.id === setup.presetId);
     return preset?.requiresApiKey ?? true;
 }
@@ -55,7 +55,7 @@ export function ProviderSetupStep({
     const isDiscovering = status === "discovering";
     const request = useRef(0);
     const [hint, setHint] = useState<string>();
-    const managed = setup.providerType === "codex_runtime";
+    const managed = setup.providerType === "codex_runtime" || setup.providerType === "acp";
     const canDiscover = ["openai", "openai_responses", "ollama"].includes(setup.providerType);
     const region = endpointRegion(setup.endpoint);
     const invalid = !managed && !validEndpoint(setup.endpoint);
@@ -163,7 +163,7 @@ export function ProviderSetupStep({
                         { value: "openai_responses", label: "OpenAI Responses" },
                         { value: "anthropic", label: "Anthropic (Claude)" },
                         { value: "llama_cpp", label: "llama.cpp" },
-                        ...(managed ? [{ value: "codex_runtime", label: "Codex Runtime" }] : []),
+                        ...(managed ? [{ value: setup.providerType, label: getProviderTypeLabel(setup.providerType) }] : []),
                         { value: "ollama", label: t("onboarding.workflow.provider.ollama") },
                     ]} />
                 {!managed && !keyRequired &&

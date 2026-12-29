@@ -14,6 +14,9 @@ export interface PetChatState {
     sendMessage: (text: string) => Promise<void>;
 }
 
+/** Greetings and idle messages the companion starts itself. */
+const isProactive = (turn: ChatTurnSnapshot) => turn.client_request_id.startsWith("proactive_");
+
 const replyRevision = (turn: ChatTurnSnapshot) => turn.completion_revision ?? turn.revision;
 
 /** The hook owns bubble presentation only. Admission/execution live in Rust. */
@@ -50,17 +53,20 @@ export function usePetChat(): PetChatState {
         };
     }, [view.character_id]);
     const turns = view.turns.filter(item => item.character_id === view.character_id);
-    const turn = requestId
-        ? turns.find(item => item.client_request_id === requestId)
-        : turns.reduce<ChatTurnSnapshot | undefined>((latest, item) =>
-            item.client_request_id.startsWith("pet_") && (!latest || replyRevision(item) > replyRevision(latest)) ? item : latest,
-        undefined);
+    const turn = turns.reduce<ChatTurnSnapshot | undefined>((latest, item) => {
+        const followed = isProactive(item)
+            || (requestId ? item.client_request_id === requestId : item.client_request_id.startsWith("pet_"));
+        return followed && (!latest || replyRevision(item) > replyRevision(latest)) ? item : latest;
+    }, undefined);
+    const proactive = turn ? isProactive(turn) : false;
     const revision = turn ? replyRevision(turn) : 0;
     const replyRequestId = turn?.client_request_id;
     const blocked = turn?.status === "error" ? moderationMessage(turn, t) : undefined;
-    const text = blocked ? "" : turn?.text;
-    const error = blocked ?? (turn?.error ? providerErrorText(turn.error, t) : undefined);
     const active = turn ? isActiveTurn(turn) : false;
+    // The companion may still decide to say nothing, and nobody asked, so an
+    // unfinished or failed message of its own stays quiet.
+    const text = blocked || (proactive && turn?.status !== "completed") ? "" : turn?.text;
+    const error = proactive ? undefined : blocked ?? (turn?.error ? providerErrorText(turn.error, t) : undefined);
     useEffect(() => {
         if (!replyRequestId) return;
         const previous = presentation.current;
@@ -68,12 +74,13 @@ export function usePetChat(): PetChatState {
         // view has followed, but must never reopen an old journal entry.
         if (!active && replyRequestId !== requestId && previous?.id !== replyRequestId) return;
         if (previous?.id === replyRequestId && revision <= previous.revision) return;
-        clearHideTimer();
         const shown = previous?.id === replyRequestId && previous.shown;
         presentation.current = { id: replyRequestId, revision, shown };
+        if (proactive && !text) return;
+        clearHideTimer();
         if (text) {
             // A recreated pet may find its old bubble window hidden.
-            if (!requestId && !shown) {
+            if (replyRequestId !== requestId && !shown) {
                 void commands.showBubbleWindow(text).catch(() => {});
             } else {
                 const presentingScope = scope.current;
@@ -90,7 +97,7 @@ export function usePetChat(): PetChatState {
         if (!active) {
             scheduleHide();
         }
-    }, [revision, replyRequestId, requestId, text, error, active, view.character_id]);
+    }, [revision, replyRequestId, requestId, text, error, active, proactive, view.character_id]);
     const sendMessage = async (text: string) => {
         if (!text.trim() || sending.current) return;
         sending.current = true;

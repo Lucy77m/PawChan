@@ -1,6 +1,7 @@
 import { endpointRegion } from "@/features/onboarding/provider-setup-core";
 // pattern: Imperative Shell
 import { useEffect, useRef, useState } from "react";
+import { AcpAgentSettings } from "./AcpAgentSettings";
 import { connectionHint, uniqueModels, validEndpoint } from "@/features/onboarding/connection-feedback";
 import { clsx } from "clsx";
 import { Check, RefreshCw } from "lucide-react";
@@ -8,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { discoverProviderModels, providerToSetup } from "@/features/onboarding/provider-setup";
 import {
   getCodexRuntimeStatus, getLlamaCppStatus, listAnthropicModels,
-  listCodexRuntimeModels, type CodexRuntimeInfo, type LlmProviderConfig,
+  getKokoroErrorMessage, listAcpModels, listCodexRuntimeModels, type CodexRuntimeInfo, type LlmProviderConfig,
 } from "@/lib/kokoro-bridge";
 import { inputClasses, labelClasses } from "../../styles/settings-primitives";
 
@@ -97,6 +98,8 @@ async function fetchProviderModels(provider: LlmProviderConfig): Promise<{
   switch (provider.provider_type) {
     case "codex_runtime":
       return { models: await listCodexRuntimeModels() };
+    case "acp":
+      return { models: await listAcpModels(provider) };
     case "anthropic":
       return { models: await listAnthropicModels(provider.base_url || "https://api.anthropic.com/v1", provider.api_key || "") };
     case "llama_cpp": {
@@ -131,10 +134,15 @@ export function LlmProviderEditor({ activeProvider, onChange: updateActiveProvid
     setAvailableModels([]);
     setIsLoadingModels(false);
     return () => { discovery.current++; };
-  }, [activeProvider.id, activeProvider.provider_type, activeProvider.base_url, activeProvider.api_key]);
+  }, [activeProvider.id, activeProvider.provider_type, activeProvider.base_url, activeProvider.api_key,
+    activeProvider.extra?.acp_agent, activeProvider.extra?.acp_command, activeProvider.extra?.acp_args]);
+
+  const isCodexRuntime = activeProvider.provider_type === "codex_runtime";
+  const isAcp = activeProvider.provider_type === "acp";
+  const isManaged = isCodexRuntime || isAcp;
 
   async function handleFetchModels() {
-    if (activeProvider.provider_type !== "codex_runtime" && activeProvider.base_url?.trim() && !validEndpoint(activeProvider.base_url)) {
+    if (!isManaged && activeProvider.base_url?.trim() && !validEndpoint(activeProvider.base_url)) {
       onError(t("connectionHelp.address"));
       return;
     }
@@ -149,8 +157,11 @@ export function LlmProviderEditor({ activeProvider, onChange: updateActiveProvid
       if (!choices.length && !result.updates) onError(t("connectionHelp.empty"));
       if (result.updates) updateActiveProvider(result.updates);
     } catch (error) {
+      if (request !== discovery.current) return;
+      // The agent already says what is missing: a program, an update or a login.
+      if (isAcp) { onError(getKokoroErrorMessage(error)); return; }
       const hint = connectionHint(error);
-      if (request === discovery.current) onError(hint ? t(`connectionHelp.${hint}`) : t("onboarding.workflow.errors.model_discovery"));
+      onError(hint ? t(`connectionHelp.${hint}`) : t("onboarding.workflow.errors.model_discovery"));
     } finally {
       if (request === discovery.current) setIsLoadingModels(false);
     }
@@ -160,7 +171,6 @@ export function LlmProviderEditor({ activeProvider, onChange: updateActiveProvid
   const isAnthropic = activeProvider.provider_type === "anthropic";
   const isLlamaCpp = activeProvider.provider_type === "llama_cpp";
   const isOpenAIResponses = activeProvider.provider_type === "openai_responses";
-  const isCodexRuntime = activeProvider.provider_type === "codex_runtime";
   const showApiKey = activeProvider.provider_type === "openai" || isOpenAIResponses || isAnthropic;
   const configuredContextLength = getProviderExtraNumber(activeProvider, LLAMA_CPP_CONTEXT_LENGTH_KEY);
   const detectedCurrentModel = getProviderExtraString(activeProvider, LLAMA_CPP_CURRENT_MODEL_KEY);
@@ -170,6 +180,7 @@ export function LlmProviderEditor({ activeProvider, onChange: updateActiveProvid
   return (
     <>
       {isCodexRuntime && <div className="settings-wide"><CodexRuntimeStatus /></div>}
+      {isAcp && <div className="settings-wide"><AcpAgentSettings provider={activeProvider} onChange={updateActiveProvider} /></div>}
       {/* Provider ID */}
       <div>
         <label className={labelClasses}>
@@ -214,7 +225,7 @@ export function LlmProviderEditor({ activeProvider, onChange: updateActiveProvid
       )}
 
       {/* Base URL */}
-      {!isCodexRuntime && <div className="settings-wide">
+      {!isManaged && <div className="settings-wide">
         <label className={labelClasses}>
           {isOllama
             ? t("settings.api.ollama_url")
@@ -244,7 +255,7 @@ export function LlmProviderEditor({ activeProvider, onChange: updateActiveProvid
       <div className="settings-wide">
         <div className="flex justify-between items-center mb-2">
           <label className={labelClasses.replace("mb-2", "mb-0")}>
-            {isCodexRuntime
+            {isManaged
               ? t("settings.api.codex_runtime.model_override", { defaultValue: "Model override (optional)" })
               : t("settings.api.model_label")}
           </label>
@@ -264,6 +275,7 @@ export function LlmProviderEditor({ activeProvider, onChange: updateActiveProvid
             onChange={(e) => updateActiveProvider({ model: e.target.value })}
             placeholder={isCodexRuntime
               ? t("settings.api.codex_runtime.model_placeholder", { defaultValue: "Use Codex configuration" })
+              : isAcp ? t("settings.api.acp.model_placeholder")
               : t("connectionHelp.pick")}
             list="model-list"
             className={clsx(inputClasses, "font-mono")}
@@ -274,7 +286,7 @@ export function LlmProviderEditor({ activeProvider, onChange: updateActiveProvid
             ))}
           </datalist>
         </div>
-        {isCodexRuntime && availableModels.length > 0 && (
+        {isManaged && availableModels.length > 0 && (
           <div className="mt-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-secondary)]/40 px-2.5 py-2">
             <div className="mb-1.5 text-[9px] uppercase tracking-wider text-[var(--color-text-muted)]">
               {t("settings.api.codex_runtime.available_models", { defaultValue: "Available models" })}

@@ -177,6 +177,33 @@ fn missing_runtime_file_fails_open_quickly() {
     assert!(best < Duration::from_millis(200), "elapsed={best:?}");
 }
 
+/// PawChan starts coding agents as its own chat engine. Their hooks must not
+/// report back to PawChan or wait for its approval.
+#[test]
+fn hooks_stay_silent_inside_pawchans_own_agents() {
+    let directory = tempfile::tempdir().unwrap();
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let runtime_file = write_runtime(directory.path(), port, TOKEN);
+    let _guard = HOOK_LOCK.lock().unwrap_or_else(|error| error.into_inner());
+    for args in [
+        &["claude"][..],
+        &["hook", "--harness", "codex"],
+        &["event", "--harness", "codex", "--state", "coding"],
+    ] {
+        let output = Command::new(hook_exe())
+            .args(args)
+            .env("PAWCHAN_RUNTIME_FILE", &runtime_file)
+            .env("PAWCHAN_HOOK_DISABLED", "1")
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        assert!(output.status.success() && output.stdout.is_empty());
+    }
+    assert!(listener.accept().is_err(), "no hook may contact PawChan");
+}
+
 #[test]
 fn refused_connection_fails_open_quickly() {
     let directory = tempfile::tempdir().unwrap();

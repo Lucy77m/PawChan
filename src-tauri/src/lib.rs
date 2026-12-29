@@ -1,5 +1,6 @@
 // pattern: Mixed (unavoidable)
 // Reason: 应用入口文件需要同时声明模块、注册 Tauri 命令、初始化服务与恢复磁盘状态，天然属于编排层。
+pub mod acp;
 pub mod actions;
 pub mod ai;
 mod app_shutdown;
@@ -23,6 +24,7 @@ mod license_acceptance;
 mod lifecycle;
 pub mod live2d;
 pub mod llm;
+pub mod markdown_memory;
 pub mod mcp;
 mod moderation;
 pub mod mods;

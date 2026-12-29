@@ -35,6 +35,13 @@ fn run() -> i32 {
         return 0;
     };
     let flags = parse_flags(&args[1..]);
+    // PawChan sets this for agents it starts as its own conversation brain, so
+    // the companion does not react to itself.
+    if matches!(mode, "claude" | "hook" | "event" | "approval")
+        && env::var_os("PAWCHAN_HOOK_DISABLED").is_some_and(|value| !value.is_empty())
+    {
+        return 0;
+    }
     match mode {
         "claude" | "hook" => {
             run_hook_mode(mode, &flags);

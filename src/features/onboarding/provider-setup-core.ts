@@ -3,7 +3,7 @@
 import type { LlmConfig, LlmProviderConfig } from "../../lib/kokoro-bridge";
 
 /** Provider types available from the focused first-run setup. */
-export type SupportedProviderType = "openai" | "openai_responses" | "anthropic" | "ollama" | "llama_cpp" | "codex_runtime";
+export type SupportedProviderType = "openai" | "openai_responses" | "anthropic" | "ollama" | "llama_cpp" | "codex_runtime" | "acp";
 
 /** A small, curated set of OpenAI-compatible endpoints suitable for onboarding. */
 export type ProviderPreset = Readonly<{
@@ -99,6 +99,7 @@ function getDefaultBaseUrl(providerType: SupportedProviderType): string {
         case "anthropic":
             return "https://api.anthropic.com/v1";
         case "codex_runtime":
+        case "acp":
             return "";
         default:
             return "https://api.openai.com/v1";
@@ -117,6 +118,7 @@ export function getDefaultModel(providerType: SupportedProviderType): string {
         case "llama_cpp":
             return "";
         case "codex_runtime":
+        case "acp":
             return "";
         default:
             return "gpt-4";
@@ -133,6 +135,7 @@ export function normalizeProviderSetup(setup: Readonly<ProviderSetup>): Provider
     const apiKey = setup.providerType === "ollama"
         || setup.providerType === "llama_cpp"
         || setup.providerType === "codex_runtime"
+        || setup.providerType === "acp"
         ? null
         : setup.apiKey?.trim() || null;
 
@@ -168,7 +171,8 @@ function isSupportedProviderType(value: string): value is SupportedProviderType 
         || value === "anthropic"
         || value === "ollama"
         || value === "llama_cpp"
-        || value === "codex_runtime";
+        || value === "codex_runtime"
+        || value === "acp";
 }
 
 function getBaseProviderId(providerType: SupportedProviderType): string {
@@ -195,6 +199,8 @@ function getCanonicalProviderType(providerId: string): SupportedProviderType | n
             return "llama_cpp";
         case "codex-runtime":
             return "codex_runtime";
+        case "acp":
+            return "acp";
         default:
             return null;
     }
@@ -266,7 +272,8 @@ export function createProvider(
         id: buildProviderId(providerType, providers),
         provider_type: providerType,
         enabled: true,
-        supports_native_tools: true,
+        // An ACP agent brings its own tools, so PawChan offers none.
+        supports_native_tools: providerType !== "acp",
         api_key_env: providerType === "openai" || providerType === "openai_responses"
             ? "OPENAI_API_KEY"
             : providerType === "anthropic" ? "ANTHROPIC_API_KEY" : undefined,
@@ -290,6 +297,8 @@ export function getProviderTypeLabel(providerType: string): string {
             return "llama.cpp";
         case "codex_runtime":
             return "Codex Runtime";
+        case "acp":
+            return "ACP Agent";
         default:
             return "OpenAI-Compatible";
     }
@@ -313,7 +322,7 @@ export function applyProviderSetupToConfig(
         api_key: normalized.apiKey ?? undefined,
         supports_native_tools: normalized.providerType === "codex_runtime"
             ? true
-            : fallback.supports_native_tools,
+            : normalized.providerType === "acp" ? false : fallback.supports_native_tools,
         api_key_env: normalized.providerType === "openai" || normalized.providerType === "openai_responses" || normalized.providerType === "anthropic"
             ? (trimTrailingSlashes(fallback.base_url ?? "") === normalized.endpoint
                 ? fallback.api_key_env

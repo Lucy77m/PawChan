@@ -508,6 +508,16 @@ impl AIOrchestrator {
         if let Some(context) = dynamic_context {
             final_messages.push(context);
         }
+        if let Some(mood) = desktop_context
+            .then(|| self.companion_mood.current())
+            .flatten()
+        {
+            final_messages.push(Message {
+                role: "system".to_string(),
+                content: mood.prompt_hint(),
+                metadata: Some(serde_json::json!({"type": "companion_mood"})),
+            });
+        }
 
         let resp_lang = &snapshot.response_language;
         let user_lang = &snapshot.user_language;

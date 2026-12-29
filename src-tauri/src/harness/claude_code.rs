@@ -12,11 +12,13 @@ pub const CLAUDE_EVENTS: &[&str] = &[
     "UserPromptSubmit",
     "PreToolUse",
     "PostToolUse",
+    "PostToolUseFailure",
     "PermissionRequest",
     "SubagentStart",
     "SubagentStop",
     "PreCompact",
     "Stop",
+    "StopFailure",
     "SessionEnd",
 ];
 
@@ -44,7 +46,7 @@ fn hook_entry(event: &str, command: &str) -> Value {
         json!({ "type": "command", "command": command })
     };
     match event {
-        "PreToolUse" | "PostToolUse" | "PermissionRequest" => json!({
+        "PreToolUse" | "PostToolUse" | "PostToolUseFailure" | "PermissionRequest" => json!({
             "matcher": "*",
             "hooks": [handler]
         }),

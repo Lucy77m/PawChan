@@ -164,6 +164,8 @@ pub(crate) fn builder() -> Builder<Wry> {
             commands::llm::get_llama_cpp_status,
             commands::llm::get_codex_runtime_status,
             commands::llm::list_codex_runtime_models,
+            commands::llm::list_acp_agents,
+            commands::llm::list_acp_models,
             commands::stt::transcribe_audio,
             commands::stt::get_stt_config,
             commands::stt::save_stt_config,
@@ -225,6 +227,16 @@ pub(crate) fn builder() -> Builder<Wry> {
             commands::harness::install_harness_integration,
             commands::harness::uninstall_harness_integration,
             commands::harness::set_antigravity_approval_guard,
+            commands::companion_home::get_companion_home,
+            commands::companion_home::set_companion_home_config,
+            commands::companion_home::apply_companion_home_changes,
+            commands::companion_home::discard_companion_home_edits,
+            commands::companion_home::open_companion_home,
+            commands::companion_home::get_notebook,
+            commands::companion_home::get_notebook_note,
+            commands::companion_home::save_notebook_note,
+            commands::companion_home::record_companion_touch,
+            commands::companion_home::get_companion_mood,
             stt::stream::process_audio_chunk,
             stt::stream::complete_audio_stream,
             stt::stream::discard_audio_stream,
@@ -248,7 +260,7 @@ fn registered_events() -> tauri_specta::Events {
     use crate::commands::pet::PetConfigUpdated;
     use crate::desktop_heartbeat::IdleBehaviorEvent;
     use crate::harness::events::{
-        HarnessApprovalRequested, HarnessApprovalResolved, HarnessPersonaUpdated,
+        CompanionMoodUpdated, HarnessApprovalRequested, HarnessApprovalResolved, HarnessPersonaUpdated,
         HarnessQuotaUpdated, HarnessStateUpdated,
     };
     use crate::mods::manager::{ScriptEventPayload, UiMessagePayload};
@@ -276,6 +288,7 @@ fn registered_events() -> tauri_specta::Events {
         ChatTurnTranslationEvent,
         ChatTypingEvent,
         ChatWarningEvent,
+        CompanionMoodUpdated,
         CueEvent,
         HarnessApprovalRequested,
         HarnessApprovalResolved,

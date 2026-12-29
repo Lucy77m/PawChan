@@ -286,11 +286,17 @@ pub(crate) async fn test_config_connection(
     for target in test_targets {
         let provider = try_build_from_provider_config(&target.provider_config, lifecycle)?;
         let response = provider.chat(vec![user_text_message(CONNECTION_TEST_PROMPT)], None);
-        let response = tokio::time::timeout(Duration::from_secs(15), response)
+        // An ACP adapter first has to start the agent behind it.
+        let limit = if target.provider_config.provider_type == "acp" {
+            90
+        } else {
+            15
+        };
+        let response = tokio::time::timeout(Duration::from_secs(limit), response)
             .await
             .map_err(|_| {
                 KokoroError::Llm(format!(
-                    "{} provider '{}' connection test timed out after 15 seconds",
+                    "{} provider '{}' connection test timed out after {limit} seconds",
                     target.role.label(),
                     target.provider_id
                 ))
@@ -417,6 +423,10 @@ fn normalize_provider_identity(provider: &mut LlmProviderConfig) {
         provider.api_key_env = None;
         provider.base_url = None;
         provider.model = None;
+    }
+    if provider.provider_type == "acp" {
+        // ACP has no way to hand Kokoro's tools to an agent, so tools use text tags.
+        provider.supports_native_tools = false;
     }
 }
 
@@ -628,6 +638,17 @@ fn try_build_from_provider_config(
             tracing::info!(target: "llm", "Initializing experimental Codex runtime provider");
             Ok(Box::new(CodexRuntimeProvider::new(
                 cfg.id.clone(),
+                cfg.model.clone(),
+                lifecycle,
+            )))
+        }
+        "acp" => {
+            let launch = crate::acp::AcpLaunch::from_extra(&cfg.extra)
+                .map_err(KokoroError::Config)?;
+            tracing::info!(target: "llm", "Initializing ACP provider: agent={}", launch.agent.as_str());
+            Ok(Box::new(crate::acp::AcpProvider::new(
+                cfg.id.clone(),
+                launch,
                 cfg.model.clone(),
                 lifecycle,
             )))

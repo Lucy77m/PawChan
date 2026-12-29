@@ -1,6 +1,7 @@
 // pattern: Imperative Shell
 //! Loopback HTTP/WebSocket bridge for multi-harness events and approvals.
 use crate::harness::approval::ApprovalBroker;
+use crate::harness::companion::CompanionRuntime;
 use crate::harness::events::{
     HarnessApprovalRequested, HarnessApprovalResolved, HarnessQuotaUpdated, HarnessStateUpdated,
 };
@@ -37,20 +38,37 @@ pub trait HarnessEventSink: Send + Sync {
     fn emit_approval_requested(&self, approval: &PendingApproval);
     fn emit_approval_resolved(&self, resolution: &ApprovalResolution);
     fn emit_quota(&self, _quotas: &[HarnessQuotaSnapshot]) {}
+    /// Every reported event, also when it does not change the shown state.
+    fn observe_event(&self, _event: &HarnessEvent) {}
 }
 
 pub(crate) struct TauriHarnessSink {
     app: tauri::AppHandle,
     persona: HarnessPersonaRuntime,
+    companion: Option<CompanionRuntime>,
 }
 
 impl TauriHarnessSink {
-    pub(crate) fn new(app: tauri::AppHandle, persona: HarnessPersonaRuntime) -> Self {
-        Self { app, persona }
+    pub(crate) fn new(
+        app: tauri::AppHandle,
+        persona: HarnessPersonaRuntime,
+        companion: Option<CompanionRuntime>,
+    ) -> Self {
+        Self {
+            app,
+            persona,
+            companion,
+        }
     }
 }
 
 impl HarnessEventSink for TauriHarnessSink {
+    fn observe_event(&self, event: &HarnessEvent) {
+        if let Some(companion) = &self.companion {
+            companion.observe(event);
+        }
+    }
+
     fn emit_state(&self, snapshot: &HarnessStateSnapshot) {
         self.persona.observe(snapshot);
         if snapshot.state != HarnessState::Idle {
@@ -173,6 +191,7 @@ impl HarnessBridge {
             event.timestamp =
                 chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
         }
+        self.inner.sink.observe_event(&event);
         let snapshot = {
             let mut store = self.inner.store.write().unwrap();
             store.record(event, Instant::now())

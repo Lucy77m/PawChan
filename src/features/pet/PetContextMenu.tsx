@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import "./pet-surface.css";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface MenuItem {
@@ -29,6 +30,17 @@ export default function PetContextMenu({ visible, x, y, onClose, items }: PetCon
         return () => document.removeEventListener("mousedown", handleClick);
     }, [visible, onClose]);
 
+    // The menu cannot leave the small pet window, so move it back inside.
+    const [position, setPosition] = useState({ left: x, top: y });
+    useLayoutEffect(() => {
+        const menu = menuRef.current;
+        if (!visible || !menu) return;
+        setPosition({
+            left: Math.max(4, Math.min(x, window.innerWidth - menu.offsetWidth - 4)),
+            top: Math.max(4, Math.min(y, window.innerHeight - menu.offsetHeight - 4)),
+        });
+    }, [visible, x, y, items.length]);
+
     return (
         <AnimatePresence>
             {visible && (
@@ -38,39 +50,15 @@ export default function PetContextMenu({ visible, x, y, onClose, items }: PetCon
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.92 }}
                     transition={{ duration: 0.12 }}
-                    style={{
-                        position: "fixed",
-                        left: x,
-                        top: y,
-                        background: "rgba(20, 20, 30, 0.95)",
-                        border: "1px solid rgba(255,255,255,0.12)",
-                        borderRadius: "10px",
-                        padding: "4px",
-                        minWidth: "160px",
-                        boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
-                        backdropFilter: "blur(12px)",
-                        zIndex: 9999,
-                    }}
+                    className="paw-surface paw-menu"
+                    style={position}
                 >
                     {items.map((item, i) => (
                         <button
                             key={i}
                             onClick={() => { item.onClick(); onClose(); }}
-                            style={{
-                                display: "block",
-                                width: "100%",
-                                padding: "8px 12px",
-                                background: "transparent",
-                                border: "none",
-                                borderRadius: "6px",
-                                color: item.danger ? "#ff6b6b" : "#e0e0e0",
-                                fontSize: "13px",
-                                textAlign: "left",
-                                cursor: "pointer",
-                                transition: "background 0.1s",
-                            }}
-                            onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.08)")}
-                            onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+                            type="button"
+                            data-danger={item.danger}
                         >
                             {item.label}
                         </button>

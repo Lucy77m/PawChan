@@ -69,11 +69,10 @@ export default function HarnessQuotaRing({
                 alignItems: "flex-end",
                 gap: "1px",
                 padding: "4px 8px",
-                borderRadius: "10px",
-                background: "rgba(15, 15, 25, 0.78)",
-                border: "1px solid rgba(255,255,255,0.12)",
-                backdropFilter: "blur(10px)",
-                color: "#fff",
+                borderRadius: "12px",
+                background: "var(--paw-surface)",
+                border: "1px solid var(--paw-line)",
+                color: "var(--paw-text)",
                 maxWidth: "150px",
             }}>
                 <span style={{
@@ -92,7 +91,7 @@ export default function HarnessQuotaRing({
                     lineHeight: 1.25,
                     fontWeight: 600,
                     whiteSpace: "nowrap",
-                    color: low ? "#ff9d9d" : "#fff",
+                    color: low ? "var(--paw-danger)" : "var(--paw-text)",
                 }}>
                     {formatQuotaDetail(quota)}
                 </span>
@@ -108,8 +107,8 @@ export default function HarnessQuotaRing({
                         cx={RING_SIZE / 2}
                         cy={RING_SIZE / 2}
                         r={RING_RADIUS}
-                        fill="rgba(15, 15, 25, 0.78)"
-                        stroke="rgba(255,255,255,0.14)"
+                        fill="var(--paw-surface)"
+                        stroke="var(--paw-line)"
                         strokeWidth={4}
                     />
                     <circle
@@ -132,7 +131,7 @@ export default function HarnessQuotaRing({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    color: "#fff",
+                    color: "var(--paw-text)",
                     fontSize: badge.length > 4 ? "8px" : "10px",
                     fontWeight: 600,
                     fontVariantNumeric: "tabular-nums",

@@ -92,9 +92,27 @@ fn start_harness(
         app_data.to_path_buf(),
     );
     app.manage(persona.clone());
+    let home = crate::markdown_memory::CompanionHome::new(app_data.to_path_buf());
+    app.manage(home.clone());
+    let companion = app
+        .try_state::<crate::ai::context::AIOrchestrator>()
+        .map(|ai| {
+            let mood = ai.companion_mood.clone();
+            app.manage(mood.clone());
+            let runtime = crate::harness::companion::CompanionRuntime::start(
+                app.handle().clone(),
+                app_data.to_path_buf(),
+                home,
+                mood,
+                &app_lifecycle.scope(TaskStage::Work, "companion"),
+            );
+            app.manage(runtime.clone());
+            runtime
+        });
     let sink = Arc::new(crate::harness::TauriHarnessSink::new(
         app.handle().clone(),
         persona,
+        companion,
     ));
     tauri::async_runtime::block_on(async {
         match crate::harness::start(app_data, &scope, sink) {

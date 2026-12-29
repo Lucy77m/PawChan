@@ -238,6 +238,17 @@ export async function listCodexRuntimeModels(): Promise<string[]> {
     return withKokoroError(commands.listCodexRuntimeModels());
 }
 
+/** Coding agents on this machine that can be the companion's brain. */
+export type AcpAgentInfo = IpcResponse<"listAcpAgents">[number];
+
+export async function listAcpAgents(): Promise<AcpAgentInfo[]> {
+    return withKokoroError(commands.listAcpAgents());
+}
+
+export async function listAcpModels(provider: LlmProviderConfig): Promise<string[]> {
+    return withKokoroError(commands.listAcpModels(provider));
+}
+
 // ── LLM Streaming ──────────────────────────────────
 
 export type ChatRequest = NonNullable<Parameters<typeof commands.streamChat>[0]>;
@@ -1568,6 +1579,46 @@ export async function installHarnessIntegration(harness: HarnessKind) {
 
 export async function showPetWindow(): Promise<void> {
     await withKokoroError(commands.showPetWindow());
+}
+
+// ── Companion Home & Notebook ───────────────────────
+
+export type CompanionHomeStatus = IpcResponse<"getCompanionHome">;
+export type CompanionHomeConfig = CompanionHomeStatus["config"];
+export type HomeChange = CompanionHomeStatus["changes"][number];
+export type NotebookView = IpcResponse<"getNotebook">;
+export type NotebookDay = NotebookView["days"][number];
+
+export async function getCompanionHome(characterId: string): Promise<CompanionHomeStatus> {
+    return withKokoroError(commands.getCompanionHome(characterId));
+}
+
+export async function setCompanionHomeConfig(characterId: string, config: CompanionHomeConfig): Promise<CompanionHomeStatus> {
+    return withKokoroError(commands.setCompanionHomeConfig(characterId, config));
+}
+
+export async function applyCompanionHomeChanges(characterId: string, fingerprint: string) {
+    return withKokoroError(commands.applyCompanionHomeChanges(characterId, fingerprint));
+}
+
+export async function discardCompanionHomeEdits(characterId: string): Promise<CompanionHomeStatus> {
+    return withKokoroError(commands.discardCompanionHomeEdits(characterId));
+}
+
+export async function openCompanionHome(characterId: string): Promise<void> {
+    await withKokoroError(commands.openCompanionHome(characterId));
+}
+
+export async function getNotebook(characterId: string): Promise<NotebookView> {
+    return withKokoroError(commands.getNotebook(characterId));
+}
+
+export async function getNotebookNote(characterId: string, date: string): Promise<string> {
+    return withKokoroError(commands.getNotebookNote(characterId, date));
+}
+
+export async function saveNotebookNote(characterId: string, date: string, note: string): Promise<void> {
+    await withKokoroError(commands.saveNotebookNote(characterId, date, note));
 }
 
 // ── Pet Adaptive Power Saving ───────────────────────

@@ -23,7 +23,8 @@
         "pet": "讓角色留在桌面，設定快捷鍵就能隨時隱藏或顯示。",
         "privacy": "查看語音、畫面與對話資料的去向，點選功能即可檢查設定。",
         "backup": "換電腦前先匯出備份。還原前核對角色對應關係，自訂模型請另外保存。",
-        "about": "查看版本與更新方式。點任一設定頁的問號就能從該頁繼續導覽。"
+        "about": "查看版本與更新方式。點任一設定頁的問號就能從該頁繼續導覽。",
+        "notebook": "回看一起度過的日子，留張小紙條；也可以把記憶存成 Markdown 檔案。"
     },
     "providerNames": {"qwen": "通義千問（中國）", "ark": "火山方舟（豆包）", "zhipu": "智譜 GLM", "siliconflow": "矽基流動（中國）", "moonshot": "Kimi（中國）", "moonshot-global": "Kimi（國際）", "qwen-global": "通義千問（國際）", "siliconflow-global": "矽基流動（國際）"},
     "connectionHelp": {
@@ -380,7 +381,8 @@
             "backup": "備份與還原",
             "pet": "桌寵",
             "about": "關於引擎",
-            "harness": "Harness 接入"
+            "harness": "Harness 接入",
+            "notebook": "我們的小本子"
         },
         "app_language": {
             "label": "應用語言",
@@ -418,7 +420,8 @@
             "provider_label": "LLM 服務供應商",
             "provider_types": {
                 "openai_responses": "OpenAI Responses 介面",
-                "codex_runtime": "Codex Runtime"
+                "codex_runtime": "Codex Runtime",
+                "acp": "本機 Agent（ACP）"
             },
             "provider_locations": {
                 "cloud": "雲端",
@@ -510,6 +513,26 @@
                 "delete": "刪除",
                 "name_prompt": "輸入預設名稱",
                 "loaded": "已載入"
+            },
+            "acp": {
+                "agent": "本機 Agent",
+                "description": "讓本機已安裝的程式 Agent 擔任對話大腦，使用它自己的登入與額度。",
+                "custom": "其他",
+                "custom_hint": "任意 ACP Agent",
+                "command": "啟動命令",
+                "args": "啟動參數",
+                "detect_failed": "無法偵測本機 Agent。",
+                "model_placeholder": "使用 Agent 的預設模型",
+                "safety": "Agent 只負責聊天：它在空資料夾中執行，PawChan 會拒絕它呼叫工具或修改檔案的請求。",
+                "status": {
+                    "available": "可用",
+                    "adapter_missing": "缺少轉接器",
+                    "not_installed": "未安裝"
+                },
+                "setup": {
+                    "adapter_missing": "已安裝 {{name}}，但缺少它的 ACP 轉接器。可用以下命令安裝：",
+                    "not_installed": "本機找不到 {{name}}。請先安裝並登入，再執行："
+                }
             }
         },
         "persona": {
@@ -2029,5 +2052,127 @@
             "start_pet": "直接啟動桌寵模式（稍後再設定 LLM）",
             "continue_llm": "繼續設定對話 LLM"
         }
+    },
+    "notebook": {
+        "title": "我們的小本子",
+        "description": "記下你們一起度過的日子，和 TA 記得的事。",
+        "loading": "正在翻開小本子…",
+        "totals": {
+            "days": "相伴天數",
+            "chats": "聊天",
+            "tasks": "完成任務",
+            "hours": "工作小時",
+            "touches": "摸摸",
+            "busiest": "最忙的一天是 {{date}}，完成了 {{count}} 個任務。",
+            "favorite": "任務大多來自 {{harness}}。"
+        },
+        "calendar": {
+            "previous": "上個月",
+            "next": "下個月"
+        },
+        "day": {
+            "empty": "安靜的一天。",
+            "chats": "聊了 {{count}} 句",
+            "tasks": "{{harness}} 完成了 {{count}} 個任務",
+            "work": "一起工作了 {{count}} 分鐘",
+            "errors": "遇到 {{count}} 次錯誤",
+            "touches": "摸摸戳戳 {{count}} 次"
+        },
+        "note": {
+            "label": "這一天的小紙條",
+            "placeholder": "給這一天留張小紙條…",
+            "save": "儲存小紙條",
+            "saved": "已儲存"
+        },
+        "milestones": {
+            "title": "里程碑",
+            "first_day": "翻開第一頁",
+            "days": "相伴 {{count}} 天",
+            "chats": "聊了 {{count}} 句",
+            "tasks": "完成 {{count}} 個任務",
+            "touches": "摸摸 {{count}} 次"
+        },
+        "mirror": {
+            "title": "Markdown 記憶",
+            "enable": "在本機保存一份可讀的副本",
+            "enable_hint": "把 soul.md、PARTNER.md 和每日頁面寫成純文字，可以直接編輯，也可以用 Git 管理。檔案不加密。",
+            "open": "開啟資料夾",
+            "check": "檢查變更",
+            "pending": "檔案裡有 {{count}} 處變更尚未生效",
+            "apply": "套用變更",
+            "applied": "已套用 {{count}} 處變更",
+            "discard": "還原檔案",
+            "discard_confirm": "PawChan 會用自己的資料重寫檔案。你改過的版本會以帶日期的副本留在資料夾裡。",
+            "damaged": "有檔案無法辨識，可能是標記被刪掉了。PawChan 沒有更動它。"
+        },
+        "changes": {
+            "add": "新增記憶",
+            "edit": "修改記憶",
+            "move_core": "改為核心記憶",
+            "move_ephemeral": "改為日常記憶",
+            "forget": "忘記",
+            "soul_persona": "人設",
+            "soul_nickname": "對你的稱呼",
+            "soul_examples": "對話範例",
+            "conflict_memory": "PawChan 裡的這條記憶也變過，兩個版本都會保留。",
+            "conflict_soul": "PawChan 裡的這段內容也變過，套用後會取代它。"
+        },
+        "life": {
+            "title": "日常互動",
+            "journal": "記錄每日互動",
+            "journal_hint": "只統計聊天、任務、工作時長和摸摸的次數，不保存提示詞、命令或檔名。",
+            "mood": "有因情緒",
+            "mood_hint": "連續報錯會擔心，難題解決會鬆口氣或自豪。對話模型只看到次數，看不到你的工作內容。",
+            "welcome": "離開歸來問候",
+            "welcome_hint": "離開半小時以上再回來時說句話。會呼叫對話模型，且需要開啟主動訊息。"
+        }
+    },
+    "petStatus": {
+        "states": {
+            "idle": "閒置",
+            "thinking": "思考中",
+            "reading": "讀取中",
+            "coding": "編寫中",
+            "running_tool": "執行工具",
+            "subagent_juggle": "子代理協作",
+            "compacting": "壓縮上下文",
+            "waiting_approval": "等待核准",
+            "done": "已完成",
+            "error": "發生錯誤"
+        },
+        "subagents": "子代理 ×{{count}}",
+        "sessions": "工作階段 ×{{count}}",
+        "approval": {
+            "title": "請求核准",
+            "expired": "已逾時",
+            "allow": "允許",
+            "deny": "拒絕"
+        },
+        "mood": {
+            "worried": "有點擔心",
+            "relieved": "鬆了口氣",
+            "proud": "好自豪",
+            "caring": "該歇會兒了",
+            "worried_why": "{{harness}} 連續報錯 {{count}} 次",
+            "relieved_why": "{{harness}} 在 {{count}} 次錯誤後完成了",
+            "proud_why": "{{harness}} 完成了 {{count}} 分鐘的任務",
+            "caring_why": "已經連續工作 {{count}} 分鐘"
+        },
+        "chat": {
+            "placeholder": "說點什麼...",
+            "send": "傳送"
+        },
+        "menu": {
+            "resize": "調整視窗大小",
+            "resize_exit": "結束調整大小模式",
+            "lock": "鎖定本命角色（{{name}}）",
+            "unlock": "解除本命鎖定（{{name}}）",
+            "auto_switch": "自動變身為活躍模型",
+            "hide": "隱藏懸浮模型",
+            "open_main": "開啟主介面"
+        },
+        "dragging": "拖曳中 · 放開結束",
+        "resizing": "調整大小模式",
+        "resizing_hint": "拖曳邊緣調整視窗大小 · Ctrl+滾輪微調模型"
     }
 }
