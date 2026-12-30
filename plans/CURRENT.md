@@ -32,6 +32,8 @@
 - hook 耗时（同日，调试版，各 100 次，退出码均为 0 且无输出）：无 `runtime.json` 时 p95 10ms；连接被拒时 p95 116ms、最大 123ms。
 - 合入上游 `8419ae9`（2026-12-30，cherry-pick，无冲突）：lib 1378、hook 14、`npm test` 1852（7 跳过）、DSH 6、clippy、`check:ipc`、类型检查与前端构建通过。隔离实机（内置 VRM，用 CDP 触发崩溃）：GPU 进程崩溃后主窗口与桌宠都恢复渲染，主窗口输入草稿保留；主窗口渲染进程崩溃后自动重新加载。桌宠当时不能从渲染进程崩溃中恢复，见下一条。
 - 全部窗口的崩溃恢复（2026-12-30）：`webview_recovery::watch` 接到桌宠、气泡与客串桌宠；`LangcoreViewer` 在 WebGL 上下文丢失后重建。隔离实机（自制 CC0 LangCore 角色、内置 VRM、`pawchan-hook` 模拟审批，用 CDP 触发崩溃）：GPU 进程崩溃后桌宠（LangCore）与客串桌宠（VRM）恢复渲染，旧版 LangCore 对照为空白；三类窗口的渲染进程分别崩溃后都自动重新加载，待审批卡片仍在，点允许后 hook 收到 `allow`。
+- 发布前整理（2026-12-30，`fa0154e`）：数据目录改为 `io.github.lucy77m.pawchan`，产品版本改为 0.1.0，内容兼容版本固定 0.5.1（`commands/registry.rs` 的 `engine_version()`）；删除手册发布工作流，三平台构建改为仅手动触发；反馈入口与更新检查改指 `Lucy77m/PawChan`。自动化：`cargo test`（lib 1378 通过、4 忽略，其余目标 27 通过）、clippy、`check:ipc`、`npm test`（1855 通过、7 跳过）、类型检查、前端构建、DSH 6/6。隔离实机（私有桌面，按安装后的目录结构放置调试版）：版本显示 0.1.0，Kokoro / Tsumugi 装上，新数据目录生成，`pawchan-hook` 按默认路径把事件送达应用。
+- 从源码运行时内置角色装不上（2026-12-30，已修）：`install_bundled` 先把来源目录转为绝对路径。新增回归测试修复前报 `os error 3`、修复后通过；`cargo test`（lib 1379 通过、4 忽略）与 clippy 通过。隔离实机用真正的 `tauri dev`（跳过缓存清理，steam 模式前端）：Kokoro / Tsumugi 装上。
 
 ## 未实测（不作通过声明）
 
@@ -53,7 +55,7 @@
 - **`frontendDist` 只能写相对路径**：`C:/...` 会被 Tauri 当成网址，窗口只显示文件列表。
 - **Steam 打包清单不含 `pawchan-hook`**（`scripts/package-steam-windows.mjs`），用该渠道发布前要补。
 - **禁止用用户的账号做测试**（见 `AGENTS.md` 第 4 节第 9 条）。
-- **跑 `cargo test` 必须先设 `KOKORO_TEST_DATA_ROOT`**，否则写入真实 `%APPDATA%/com.chyin.kokoro`。
+- **跑 `cargo test` 必须先设 `KOKORO_TEST_DATA_ROOT`**，否则写入真实 `%APPDATA%/io.github.lucy77m.pawchan`。
 - **实机检查别打扰用户**：用 `CreateDesktop` 私有桌面启动应用和 Vite；点文件选择或外链前先拦截 `plugin:dialog|open` 与 `plugin:opener|*`。
 - **拖放只能用 Tauri 事件**（`getCurrentWebview().onDragDropEvent`）。
 - **本机环境**：cargo 在 `D:/Tools/Rust/cargo/bin`，Git Bash 需设 `RUSTUP_HOME=D:/Tools/Rust/rustup`、`CARGO_HOME=D:/Tools/Rust/cargo`。无 Cubism Core 时用 `--mode steam` + `KOKORO_STEAM_NO_LIVE2D=1`。
@@ -68,6 +70,9 @@
 - **在运行中的应用里验证前端改动要先刷新窗口**：`import()` 原路径拿到的是热更新前的模块。
 - **桌宠画布尺寸跟随保存的窗口大小**：只有“调整窗口大小”模式下的原生缩放会更新画布。
 - **模拟 MCP 服务要对未知方法回 `-32601`**，否则客户端握手失败。
+- **内容兼容版本与产品版本分开**：角色、模组和内容库用 `engine_version` 范围（`>=0.4.6, <0.6.0`）判断兼容，跟着产品版本降会全部装不上。上游同步到新引擎时改 `engine_version()`。
+- **调试版的资源目录里没有 `characters`**（资源被复制到 `target/debug/build/`），从源码运行时走相对路径回退；传给角色目录的路径要先转绝对路径。
+- **Rust 测试别和前端检查同时跑**：本机链接时会耗尽页面文件（`os error 1455`）。
 
 ## 实现边界
 
@@ -77,4 +82,4 @@
 
 ## 下个窗口续接一句话（Next Handoff）
 
-- M4 已提交到本地 `pawchan-dev`（未推送）。建议转入 v0.1 预览版准备：启动与打包已修复，上游已同步到 `8419ae9`；全部窗口已能从崩溃中恢复；接下来建议修客串桌宠的深色背景（待用户确认），再清理发布障碍（模组更新检查仍指向上游、版本号、数据目录与上游共用）。首版是否带 Live2D、数据目录是否改名待用户决定。
+- 发布前整理与内置角色修复已提交到本地 `pawchan-dev`（未推送）。下一步：建私有仓库 `Lucy77m/PawChan`，把 `pawchan-dev` 推成它的 `main`（需用户明确授权），看 CI（仍是 Node 20/22，项目要求 24+）。转公开前修客串桌宠深色底和气泡倒计时，决定 `SPONSOR.md`（上游作者收款页）与角色 / 模组投稿模板是否删除；建仓库后开启私密漏洞报告。首版是否带 Live2D 待用户决定。

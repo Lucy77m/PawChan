@@ -429,3 +429,17 @@ fn bundled_roster_matches_the_two_embedded_avatars() {
     assert_eq!(tsumugi.vrm_model.as_deref(), Some(crate::vrm::DEFAULT_MODEL_ID));
     assert!(tsumugi.live2d_model.is_none());
 }
+
+#[test]
+fn installs_bundled_characters_from_a_relative_source() {
+    // Running from source falls back to `../characters`, relative to `src-tauri`,
+    // which is also the working directory of this test.
+    let temp = TempDir::new().unwrap();
+    let catalog = CharacterCatalog::new(
+        temp.path().join("characters"),
+        crate::commands::registry::engine_version(),
+    );
+    let entries = catalog.install_bundled(Path::new("../characters")).unwrap();
+    let ids: Vec<_> = entries.iter().map(|e| e.manifest.id.as_str()).collect();
+    assert_eq!(ids, ["kokoro", "tsumugi"]);
+}

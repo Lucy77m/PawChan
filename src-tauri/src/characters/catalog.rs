@@ -242,6 +242,9 @@ impl CharacterCatalog {
 
     pub fn install_bundled(&self, bundled_root: &Path) -> Result<Vec<CatalogEntry>, CatalogError> {
         ensure_catalog_directory(&self.root)?;
+        // Running from source passes a relative path, whose parent chain would
+        // otherwise end in an empty path that cannot be inspected.
+        let bundled_root = &std::path::absolute(bundled_root)?;
         ensure_catalog_parent_chain(bundled_root, bundled_root)?;
         let bundled_metadata = match fs::symlink_metadata(bundled_root) {
             Ok(metadata) => metadata,
