@@ -4,6 +4,8 @@ version = "0.5.1"
 description = "A cross-platform desktop virtual character interaction engine"
 authors = ["chyinan"]
 edition = "2021"
+# `src/bin/pawchan-hook.rs` is a second binary; Tauri needs to know which one is the app.
+default-run = "tauri-appkokoro-engine"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 

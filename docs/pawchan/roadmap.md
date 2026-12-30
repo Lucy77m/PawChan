@@ -1,12 +1,12 @@
 # PawChan 分阶段魔改路线图（M1 → M4）与开源出圈策略
 
-## M1 · 基线跑通与黄金垂直切片（当前下一阶段）
+## M1 · 基线跑通与黄金垂直切片
 **目标**：证明“Kokoro 底座在 Windows 可跑 + Rust Harness Bridge 真实接通”，绝不提前铺大摊子。
-- [ ] 安装本机 Rust 工具链（`rustup`），跑绿 `npm install`、`npm run check:ipc`、`npm test`、`cargo test --manifest-path src-tauri/Cargo.toml` 与 `npm run tauri dev`；
-- [ ] 核实默认 Cargo feature 精简（可选折叠 QQBot/Telegram 降低编译耗时）；
-- [ ] 新增 `src-tauri/src/harness/`（最小本地 HTTP/WS 服务）+ `src-tauri/src/bin/pawchan-hook.rs`；
-- [ ] 接通 1 条真实本地 Harness（优先 Claude Code 或 Codex）事件，驱动 `PetWindow` 现有 VRM/Live2D 角色做状态反应，并在 `BubbleWindow` 弹出状态/审批卡片；
-- [ ] 人工实机验收通过后，更新 `plans/SPEC.md` 黄金样板路径。
+- [x] 安装本机 Rust 工具链（`rustup`），跑绿 `npm install`、`npm run check:ipc`、`npm test`、`cargo test --manifest-path src-tauri/Cargo.toml` 与 `npm run tauri dev`；
+- [ ] 核实默认 Cargo feature 精简（可选折叠 QQBot/Telegram 降低编译耗时）（未见完成记录，待确认是否还需要）；
+- [x] 新增 `src-tauri/src/harness/`（最小本地 HTTP/WS 服务）+ `src-tauri/src/bin/pawchan-hook.rs`；
+- [x] 接通 1 条真实本地 Harness（优先 Claude Code 或 Codex）事件，驱动 `PetWindow` 现有 VRM/Live2D 角色做状态反应，并在 `BubbleWindow` 弹出状态/审批卡片；
+- [x] 人工实机验收通过后，更新 `plans/SPEC.md` 黄金样板路径。
 
 ## M2 · 多 Harness 大一统 + AI 娘生态 MVP（对外可发 v0.1 预览版）
 **目标**：做出让人一眼想 Star 的核心差异化 MVP。

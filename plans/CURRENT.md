@@ -28,9 +28,12 @@
 - 自动化：`cargo test`（lib 1378 通过、4 忽略，其余目标 27 通过）、`cargo clippy --lib --bin pawchan-hook -- -D warnings`、`npm run check:ipc`、`npm test`（1849 通过、7 跳过）、`npm run build`、DSH 插件测试 6/6。
 - 隔离实机（私有桌面，`--mode steam` 无 Live2D，脚本模拟模型与 MCP 服务，自制 CC0 测试角色）：角色包导入与署名确认、LangCore 渲染与动画、缩放模式下画布跟随、预设接入（只读 / 允许操作）、确认卡允许 / 拒绝 / 只读免确认、文本与图片投喂、不支持与 `.env` 拒收、书架（含模拟 Harness 任务成书）、旧书回访气泡、记忆天气开关、第二只桌宠邀请与离开。
 - 社区包实机（用户同意下载，`Misakago/langcore-live2d-studio@cab0c98` 的 `public/characters/ai-deepseek`，42 文件 / 4.5 MB，逐文件校验 git blob 哈希，只放临时目录、不进仓库；该包为 CC BY-NC-SA 4.0）：文件夹拖放、导入确认、渲染与动画；固定姿态下眨眼、张嘴、嘟嘴、视线、左右转头、摆动。发现并修复三处：星星眼图层常显、转头时颈部未遮挡部分外露、只写在 `LICENSE.md` 里的署名显示为 Unknown。修复后复测通过。
+- 启动与打包修复（2026-12-30）：`src-tauri/Cargo.toml` 补上 `default-run`。隔离实机：`npm run tauri:dev`（以 `--config` 跳过 Cubism Core 检查，steam 模式前端）能打开主窗口；调试版 NSIS 安装包的主程序与快捷方式指向桌宠，`pawchan-hook.exe` 在同一目录；解包后直接运行能打开主窗口、加载内置角色，并把 Claude Code 接入写到隔离配置。
+- hook 耗时（同日，调试版，各 100 次，退出码均为 0 且无输出）：无 `runtime.json` 时 p95 10ms；连接被拒时 p95 116ms、最大 123ms。
 
 ## 未实测（不作通过声明）
 
+- 安装包的实际安装、升级与卸载，release 版构建，含 Live2D 的构建。
 - `ai-deepseek` 以外的社区角色包（未下载）。渲染器按公开数据格式编写，部件命名差异可能导致个别部位不动或错位。
 - `rig.json` 里的 `physics` 链、`grip`、`bust`、`jawMesh` 字段未使用，摆动由部件类型推导。
 - 真实 `vercel-labs/agent-desktop`（未安装）。
@@ -39,6 +42,9 @@
 
 ## 踩坑与发现（Findings）
 
+- **新增 Rust 可执行文件时要保留 `default-run`**：缺了它，`tauri dev` 会因分不清主程序直接退出，打包会把 `pawchan-hook` 当成主程序。M1 起的实机验收都是直接运行编译好的 exe，所以没发现。
+- **`frontendDist` 只能写相对路径**：`C:/...` 会被 Tauri 当成网址，窗口只显示文件列表。
+- **Steam 打包清单不含 `pawchan-hook`**（`scripts/package-steam-windows.mjs`），用该渠道发布前要补。
 - **禁止用用户的账号做测试**（见 `AGENTS.md` 第 4 节第 9 条）。
 - **跑 `cargo test` 必须先设 `KOKORO_TEST_DATA_ROOT`**，否则写入真实 `%APPDATA%/com.chyin.kokoro`。
 - **实机检查别打扰用户**：用 `CreateDesktop` 私有桌面启动应用和 Vite；点文件选择或外链前先拦截 `plugin:dialog|open` 与 `plugin:opener|*`。
@@ -64,4 +70,4 @@
 
 ## 下个窗口续接一句话（Next Handoff）
 
-- M4 代码与隔离验收完成，改动尚未提交；社区包 `ai-deepseek` 兼容测试已做，改动已提交到本地 `pawchan-dev`（未推送）。下一步由用户决定。
+- M4 已提交到本地 `pawchan-dev`（未推送）。建议转入 v0.1 预览版准备：启动与打包已修复；接下来合入上游 `8419ae9`（WebView2 崩溃后恢复主窗口），再清理发布障碍（模组更新检查仍指向上游、版本号、数据目录与上游共用）。首版是否带 Live2D、数据目录是否改名待用户决定。
