@@ -21,7 +21,7 @@ function dataRoot() {
 
 function runtimeFile() {
   if (process.env.PAWCHAN_RUNTIME_FILE) return process.env.PAWCHAN_RUNTIME_FILE;
-  return path.join(dataRoot(), "com.chyin.kokoro", "harness", "runtime.json");
+  return path.join(dataRoot(), "io.github.lucy77m.pawchan", "harness", "runtime.json");
 }
 
 function loadRuntime() {

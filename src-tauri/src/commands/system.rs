@@ -7,7 +7,7 @@ use std::time::Duration;
 use tauri::{command, Manager, State};
 
 const GITHUB_LATEST_RELEASE_URL: &str =
-    "https://api.github.com/repos/chyinan/Kokoro-Engine/releases/latest";
+    "https://api.github.com/repos/Lucy77m/PawChan/releases/latest";
 
 use crate::imagegen::WindowSizeState;
 
@@ -74,7 +74,7 @@ pub async fn check_latest_release() -> Result<ReleaseUpdateInfo, KokoroError> {
     let current_version = env!("CARGO_PKG_VERSION").to_string();
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(10))
-        .user_agent(format!("Kokoro-Engine/{}", current_version))
+        .user_agent(format!("PawChan/{}", current_version))
         .build()?;
 
     let release = client

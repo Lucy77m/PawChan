@@ -90,7 +90,7 @@ async function holdSqliteWriter(db, directory) {
 async function startApp(name) {
   const directory = path.join(output, name);
   const data = path.join(directory, "data");
-  const appData = path.join(data, "com.chyin.kokoro");
+  const appData = path.join(data, "io.github.lucy77m.pawchan");
   fs.mkdirSync(appData, { recursive: true });
   fs.writeFileSync(path.join(appData, "llm_config.json"), JSON.stringify({
     active_provider: "fixture",

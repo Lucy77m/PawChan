@@ -8,7 +8,7 @@ import sqlite3
 root = pathlib.Path(__file__).resolve().parents[1]
 output = root / "output/playwright/chat-lifecycle"
 run = json.loads((output / "run-info.json").read_text(encoding="utf-8-sig"))
-database = pathlib.Path(run["dataRoot"]) / "com.chyin.kokoro/kokoro.db"
+database = pathlib.Path(run["dataRoot"]) / "io.github.lucy77m.pawchan/kokoro.db"
 connection = sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)
 connection.row_factory = sqlite3.Row
 rows = [dict(row) for row in connection.execute("""

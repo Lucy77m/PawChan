@@ -1,10 +1,6 @@
 name: Build Linux
 
 on:
-  push:
-    branches: [main]
-    tags:
-      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -80,14 +76,14 @@ jobs:
       - name: Upload DEB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Kokoro-Engine-linux-deb
+          name: PawChan-linux-deb
           path: src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/deb/*.deb
           retention-days: 30
 
       - name: Upload RPM artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Kokoro-Engine-linux-rpm
+          name: PawChan-linux-rpm
           path: src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/rpm/*.rpm
           retention-days: 30
 

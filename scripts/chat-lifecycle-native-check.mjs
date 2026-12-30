@@ -16,7 +16,7 @@ let pet = await waitFor(() => context.pages().find(page => page.url().includes("
 const report = { startedAt: new Date().toISOString(), model: "controlled localhost SSE fixture", checks: [] };
 const editPasteOnly = process.argv.includes("--edit-paste-only");
 const save = () => fs.writeFileSync(path.join(output, "native-report.json"), JSON.stringify(report, null, 2));
-const databasePath = path.join(process.env.KOKORO_TEST_DATA_ROOT, "com.chyin.kokoro", "kokoro.db");
+const databasePath = path.join(process.env.KOKORO_TEST_DATA_ROOT, "io.github.lucy77m.pawchan", "kokoro.db");
 const databaseRows = (sql, ...params) => JSON.parse(execFileSync("python", ["-c", "import json,sqlite3,sys\nwith sqlite3.connect(sys.argv[1],timeout=10) as db:\n db.row_factory=sqlite3.Row\n print(json.dumps([dict(row) for row in db.execute(sys.argv[2],json.loads(sys.argv[3]))]))", databasePath, sql, JSON.stringify(params)], {encoding:"utf8"}));
 const seed = (sql, params) => execFileSync("python", ["-c", `
 import json, sqlite3, sys

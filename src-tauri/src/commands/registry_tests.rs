@@ -528,7 +528,7 @@ async fn published_market_installs_in_a_clean_directory() {
     let index = super::registry::fetch_index(OFFICIAL_REGISTRY_URL).await.unwrap();
     assert!(!index.entries.is_empty());
     let dir = tempfile::tempdir().unwrap();
-    let version = Version::parse(env!("CARGO_PKG_VERSION")).unwrap();
+    let version = crate::commands::registry::engine_version();
     for entry in index.entries {
         assert_eq!(trust_for_registry_entry(OFFICIAL_REGISTRY_URL, &entry), InstallTrust::Official);
         if entry.content_type == "character" {

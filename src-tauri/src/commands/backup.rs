@@ -164,8 +164,7 @@ impl CharacterPackageResolver for LocalCatalogPackageResolver {
         if is_filesystem_redirect(&package_metadata) || !package_metadata.is_dir() {
             return Err("character package is not a regular directory".to_string());
         }
-        let engine_version = Version::parse(env!("CARGO_PKG_VERSION"))
-            .map_err(|error| format!("invalid engine version: {error}"))?;
+        let engine_version = crate::commands::registry::engine_version();
         let manifest = validate_catalog_package_directory(&package_dir, &engine_version)
             .map_err(|error| format!("invalid character package: {error}"))?;
         if manifest.id != template_id || manifest.version != template_version {
@@ -304,8 +303,7 @@ pub(crate) fn stage_verified_official_package(
     bytes: &[u8],
     entry: &RegistryEntry,
 ) -> Result<ResolvedCharacterPackage, String> {
-    let engine_version = Version::parse(env!("CARGO_PKG_VERSION"))
-        .map_err(|error| format!("invalid engine version: {error}"))?;
+    let engine_version = crate::commands::registry::engine_version();
     let verified = verify_registry_entry_archive(bytes, entry, &engine_version)
         .map_err(|error| format!("{error}"))?;
     let catalog = CharacterCatalog::new(root.to_path_buf(), engine_version);

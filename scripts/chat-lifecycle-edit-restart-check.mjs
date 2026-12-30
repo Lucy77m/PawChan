@@ -13,7 +13,7 @@ const native = read("native-report.json");
 const fixture = native.checks.find(check => check.evidence?.restartFixture)?.evidence.restartFixture;
 const report = { run: run.run, appPid: run.appPid, restartedAppPid: run.restartedAppPid, fixture };
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE ?? "playwright");
-const db = path.join(run.dataRoot, "com.chyin.kokoro", "kokoro.db");
+const db = path.join(run.dataRoot, "io.github.lucy77m.pawchan", "kokoro.db");
 const digest = text => createHash("sha256").update(text).digest("hex");
 const content = id => JSON.parse(execFileSync("python", ["-c", `
 import json, sqlite3, sys

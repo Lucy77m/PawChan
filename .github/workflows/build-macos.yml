@@ -1,10 +1,6 @@
 name: Build macOS
 
 on:
-  push:
-    branches: [main]
-    tags:
-      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -91,14 +87,14 @@ jobs:
       - name: Upload DMG artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Kokoro-Engine-${{ matrix.release_suffix }}-dmg
+          name: PawChan-${{ matrix.release_suffix }}-dmg
           path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*-${{ matrix.release_suffix }}.dmg
           retention-days: 30
 
       - name: Upload APP artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Kokoro-Engine-${{ matrix.release_suffix }}-app
+          name: PawChan-${{ matrix.release_suffix }}-app
           path: src-tauri/target/${{ matrix.target }}/release/bundle/macos/PawChan.app
           retention-days: 30
 
@@ -113,7 +109,7 @@ jobs:
       - name: Download DMG artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: Kokoro-Engine-macos-*-dmg
+          pattern: PawChan-macos-*-dmg
           path: release-assets
           merge-multiple: true
 

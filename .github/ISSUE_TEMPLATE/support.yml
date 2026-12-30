@@ -1,5 +1,5 @@
 name: Setup support / 使用帮助
-description: Ask for help installing, configuring, or running Kokoro Engine
+description: Ask for help installing, configuring, or running PawChan
 labels: ["support"]
 body:
   - type: markdown
@@ -61,7 +61,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Kokoro Engine version
+      label: PawChan version
     validations:
       required: true
   - type: input

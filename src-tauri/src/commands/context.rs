@@ -169,8 +169,8 @@ mod tests {
     fn memory_upgrade_config_roundtrip_uses_shared_path_rules() {
         let path = memory_upgrade_config_path();
         assert!(
-            path.ends_with("com.chyin.kokoro/memory_upgrade_config.json")
-                || path.ends_with("com.chyin.kokoro\\memory_upgrade_config.json")
+            path.ends_with("io.github.lucy77m.pawchan/memory_upgrade_config.json")
+                || path.ends_with("io.github.lucy77m.pawchan\\memory_upgrade_config.json")
         );
     }
 

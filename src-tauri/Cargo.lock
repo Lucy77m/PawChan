@@ -7476,7 +7476,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-appkokoro-engine"
-version = "0.5.1"
+version = "0.1.0"
 dependencies = [
  "aho-corasick",
  "anyhow",

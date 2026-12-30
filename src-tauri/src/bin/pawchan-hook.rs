@@ -294,7 +294,7 @@ fn runtime_file() -> Option<PathBuf> {
         return Some(PathBuf::from(path));
     }
     data_root().map(|root| {
-        root.join("com.chyin.kokoro")
+        root.join("io.github.lucy77m.pawchan")
             .join(protocol::RUNTIME_DIR_NAME)
             .join(protocol::RUNTIME_FILE_NAME)
     })
@@ -468,7 +468,7 @@ fn default_backup_dir() -> Option<PathBuf> {
     if let Some(path) = env::var_os("PAWCHAN_BACKUP_DIR") {
         return Some(PathBuf::from(path));
     }
-    data_root().map(|root| root.join("com.chyin.kokoro").join("backups"))
+    data_root().map(|root| root.join("io.github.lucy77m.pawchan").join("backups"))
 }
 
 fn hook_command() -> Option<String> {

@@ -39,7 +39,7 @@ $env:KOKORO_CHAT_PREPARATION_TIMEOUT_SECS = '6'
 $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:TEMP ('kokoro-chat-validation-' + $chatRun)
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=19333'
 $env:PLAYWRIGHT_MODULE = $PlaywrightModule
-$chatData = Join-Path $env:KOKORO_TEST_DATA_ROOT 'com.chyin.kokoro'
+$chatData = Join-Path $env:KOKORO_TEST_DATA_ROOT 'io.github.lucy77m.pawchan'
 New-Item -ItemType Directory -Path $chatData -Force | Out-Null
 # This isolated fixture exercises returning-user startup. Consent and refusal
 # are tested independently in the native license_acceptance module.

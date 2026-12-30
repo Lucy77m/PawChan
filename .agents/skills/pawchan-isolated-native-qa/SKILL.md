@@ -29,7 +29,7 @@ Before launching the desktop app for testing:
      scripted ACP agent (see `AGENT` in `src-tauri/src/acp/provider/tests.rs`).
    - Do not propose a real-account run. Report what this cannot cover as `未实测`.
 1. **Never touch real user directories**:
-   - `%APPDATA%/com.chyin.kokoro` → isolate with `KOKORO_TEST_DATA_ROOT=<temp-dir>`.
+   - `%APPDATA%/io.github.lucy77m.pawchan` → isolate with `KOKORO_TEST_DATA_ROOT=<temp-dir>`.
    - Real Edge/WebView2 profile → isolate with `WEBVIEW2_USER_DATA_FOLDER=<temp-dir>`.
    - Real `~/.claude`, `~/.codex`, `~/.gemini/config/hooks.json`, `~/.dsh` →
      isolate with `CLAUDE_CONFIG_DIR=<temp-dir>` and `PAWCHAN_*` overrides.
@@ -56,14 +56,14 @@ Follow the proven pattern from `scripts/run-chat-lifecycle-native.ps1`:
 2. **Seed EULA acceptance** (only when testing post-onboarding startup; test EULA
    consent/refusal separately when verifying onboarding):
    - Read `src-tauri/resources/EULA.txt`, normalize `\r\n` to `\n`, compute
-     lowercase SHA-256, and write `<data>/com.chyin.kokoro/license-acceptance.json`:
+     lowercase SHA-256, and write `<data>/io.github.lucy77m.pawchan/license-acceptance.json`:
      `{"sha256":"<digest>","accepted_at":1,"app_version":"fixture"}`.
 3. **Build binaries cleanly**:
    - Build both `pawchan-hook` and the desktop app (`npm run build:hook` and
      `cargo build --manifest-path src-tauri/Cargo.toml`, or use existing runner
      scripts).
    - Point `PAWCHAN_HOOK_EXE` to the freshly built `pawchan-hook.exe`, and set
-     `PAWCHAN_RUNTIME_FILE=<data>/com.chyin.kokoro/harness/runtime.json` when piping
+     `PAWCHAN_RUNTIME_FILE=<data>/io.github.lucy77m.pawchan/harness/runtime.json` when piping
      simulated hook payloads into it.
 4. **Drive and inspect via WebView2 CDP**:
    - Connect to `http://127.0.0.1:19333` (Playwright `connectOverCDP` or CDP

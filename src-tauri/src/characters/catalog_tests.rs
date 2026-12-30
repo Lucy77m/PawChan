@@ -417,7 +417,7 @@ fn bundled_roster_matches_the_two_embedded_avatars() {
     let temp = TempDir::new().unwrap();
     let catalog = CharacterCatalog::new(
         temp.path().join("characters"),
-        Version::parse(env!("CARGO_PKG_VERSION")).unwrap(),
+        crate::commands::registry::engine_version(),
     );
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../characters");
     let entries = catalog.install_bundled(&source).unwrap();

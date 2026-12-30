@@ -26,7 +26,11 @@ replace it with a guessed URL, screenshot, or metric.
 
 ## What the build workflows do
 
-All three platform workflows run on `v*` tags and upload their installer
+PawChan note: the three platform workflows only run when started by hand
+(`workflow_dispatch`); pushing a branch or tag does not build or publish
+anything. The rest of this document is inherited from upstream.
+
+When started on a `v*` tag, a platform workflow uploads its installer
 artifacts to the matching GitHub Release. Before uploading, each workflow
 checks that `release-notes/${GITHUB_REF_NAME}.md` exists. The release action
 then uses that same file as `body_path`, so a tag without matching notes fails

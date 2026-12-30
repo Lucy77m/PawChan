@@ -51,6 +51,10 @@ preparing a milestone commit:
      `src/lib/kokoro-bridge.ts`, `plans/SPEC.md`).
   4. Re-run `npm run check:ipc`, `npm test`, `npm run build`, and Rust tests/clippy
      after any upstream sync.
+- PawChan's own version (`Cargo.toml`, `package.json`, `tauri.conf.json`) is
+  independent of upstream. Content compatibility uses `engine_version()` in
+  `src-tauri/src/commands/registry.rs`; raise it when a sync moves to a newer
+  upstream engine, and keep PawChan's version when upstream bumps its own.
 
 ## 3. Git, CI & Milestone Closeout Guardrails
 

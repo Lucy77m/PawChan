@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE);
 const output = path.resolve(process.argv[2] ?? "output/playwright/chat-lifecycle/persistence");
 fs.mkdirSync(output, { recursive:true });
-const db = path.join(process.env.KOKORO_TEST_DATA_ROOT, "com.chyin.kokoro", "kokoro.db");
+const db = path.join(process.env.KOKORO_TEST_DATA_ROOT, "io.github.lucy77m.pawchan", "kokoro.db");
 const browser = await chromium.connectOverCDP("http://127.0.0.1:19333");
 const report = [];
 async function waitFor(predicate) {

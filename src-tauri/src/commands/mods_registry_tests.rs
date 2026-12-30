@@ -537,7 +537,7 @@ fn mod_install_rejects_a_redirected_parent_of_an_existing_managed_root() {
 #[test]
 fn shipped_companions_install_side_by_side_and_remove_independently() {
     let root = TempDir::new().unwrap();
-    let version = Version::parse(env!("CARGO_PKG_VERSION")).unwrap();
+    let version = crate::commands::registry::engine_version();
     let mods = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../mods");
     let ids = [
         "joint-diary", "music-companion", "daily-greetings",

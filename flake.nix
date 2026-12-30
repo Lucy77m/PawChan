@@ -22,7 +22,7 @@
         lib = pkgs.lib;
 
         pname = "kokoro-engine";
-        version = "0.5.1";
+        version = "0.1.0";
 
         src = lib.cleanSource ./.;
 

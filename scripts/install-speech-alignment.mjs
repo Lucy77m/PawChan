@@ -9,7 +9,7 @@ const root = process.platform === "win32" ? process.env.APPDATA
   : process.platform === "darwin" ? path.join(homedir(), "Library/Application Support")
     : process.env.XDG_DATA_HOME || path.join(homedir(), ".local/share");
 if (!root || !path.isAbsolute(root)) throw new Error("Cannot resolve the user data directory");
-const models = path.join(root, "com.chyin.kokoro", "models");
+const models = path.join(root, "io.github.lucy77m.pawchan", "models");
 const destination = path.join(models, "tiny-aligner");
 const source = process.argv[2];
 const upstream = "https://raw.githubusercontent.com/krmanik/tiny-aligner/1f07ad6d186c70baac4fae26c605cc84660d65f7/browser/public";

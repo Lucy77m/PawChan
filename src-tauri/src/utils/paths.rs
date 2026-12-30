@@ -3,9 +3,10 @@ use std::fs::{self, File};
 use std::io;
 use std::path::{Path, PathBuf};
 
-// This is the profile used by existing installations. Both release channels
-// must resolve it independently of their branding and packaging identifiers.
-const PROFILE_DIRECTORY: &str = "com.chyin.kokoro";
+// PawChan's own profile, separate from upstream Kokoro Engine's. Both release
+// channels must resolve it independently of packaging identifiers. Changing it
+// after a release would need a data migration.
+const PROFILE_DIRECTORY: &str = "io.github.lucy77m.pawchan";
 
 /// Keep production path semantics; permit an explicit isolated root in debug
 /// acceptance runs, where APPDATA does not override Windows Known Folder APIs.
@@ -75,7 +76,7 @@ mod tests {
     #[test]
     fn both_channels_use_the_existing_profile() {
         if let Some(root) = data_dir() {
-            assert_eq!(app_data_dir(), root.join("com.chyin.kokoro"));
+            assert_eq!(app_data_dir(), root.join("io.github.lucy77m.pawchan"));
             assert_eq!(try_app_data_dir().unwrap(), app_data_dir());
         }
     }

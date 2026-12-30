@@ -422,7 +422,7 @@ async fn desktop_webhook_and_telegram_execute_the_same_bound_chat() {
     handle.manage(ActivationCoordinator::default());
     handle.manage(crate::characters::catalog::CharacterCatalog::new(
         temp.path().join("characters"),
-        semver::Version::parse(env!("CARGO_PKG_VERSION")).unwrap(),
+        crate::commands::registry::engine_version(),
     ));
     handle.manage(imagegen);
     handle.manage(crate::tts::TtsService::new());

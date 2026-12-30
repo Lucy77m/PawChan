@@ -33,7 +33,7 @@ Harness旁路: Claude Code / Codex / Antigravity / DSH → pawchan-hook (<5ms CL
 
 ## 4. 项目硬红线与跨端契约（不可违背）
 
-1. **宿主优先与零污染（Fail-Open + 隔离验收）**：`pawchan-hook` 在离线、IPC 异常或审批超时时必须在 `<200ms` 内静默 `exit 0`，绝不阻塞宿主；安装器只增删 PawChan 自身条目且改前备份，用户关闭的功能只提醒不代开。本地联调与实机验收一律用 `KOKORO_TEST_DATA_ROOT`、`PAWCHAN_*`、`CLAUDE_CONFIG_DIR` 与临时 WebView2 profile 隔离，**严禁改动用户真实 `~/.claude`、`~/.codex`、`~/.gemini/config/hooks.json`、`~/.dsh` 或 `%APPDATA%/com.chyin.kokoro`**。
+1. **宿主优先与零污染（Fail-Open + 隔离验收）**：`pawchan-hook` 在离线、IPC 异常或审批超时时必须在 `<200ms` 内静默 `exit 0`，绝不阻塞宿主；安装器只增删 PawChan 自身条目且改前备份，用户关闭的功能只提醒不代开。本地联调与实机验收一律用 `KOKORO_TEST_DATA_ROOT`、`PAWCHAN_*`、`CLAUDE_CONFIG_DIR` 与临时 WebView2 profile 隔离，**严禁改动用户真实 `~/.claude`、`~/.codex`、`~/.gemini/config/hooks.json`、`~/.dsh`、`%APPDATA%/io.github.lucy77m.pawchan` 或原版 Kokoro 的 `%APPDATA%/com.chyin.kokoro`**。
 2. **MIT 协议洁癖与素材合规**：保留根目录 `LICENSE`（MIT，含上游 `chyinan` 版权）与 `THIRD_PARTY_NOTICES.md`；严禁引入 `AGPL-3.0` / `GPL-3.0` 依赖（如 `banana-live2d-player`）；LangCore 2D 必须走纯净室 MIT WebGL2 实现；严禁提交密钥、本地 SQLite 数据库、Live2D Cubism 专有 Core 或未授权社区非商二创模型。
 3. **强类型 IPC 与后端状态归属**：`src/lib/kokoro-bridge.ts` 是前后端唯一 IPC 边界，Rust IPC 命令统一返回 `Result<T, String>`，增改命令必须同步更新绑定并通过 `npm run check:ipc`；角色激活与覆盖必须串行经由后端 activation owner（prepare/apply/commit），不绕过后端直接改状态；后端异步 I/O 走 tokio，复杂状态转移优先拆纯 reducer/parser 便于单测。
 4. **Registry 信任与数据安全契约**：官方源与社区源严格隔离，社区 URL / 本地导入强制署名与许可确认（`license_acceptance.rs`）；Registry 与备份写入走 staging、规范路径 containment、大小上限与符号链接/重解析点校验；卸载内容包保留用户角色实例、对话、记忆与设置；删除角色实例须 UI 确认并级联清理归属表，孤儿记忆禁写并清理；语义嵌入不可用时平滑降级 BM25，不阻塞基础聊天。

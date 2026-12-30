@@ -641,7 +641,7 @@ pub async fn install_mod(
     let result = install_mod_archive(
         &bytes,
         &mods_dir,
-        &Version::parse(env!("CARGO_PKG_VERSION")).unwrap_or_else(|_| Version::new(0, 3, 1)),
+        &crate::commands::registry::engine_version(),
         true,
         ModInstallSource::Local,
     )?;
@@ -663,8 +663,7 @@ pub async fn update_mod(
         manager.mods_path.clone()
     };
     let bytes = fs::read(&file_path).map_err(KokoroError::from)?;
-    let engine =
-        Version::parse(env!("CARGO_PKG_VERSION")).unwrap_or_else(|_| Version::new(0, 3, 1));
+    let engine = crate::commands::registry::engine_version();
     let candidate = inspect_mod_archive(&bytes, &engine)?;
     if candidate.id != mod_id {
         return Err(KokoroError::Validation(format!(
@@ -735,7 +734,7 @@ pub async fn install_mod_from_registry(
         &bytes,
         &authoritative,
         &mods_dir,
-        &Version::parse(env!("CARGO_PKG_VERSION")).unwrap_or_else(|_| Version::new(0, 3, 1)),
+        &crate::commands::registry::engine_version(),
         permission_confirmed,
     )?;
     Ok(result.manifest)
@@ -784,7 +783,7 @@ pub async fn install_mod_from_url(
     let result = install_mod_archive(
         &bytes,
         &mods_dir,
-        &Version::parse(env!("CARGO_PKG_VERSION")).unwrap_or_else(|_| Version::new(0, 3, 1)),
+        &crate::commands::registry::engine_version(),
         confirm_untrusted_code,
         ModInstallSource::Url,
     )?;

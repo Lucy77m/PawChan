@@ -5,7 +5,7 @@ import path from "node:path";
 export async function checkBotConfigTransactions({ page, check }) {
   const root = process.env.KOKORO_TEST_DATA_ROOT;
   assert(root && path.isAbsolute(root), "Bot saves require the isolated native fixture data root");
-  const appData = path.join(root, "com.chyin.kokoro");
+  const appData = path.join(root, "io.github.lucy77m.pawchan");
   const configPath = path.join(appData, "bot_config.json");
   await fs.access(path.join(appData, "kokoro.db"));
 

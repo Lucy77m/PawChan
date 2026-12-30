@@ -50,8 +50,12 @@ pub struct CharacterPackageRemoval {
     pub active_fallback: Option<String>,
 }
 
+/// Version that content packages are checked against (the `engine_version`
+/// range of characters, mods and registry entries). It tracks the upstream
+/// Kokoro Engine release this tree is based on, not PawChan's own version:
+/// raise it when an upstream sync moves to a newer engine.
 pub(crate) fn engine_version() -> Version {
-    Version::parse(env!("CARGO_PKG_VERSION")).unwrap_or_else(|_| Version::new(0, 3, 1))
+    Version::new(0, 5, 1)
 }
 
 fn catalog_for_app() -> Result<CharacterCatalog, KokoroError> {

@@ -1,4 +1,4 @@
-# Contributing to Kokoro Engine / 贡献指南
+# Contributing to PawChan / 贡献指南
 
 Thanks for your interest in contributing! / 感谢你对贡献的兴趣！
 
@@ -7,8 +7,8 @@ Thanks for your interest in contributing! / 感谢你对贡献的兴趣！
 1. Fork the repository
 2. Clone your fork:
    ```bash
-   git clone https://github.com/<your-username>/Kokoro-Engine.git
-   cd Kokoro-Engine
+   git clone https://github.com/<your-username>/PawChan.git
+   cd PawChan
    ```
 3. Install dependencies:
    ```bash

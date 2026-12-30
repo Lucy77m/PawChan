@@ -4,6 +4,6 @@
 
 !macro NSIS_HOOK_PREUNINSTALL
   ; Force the "Delete app data" checkbox state to unchecked (0)
-  ; so $APPDATA\com.chyin.kokoro is never removed.
+  ; so $APPDATA\io.github.lucy77m.pawchan is never removed.
   StrCpy $DeleteAppDataCheckboxState 0
 !macroend
