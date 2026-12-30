@@ -9,6 +9,7 @@ use crate::characters::manifest::{
 use crate::characters::merge::CharacterTemplateFields;
 use crate::commands::registry::append_limited_chunk;
 use crate::error::{KokoroError, KokoroResult};
+use crate::langcore;
 use crate::registry::client::{
     sha256_hex, verify_character_archive, MAX_CHARACTER_ARCHIVE_BYTES,
 };
@@ -29,6 +30,7 @@ pub const STAGING_DIR: &str = "community-import-staging";
 pub const RECEIPTS_FILE: &str = "community-license-receipts.json";
 pub const FORMAT_VRM: &str = "vrm";
 pub const FORMAT_ZIP: &str = "zip";
+pub const FORMAT_LANGCORE: &str = "langcore";
 
 const MAX_COMMUNITY_DOWNLOAD_BYTES: u64 = MAX_CHARACTER_ARCHIVE_BYTES;
 const MAX_PREVIEW_NAME_CHARS: usize = 128;
@@ -45,6 +47,8 @@ pub struct CommunityImportPreview {
     pub author: String,
     pub license: String,
     pub license_url: Option<String>,
+    /// License file shipped with the pack, shown verbatim before confirmation.
+    pub license_text: Option<String>,
     pub other_license_url: Option<String>,
     pub commercial_usage: Option<String>,
     pub allow_redistribution: Option<bool>,
@@ -161,6 +165,12 @@ fn redirected(metadata: &fs::Metadata) -> bool {
 }
 
 fn read_local_candidate(path: &Path) -> KokoroResult<(Vec<u8>, &'static str)> {
+    let metadata = fs::symlink_metadata(path)?;
+    if metadata.is_dir() {
+        // A LangCore character folder is repacked so staging holds a single file.
+        let pack = langcore::read_folder(path)?;
+        return Ok((langcore::to_zip(&pack)?, FORMAT_LANGCORE));
+    }
     let extension = path
         .extension()
         .and_then(|value| value.to_str())
@@ -168,9 +178,12 @@ fn read_local_candidate(path: &Path) -> KokoroResult<(Vec<u8>, &'static str)> {
     let expected = match extension.as_deref() {
         Some("vrm") => FORMAT_VRM,
         Some("zip") => FORMAT_ZIP,
-        _ => return Err(validation("choose a .vrm model or character .zip file")),
+        _ => {
+            return Err(validation(
+                "choose a .vrm model, a character .zip or a LangCore folder",
+            ))
+        }
     };
-    let metadata = fs::symlink_metadata(path)?;
     if redirected(&metadata) || !metadata.is_file() {
         return Err(validation("community import source must be a regular file"));
     }
@@ -195,7 +208,19 @@ fn read_local_candidate(path: &Path) -> KokoroResult<(Vec<u8>, &'static str)> {
             "community import file contents do not match its extension",
         ));
     }
-    Ok((bytes, detected))
+    normalize_candidate(bytes, detected)
+}
+
+/// Zips that hold a LangCore rig are reduced to the files PawChan reads.
+fn normalize_candidate(
+    bytes: Vec<u8>,
+    format: &'static str,
+) -> KokoroResult<(Vec<u8>, &'static str)> {
+    if format == FORMAT_ZIP && langcore::looks_like_pack(&bytes) {
+        let pack = langcore::read_zip(&bytes)?;
+        return Ok((langcore::to_zip(&pack)?, FORMAT_LANGCORE));
+    }
+    Ok((bytes, format))
 }
 
 /// GitHub release downloads may follow a single HTTPS hop to GitHub's signed
@@ -407,6 +432,7 @@ struct PreviewFields {
     allow_redistribution: Option<bool>,
     restriction: Option<String>,
     suggested: Vec<String>,
+    license_text: Option<String>,
 }
 
 fn vrm_preview_fields(metadata: &VrmMetadata, fallback_stem: Option<&str>) -> PreviewFields {
@@ -443,6 +469,51 @@ fn vrm_preview_fields(metadata: &VrmMetadata, fallback_stem: Option<&str>) -> Pr
         allow_redistribution: metadata.allow_redistribution,
         restriction,
         suggested,
+        license_text: None,
+    }
+}
+
+fn langcore_preview_fields(
+    pack: &langcore::LangcorePack,
+    fallback_stem: Option<&str>,
+) -> PreviewFields {
+    let name = pack
+        .meta
+        .name
+        .as_deref()
+        .or(fallback_stem)
+        .map(truncate_name)
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| "LangCore Character".to_string());
+    // Terms written in prose are shown in full instead of being guessed at.
+    let notice = pack.meta.notice.clone();
+    let fallback = |unknown: &str| match notice {
+        Some(_) => "See the pack's license file".to_string(),
+        None => unknown.to_string(),
+    };
+    let author = pack
+        .meta
+        .author
+        .clone()
+        .unwrap_or_else(|| fallback("Unknown author"));
+    let license = pack
+        .meta
+        .license
+        .clone()
+        .unwrap_or_else(|| fallback("Unknown license (check the source)"));
+    let restriction = restriction_note(&license, None, None);
+    let suggested = suggested_matchers_from_name(&name);
+    PreviewFields {
+        name,
+        author,
+        license,
+        license_url: None,
+        other_license_url: None,
+        commercial_usage: None,
+        allow_redistribution: None,
+        restriction,
+        suggested,
+        license_text: notice,
     }
 }
 
@@ -456,10 +527,17 @@ fn build_preview(
     fallback_stem: Option<&str>,
 ) -> KokoroResult<CommunityImportPreview> {
     let detected = detect_format(bytes)?;
-    if detected != format {
+    let expected_container = if format == FORMAT_LANGCORE {
+        FORMAT_ZIP
+    } else {
+        format
+    };
+    if detected != expected_container {
         return Err(validation("community import format does not match its contents"));
     }
-    let fields = if format == FORMAT_VRM {
+    let fields = if format == FORMAT_LANGCORE {
+        langcore_preview_fields(&langcore::read_zip(bytes)?, fallback_stem)
+    } else if format == FORMAT_VRM {
         let metadata = vrm::inspect_metadata(bytes)?;
         vrm_preview_fields(&metadata, fallback_stem)
     } else {
@@ -484,10 +562,11 @@ fn build_preview(
             allow_redistribution: None,
             restriction,
             suggested,
+            license_text: None,
         }
     };
     let note = redistribution_note(fields.restriction.as_deref());
-    let terms_text = terms_summary(
+    let mut terms_text = terms_summary(
         format,
         &fields.name,
         &fields.author,
@@ -499,6 +578,12 @@ fn build_preview(
         source_url,
         &note,
     );
+    if let Some(text) = &fields.license_text {
+        terms_text.push_str(&format!(
+            "\nlicense_file_sha256: {}",
+            sha256_hex(text.as_bytes())
+        ));
+    }
     let terms_sha256 = sha256_hex(terms_text.as_bytes());
     Ok(CommunityImportPreview {
         staged_token: token,
@@ -507,6 +592,7 @@ fn build_preview(
         author: fields.author,
         license: fields.license,
         license_url: fields.license_url,
+        license_text: fields.license_text,
         other_license_url: fields.other_license_url,
         commercial_usage: fields.commercial_usage,
         allow_redistribution: fields.allow_redistribution,
@@ -583,6 +669,7 @@ fn staged_data_path(app_data: &Path, token: &str, format: &str) -> KokoroResult<
     let format = match format {
         FORMAT_VRM => FORMAT_VRM,
         FORMAT_ZIP => FORMAT_ZIP,
+        FORMAT_LANGCORE => FORMAT_LANGCORE,
         _ => return Err(validation("invalid staged import format")),
     };
     Ok(staging_directory(app_data).join(format!("{token}.{format}")))
@@ -616,7 +703,7 @@ fn read_staged(app_data: &Path, token: &str) -> KokoroResult<(StagedSource, Vec<
 }
 
 fn remove_staged_files(app_data: &Path, token: &str) {
-    for extension in [FORMAT_VRM, FORMAT_ZIP, "json"] {
+    for extension in [FORMAT_VRM, FORMAT_ZIP, FORMAT_LANGCORE, "json"] {
         let _ = fs::remove_file(staging_directory(app_data).join(format!("{token}.{extension}")));
     }
 }
@@ -735,7 +822,17 @@ pub(crate) async fn confirm_import_in_pool(
         terms_sha256: preview.terms_sha256.clone(),
     };
     let character_id = format!("community-{}", Uuid::new_v4());
-    let (vrm_model, runtime_profile, zip_manifest) = if staged.format == FORMAT_VRM {
+    let mut langcore_model = None;
+    let (vrm_model, runtime_profile, zip_manifest) = if staged.format == FORMAT_LANGCORE {
+        let model = langcore::install(app_data, &langcore::read_zip(&bytes)?)?;
+        langcore_model = Some(model.id);
+        let profile = CharacterRuntimeProfile {
+            harness_matchers: matchers.clone(),
+            attribution: Some(attribution.clone()),
+            ..Default::default()
+        };
+        (None, profile, None)
+    } else if staged.format == FORMAT_VRM {
         let data_path = staged_data_path(app_data, &request.staged_token, &staged.format)?;
         let model = vrm::import_model(app_data, &data_path)?;
         let profile = CharacterRuntimeProfile {
@@ -821,6 +918,10 @@ pub(crate) async fn confirm_import_in_pool(
         user_modified_at: None,
     };
     crate::commands::characters::create_character_in_pool(pool, create).await?;
+    // Bound before activation so the desktop pet shows the new model at once.
+    if let Some(model_id) = &langcore_model {
+        langcore::set_binding(app_data, &character_id, Some(model_id))?;
+    }
     append_receipt(
         app_data,
         CommunityLicenseReceipt {
@@ -871,6 +972,7 @@ pub async fn preview_community_import(
         if bytes.len() as u64 > limit_for_format(format) {
             return Err(validation("community download exceeds the permitted size limit"));
         }
+        let (bytes, format) = normalize_candidate(bytes, format)?;
         tokio::task::spawn_blocking(move || {
             let _work = _work;
             stage_bytes(&app_data, &source, Some(&source), &bytes, format, None)

@@ -40,6 +40,15 @@ event!(
     crate::pet_power::PetPowerStatus
 );
 event!(VrmModelImported, "vrm-model-imported", String);
+// Carries the character whose LangCore model changed; empty means any character.
+event!(LangcoreBindingUpdated, "langcore-binding-updated", String);
+event!(
+    CommunityImportRequested,
+    "community-import-requested",
+    String
+);
+signal!(WorkshopUpdated, "workshop-updated");
+signal!(BookshelfRequested, "bookshelf-requested");
 event!(
     Live2dProfileUpdated,
     "live2d-profile-updated",

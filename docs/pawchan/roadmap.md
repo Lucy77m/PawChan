@@ -25,9 +25,9 @@
 
 ## M4 · 纯净室 LangCore 2D + 重 B 可选操机 + 原 FEIXUE 灵魂层
 **目标**：形成完整护城河与社区二创飞轮。
-- [ ] 交付**纯净室 MIT LangCore 2D WebGL2 渲染器**（`src/features/langcore/`），无缝跑通社区 9 位 LangCore AI 娘（零 AGPL 依赖）；
-- [ ] **重 B 可选模块（MCP-First）**：基于 Kokoro 现有 `src-tauri/src/mcp/`（`rmcp`）提供一键接入 `vercel-labs/agent-desktop`（Apache-2.0 跨平台无障碍树操机）预设 + 不可逆操作悬浮确认卡 + 文件拖拽投喂路由；
-- [ ] **移植老 FEIXUE 独门灵魂**：桌边工坊实体书架（Harness 产出与投喂文档变书和信物）、记忆天气轻量粒子层、梦境碎片与旧书回访 + 可选多宠同屏。
+- [x] 交付**纯净室 MIT LangCore 2D WebGL2 渲染器**（`src/features/langcore/`，零 AGPL 依赖）；社区 LangCore AI 娘角色包仅实测 `ai-deepseek`，其余**未实测**；
+- [x] **重 B 可选模块（MCP-First）**：基于 Kokoro 现有 `src-tauri/src/mcp/`（`rmcp`）提供一键接入 `vercel-labs/agent-desktop`（Apache-2.0 跨平台无障碍树操机）预设 + 不可逆操作悬浮确认卡 + 文件拖拽投喂路由（真实 `agent-desktop` 未实测）；
+- [x] **移植老 FEIXUE 独门灵魂**：桌边工坊实体书架（Harness 产出与投喂文档变书和信物）、记忆天气轻量粒子层、梦境碎片与旧书回访 + 可选多宠同屏。
 
 ---
 

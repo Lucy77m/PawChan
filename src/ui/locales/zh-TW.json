@@ -920,6 +920,18 @@
                     "accessory": "飾品",
                     "any": "任意部位"
                 }
+            },
+            "langcore": {
+                "title": "LangCore 2D",
+                "hint": "分層 2D 角色。請用社群匯入精靈匯入，會先顯示作者與授權。",
+                "empty": "還沒有 LangCore 模型。",
+                "use": "用於目前角色",
+                "using": "使用中",
+                "stop": "停用",
+                "delete": "刪除模型",
+                "confirmDelete": "從 PawChan 刪除「{{name}}」？你原本的檔案不受影響。",
+                "parts": "{{count}} 個圖層",
+                "loadFailed": "這個 LangCore 模型無法顯示。"
             }
         },
         "image_gen": {
@@ -1968,9 +1980,10 @@
             "catalog": "熱門社群目錄"
         },
         "local": {
-            "drop_title": "將 .vrm 模型或角色 .zip 拖到此處",
+            "drop_title": "把 .vrm、角色 .zip 或 LangCore 資料夾拖到這裡",
             "drop_desc": "在確認作者、授權與限制之前，不會寫入任何模型庫或角色目錄。",
-            "choose": "選擇檔案…"
+            "choose": "選擇檔案…",
+            "choose_folder": "選擇 LangCore 角色資料夾…"
         },
         "url": {
             "label": "公開 GitHub Release 或 HTTPS 直連",
@@ -1990,13 +2003,15 @@
             "license_link": "授權頁面",
             "source": "來源網址",
             "terms_summary": "查看授權確認摘要",
+            "license_file": "角色包附帶的授權檔案",
             "character_name": "角色名稱",
             "harness_matchers": "自動變身比對規則",
             "matcher_placeholder": "例如 deepseek*",
             "add_matcher": "新增",
             "accept": "我已閱讀上方原作者（{{author}}）、授權條款（{{license}}）與再散布提醒，並同意在匯入角色上永久保留此署名。",
             "back": "返回",
-            "confirm": "確認署名並匯入"
+            "confirm": "確認署名並匯入",
+            "langcore_package": "LangCore 2D 角色"
         },
         "entry": {
             "button": "社群匯入",
@@ -2008,7 +2023,8 @@
             "no_derivatives": "此授權限制二次改作（ND）。",
             "no_redistribution": "模型資訊標明不允許再散布。",
             "commercial_usage": "模型資訊標明的商業用途限制：{{usage}}。",
-            "keep_license": "請保留原作者的授權；除非授權允許，請勿再散布檔案。"
+            "keep_license": "請保留原作者的授權；除非授權允許，請勿再散布檔案。",
+            "see_license_file": "見角色包附帶的授權檔案"
         },
         "attribution": {
             "title": "社群角色署名",
@@ -2179,10 +2195,69 @@
             "unlock": "解除本命鎖定（{{name}}）",
             "auto_switch": "自動變身為活躍模型",
             "hide": "隱藏懸浮模型",
-            "open_main": "開啟主介面"
+            "open_main": "開啟主介面",
+            "bookshelf": "打開書架",
+            "weather_on": "開啟記憶天氣",
+            "weather_off": "關閉記憶天氣",
+            "invite": "邀請 {{name}} 同畫面"
         },
         "dragging": "拖曳中 · 放開結束",
         "resizing": "調整大小模式",
         "resizing_hint": "拖曳邊緣調整視窗大小 · Ctrl+滾輪微調模型"
+    },
+    "desktopControl": {
+        "preset": {
+            "title": "桌面操作（agent-desktop）",
+            "hint": "可選元件（Apache-2.0），需要你自行安裝。先執行下面的指令，再點新增。預設唯讀。",
+            "allow_control": "同時允許點擊、輸入和開啟應用程式。每一步這類操作都要你確認。",
+            "add": "新增預設",
+            "update": "更新預設"
+        },
+        "confirm": {
+            "title": "允許這步桌面操作？"
+        }
+    },
+    "feeding": {
+        "hint": "放到這裡餵給我",
+        "unsupported": "「{{name}}」我吃不下。",
+        "ask": {
+            "image": "讓我看看這張圖？",
+            "text": "讓我讀一讀這個檔案？",
+            "character": "匯入這個角色？"
+        },
+        "kept": "原始檔案原地保留。",
+        "confirm": "好",
+        "prompt": {
+            "image": "給你看一張圖片《{{name}}》。",
+            "text": "餵給你一份檔案《{{name}}》，讀一讀，說說你的看法。",
+            "truncated": "（只附上了檔案開頭部分。）"
+        }
+    },
+    "workshop": {
+        "title": "書架",
+        "description": "Harness 做完的事和你餵的檔案會變成書。只記名稱、時間和次數。",
+        "empty": "書架還是空的。",
+        "archived": "另有 {{count}} 件舊物收進了檔案箱。",
+        "source": {
+            "harness": "做完的事",
+            "fed": "你餵給我的",
+            "dream": "一個夢"
+        },
+        "work": "約 {{minutes}} 分鐘，{{count}} 步工具操作",
+        "revisited": "翻出來過 {{count}} 次",
+        "remove": "從書架拿走",
+        "dreamTitle": "夢",
+        "revisit": "翻到書架上的《{{title}}》了。",
+        "dream": {
+            "d0": "夢見「{{subject}}」長出腿，變成一枚會走路的書籤。",
+            "d1": "夢裡我們把「{{subject}}」放到了雲做的書架上。",
+            "d2": "夢見「{{subject}}」一直問我，它翻到第幾頁了。",
+            "d3": "夢見一列小火車載著「{{subject}}」回家。",
+            "d4": "夢裡的「{{subject}}」聞起來像剛出爐的麵包。",
+            "d5": "夢見「{{subject}}」不見了，結果就壓在我爪子底下。"
+        }
+    },
+    "guestPet": {
+        "leave": "讓 {{name}} 回去"
     }
 }

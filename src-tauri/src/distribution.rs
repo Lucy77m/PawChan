@@ -3,7 +3,8 @@ use serde::Serialize;
 
 const STEAM: bool = cfg!(feature = "steam");
 pub(crate) fn allows_avatar_request(window: &str, method: &tauri::http::Method) -> bool {
-    !STEAM || (matches!(window, "main" | "pet") && method == tauri::http::Method::GET)
+    let shows_avatar = matches!(window, "main" | "pet") || window.starts_with("guest-");
+    !STEAM || (shows_avatar && method == tauri::http::Method::GET)
 }
 pub(crate) const ALLOW_CUSTOM_LIVE2D: bool = !STEAM;
 pub(crate) const ALLOW_JAILBREAK: bool = !STEAM;

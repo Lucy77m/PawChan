@@ -919,6 +919,18 @@
                     "accessory": "장식품",
                     "any": "모든 부위"
                 }
+            },
+            "langcore": {
+                "title": "LangCore 2D",
+                "hint": "레이어 방식 2D 캐릭터입니다. 커뮤니티 가져오기 마법사로 추가하면 작성자와 라이선스를 먼저 보여 줍니다.",
+                "empty": "아직 LangCore 모델이 없습니다.",
+                "use": "현재 캐릭터에 사용",
+                "using": "사용 중",
+                "stop": "사용 해제",
+                "delete": "모델 삭제",
+                "confirmDelete": "PawChan에서 \"{{name}}\"을(를) 삭제할까요? 원본 파일은 그대로입니다.",
+                "parts": "레이어 {{count}}개",
+                "loadFailed": "이 LangCore 모델을 표시할 수 없습니다."
             }
         },
         "image_gen": {
@@ -1965,9 +1977,10 @@
             "catalog": "커뮤니티 목록"
         },
         "local": {
-            "drop_title": ".vrm 모델 또는 캐릭터 .zip을 여기에 놓으세요",
+            "drop_title": ".vrm, 캐릭터 .zip 또는 LangCore 폴더를 여기에 놓으세요",
             "drop_desc": "작성자, 라이선스, 제한 사항을 확인하기 전에는 모델 라이브러리나 캐릭터 목록에 기록되지 않습니다.",
-            "choose": "파일 선택…"
+            "choose": "파일 선택…",
+            "choose_folder": "LangCore 폴더 선택…"
         },
         "url": {
             "label": "공개 GitHub Release 또는 HTTPS 링크",
@@ -1987,13 +2000,15 @@
             "license_link": "라이선스 페이지",
             "source": "출처",
             "terms_summary": "라이선스 확인 요약 보기",
+            "license_file": "팩에 포함된 라이선스 파일",
             "character_name": "캐릭터 이름",
             "harness_matchers": "자동 전환 매처",
             "matcher_placeholder": "예: deepseek*",
             "add_matcher": "추가",
             "accept": "위의 원작자({{author}}), 라이선스({{license}}), 재배포 안내를 읽었으며 가져온 캐릭터에 이 출처 표시를 유지하는 데 동의합니다.",
             "back": "뒤로",
-            "confirm": "출처 표시와 함께 가져오기"
+            "confirm": "출처 표시와 함께 가져오기",
+            "langcore_package": "LangCore 2D 캐릭터"
         },
         "entry": {
             "button": "커뮤니티",
@@ -2005,7 +2020,8 @@
             "no_derivatives": "이 라이선스는 2차 창작물(ND)을 제한합니다.",
             "no_redistribution": "모델 정보에서 재배포를 허용하지 않습니다.",
             "commercial_usage": "모델 정보에 표시된 상업적 이용 조건: {{usage}}.",
-            "keep_license": "원작자의 라이선스를 유지하고, 라이선스가 허용하지 않는 한 파일을 재배포하지 마세요."
+            "keep_license": "원작자의 라이선스를 유지하고, 라이선스가 허용하지 않는 한 파일을 재배포하지 마세요.",
+            "see_license_file": "팩의 라이선스 파일 참조"
         },
         "attribution": {
             "title": "커뮤니티 출처 표시",
@@ -2176,10 +2192,69 @@
             "unlock": "{{name}} 고정 해제",
             "auto_switch": "사용 중인 모델에 맞춰 캐릭터 변경",
             "hide": "펫 숨기기",
-            "open_main": "메인 창 열기"
+            "open_main": "메인 창 열기",
+            "bookshelf": "책장 열기",
+            "weather_on": "기억 날씨 켜기",
+            "weather_off": "기억 날씨 끄기",
+            "invite": "{{name}} 부르기"
         },
         "dragging": "이동 중 · 놓으면 끝",
         "resizing": "크기 조절 중",
         "resizing_hint": "가장자리를 끌어 크기 조절 · Ctrl+휠로 모델 조절"
+    },
+    "desktopControl": {
+        "preset": {
+            "title": "데스크톱 조작(agent-desktop)",
+            "hint": "직접 설치하는 선택 구성 요소(Apache-2.0)입니다. 아래 명령을 먼저 실행한 뒤 추가하세요. 기본은 읽기 전용입니다.",
+            "allow_control": "클릭, 입력, 앱 실행도 허용합니다. 그런 동작은 매번 확인을 기다립니다.",
+            "add": "프리셋 추가",
+            "update": "프리셋 업데이트"
+        },
+        "confirm": {
+            "title": "이 데스크톱 동작을 허용할까요?"
+        }
+    },
+    "feeding": {
+        "hint": "여기에 놓아 주세요",
+        "unsupported": "\"{{name}}\"은(는) 받을 수 없어요.",
+        "ask": {
+            "image": "이 그림을 보여 줄래요?",
+            "text": "이 파일을 읽어 볼까요?",
+            "character": "이 캐릭터를 가져올까요?"
+        },
+        "kept": "원본 파일은 그대로 둡니다.",
+        "confirm": "네",
+        "prompt": {
+            "image": "그림 \"{{name}}\"을(를) 보여 줄게.",
+            "text": "파일 \"{{name}}\"을(를) 줄게. 읽고 생각을 말해 줘.",
+            "truncated": "(파일 앞부분만 첨부했어요.)"
+        }
+    },
+    "workshop": {
+        "title": "책장",
+        "description": "완료된 하네스 작업과 건넨 파일이 책이 됩니다. 이름, 시간, 횟수만 남깁니다.",
+        "empty": "책장이 아직 비어 있습니다.",
+        "archived": "오래된 항목 {{count}}개는 보관함에 있습니다.",
+        "source": {
+            "harness": "완료한 작업",
+            "fed": "당신이 준 것",
+            "dream": "꿈"
+        },
+        "work": "약 {{minutes}}분, 도구 작업 {{count}}회",
+        "revisited": "다시 꺼내 본 횟수: {{count}}",
+        "remove": "책장에서 치우기",
+        "dreamTitle": "꿈",
+        "revisit": "책장에서 \"{{title}}\"을(를) 다시 찾았어.",
+        "dream": {
+            "d0": "\"{{subject}}\"에 다리가 생겨 걸어 다니는 책갈피가 되는 꿈을 꿨어.",
+            "d1": "꿈에서 \"{{subject}}\"을(를) 구름 책장에 꽂았어.",
+            "d2": "\"{{subject}}\"이(가) 지금 몇 쪽이냐고 자꾸 묻는 꿈을 꿨어.",
+            "d3": "작은 기차가 \"{{subject}}\"을(를) 집으로 싣고 가는 꿈이었어.",
+            "d4": "꿈속의 \"{{subject}}\"에서는 갓 구운 빵 냄새가 났어.",
+            "d5": "\"{{subject}}\"을(를) 잃어버렸는데 내 발밑에 있던 꿈이었어."
+        }
+    },
+    "guestPet": {
+        "leave": "{{name}} 돌려보내기"
     }
 }

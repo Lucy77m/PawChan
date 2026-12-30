@@ -62,6 +62,7 @@ export type CommunityImportWizardDependencies = {
   }) => Promise<CommunityImportResult>;
   readonly cancel: (stagedToken: string) => Promise<void>;
   readonly pickFile: () => Promise<string | null>;
+  readonly pickFolder: () => Promise<string | null>;
   readonly openExternalUrl: (url: string) => Promise<void>;
   readonly listenFileDrop: (handlers: FileDropHandlers) => Promise<() => void>;
 };
@@ -71,6 +72,8 @@ export type CommunityImportWizardProps = {
   readonly onClose: () => void;
   readonly onImported: (result: CommunityImportResult) => void | Promise<void>;
   readonly dependencies?: Partial<CommunityImportWizardDependencies>;
+  /** A local path or URL to preview as soon as the wizard opens. */
+  readonly initialSource?: string;
 };
 
 async function defaultPickFile(): Promise<string | null> {
@@ -78,6 +81,11 @@ async function defaultPickFile(): Promise<string | null> {
     multiple: false,
     filters: [{ name: "AI Companion (.vrm / .zip)", extensions: ["vrm", "zip"] }],
   });
+  return typeof selected === "string" ? selected : null;
+}
+
+async function defaultPickFolder(): Promise<string | null> {
+  const selected = await open({ multiple: false, directory: true });
   return typeof selected === "string" ? selected : null;
 }
 
@@ -107,6 +115,7 @@ export default function CommunityImportWizard({
   onClose,
   onImported,
   dependencies,
+  initialSource,
 }: CommunityImportWizardProps) {
   const { t } = useTranslation();
   const id = useId();
@@ -115,6 +124,7 @@ export default function CommunityImportWizard({
     confirm: dependencies?.confirm ?? confirmCommunityImport,
     cancel: dependencies?.cancel ?? cancelCommunityImport,
     pickFile: dependencies?.pickFile ?? defaultPickFile,
+    pickFolder: dependencies?.pickFolder ?? defaultPickFolder,
     openExternalUrl: dependencies?.openExternalUrl ?? defaultOpenExternalUrl,
     listenFileDrop: dependencies?.listenFileDrop ?? defaultListenFileDrop,
   }), [dependencies]);
@@ -169,6 +179,15 @@ export default function CommunityImportWizard({
     };
   }, [acceptsDrop, deps]);
 
+  const openedSource = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!isOpen) openedSource.current = undefined;
+    else if (initialSource && openedSource.current !== initialSource) {
+      openedSource.current = initialSource;
+      previewDropRef.current?.(initialSource);
+    }
+  }, [isOpen, initialSource]);
+
   if (!isOpen) return null;
 
   // Both fields carry the same sentence when the license restricts the work.
@@ -214,11 +233,11 @@ export default function CommunityImportWizard({
 
   previewDropRef.current = path => { if (!busy) void runPreview(path); };
 
-  const pickLocalFile = async () => {
+  const pickLocal = async (pick: () => Promise<string | null>) => {
     if (busy) return;
     setError(null);
     try {
-      const path = await deps.pickFile();
+      const path = await pick();
       if (path) await runPreview(path);
     } catch (reason) {
       setError(getKokoroErrorMessage(reason));
@@ -345,11 +364,20 @@ export default function CommunityImportWizard({
                     type="button"
                     data-community-pick-file
                     disabled={busy}
-                    onClick={() => void pickLocalFile()}
+                    onClick={() => void pickLocal(deps.pickFile)}
                     className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] px-4 py-2 text-xs font-semibold text-[var(--color-text-secondary)] transition hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:opacity-50"
                   >
                     {busy ? <Loader2 size={14} className="animate-spin" /> : <FileUp size={14} />}
                     {t("communityImport.local.choose", { defaultValue: "Choose file…" })}
+                  </button>
+                  <button
+                    type="button"
+                    data-community-pick-folder
+                    disabled={busy}
+                    onClick={() => void pickLocal(deps.pickFolder)}
+                    className="text-xs text-[var(--color-text-muted)] underline-offset-2 transition hover:text-[var(--color-accent)] hover:underline disabled:opacity-50"
+                  >
+                    {t("communityImport.local.choose_folder", { defaultValue: "Choose LangCore folder…" })}
                   </button>
                 </div>
               )}
@@ -467,19 +495,21 @@ export default function CommunityImportWizard({
                 <div className="min-w-0">
                   <h3 className="text-base font-semibold" data-community-preview-name>{preview.name}</h3>
                   <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
-                    {preview.format === "vrm" ? "VRM" : t("communityImport.preview.character_package", { defaultValue: "Character package (.zip)" })}
+                    {preview.format === "vrm" ? "VRM" : preview.format === "langcore"
+                      ? t("communityImport.preview.langcore_package", { defaultValue: "LangCore 2D character" })
+                      : t("communityImport.preview.character_package", { defaultValue: "Character package (.zip)" })}
                   </p>
                 </div>
                 <span className="shrink-0 rounded-full border border-[var(--color-border-accent)]/50 px-2.5 py-1 text-[10px] text-[var(--color-accent)]">
-                  {preview.format === "vrm" ? "vrm" : "zip"}
+                  {preview.format}
                 </span>
               </div>
               <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-xs">
                 <dt className="text-[var(--color-text-muted)]">{t("communityImport.preview.author", { defaultValue: "Original author" })}</dt>
-                <dd data-community-preview-author className="break-words font-medium">{preview.author}</dd>
+                <dd data-community-preview-author className="break-words font-medium">{localizeLicenseNote(preview.author, t)}</dd>
                 <dt className="text-[var(--color-text-muted)]">{t("communityImport.preview.license", { defaultValue: "License" })}</dt>
                 <dd data-community-preview-license className="break-words font-medium">
-                  {preview.license}
+                  {localizeLicenseNote(preview.license, t)}
                   {preview.license_url && (
                     <button
                       type="button"
@@ -496,6 +526,14 @@ export default function CommunityImportWizard({
                   {preview.source_url ?? preview.source}
                 </dd>
               </dl>
+              {preview.license_text && (
+                <div className="mt-3">
+                  <p className="mb-1 text-[11px] font-semibold text-[var(--color-text-secondary)]">
+                    {t("communityImport.preview.license_file", { defaultValue: "License file included in this pack" })}
+                  </p>
+                  <pre data-community-license-file tabIndex={0} className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/25 p-2 text-[10px] leading-4 text-[var(--color-text-secondary)]">{preview.license_text}</pre>
+                </div>
+              )}
               {licenseNotes.length > 0 && (
                 <div data-community-preview-notes className="mt-3 space-y-1.5 rounded-xl border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-[11px] leading-5 text-amber-200">
                   {licenseNotes.map(note => <p key={note}>{localizeLicenseNote(note, t)}</p>)}
@@ -576,8 +614,8 @@ export default function CommunityImportWizard({
                 <span>
                   {t("communityImport.preview.accept", {
                     defaultValue: "I have read the original author, license and redistribution notes above, and I agree to keep this attribution with the imported character.",
-                    author: preview.author,
-                    license: preview.license,
+                    author: localizeLicenseNote(preview.author, t),
+                    license: localizeLicenseNote(preview.license, t),
                   })}
                 </span>
               </label>

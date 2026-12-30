@@ -296,7 +296,11 @@ async fn execute_single_tool_after_approval(
         }
         evaluate_permission_decision(&action, &settings)
     };
-    if !matches!(permission_decision, PermissionDecision::Allow) {
+    // The person just approved, which answers a pending-approval decision. Hard denials still hold.
+    if !matches!(
+        permission_decision,
+        PermissionDecision::Allow | PermissionDecision::DenyPendingApproval { .. }
+    ) {
         return Err(
             crate::actions::permission::decision_reason(&permission_decision)
                 .unwrap_or("tool permission policy denied")
@@ -450,6 +454,13 @@ pub(super) async fn wait_for_tool_approval_and_execute(
         return Err(KokoroError::Chat(e));
     }
 
+    // Desktop-control tools also get a floating card; it comes down when this wait ends.
+    let card = crate::desktop_control::hold(
+        outcome.action.as_ref(),
+        &outcome.invocation.args,
+        &approval_request_id,
+    );
+
     emit_tool_trace_event(
         ctx.chat,
         ChatPolicy::Desktop,
@@ -465,6 +476,7 @@ pub(super) async fn wait_for_tool_approval_and_execute(
         receiver,
     )
     .await?;
+    drop(card);
 
     match decision {
         ToolApprovalDecision::Approved => {

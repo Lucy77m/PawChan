@@ -58,6 +58,17 @@ pub fn evaluate_permission_decision(
         };
     }
 
+    if crate::desktop_control::requires_confirmation(action)
+        && settings
+            .blocked_risk_tags
+            .iter()
+            .all(|tag| matches!(tag, ActionRiskTag::Write) || !action.risk_tags.contains(tag))
+    {
+        return PermissionDecision::DenyPendingApproval {
+            reason: "Denied pending approval: desktop control needs a confirmation".to_string(),
+        };
+    }
+
     for tag in &action.risk_tags {
         if !settings.blocked_risk_tags.contains(tag) {
             continue;

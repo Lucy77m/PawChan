@@ -102,6 +102,26 @@ export const commands = {
 	importVrmModel: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<VrmModelInfo_Serialize>("import_vrm_model", { path }, options),
 	listVrmModels: (options?: InvokeOptions) => __TAURI_INVOKE<VrmModelInfo_Serialize[]>("list_vrm_models", undefined, options),
 	deleteVrmModel: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_vrm_model", { id }, options),
+	listLangcoreModels: (options?: InvokeOptions) => __TAURI_INVOKE<LangcoreModelInfo_Serialize[]>("list_langcore_models", undefined, options),
+	getLangcoreRig: (modelId: string, options?: InvokeOptions) => __TAURI_INVOKE<LangcoreRig_Serialize>("get_langcore_rig", { modelId }, options),
+	deleteLangcoreModel: (modelId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_langcore_model", { modelId }, options),
+	getLangcoreBinding: (characterId: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("get_langcore_binding", { characterId }, options),
+	setLangcoreBinding: (characterId: string, modelId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_langcore_binding", { characterId, modelId }, options),
+	/**  Desktop operations waiting for a click. Answered through the chat tool approval commands. */
+	listDesktopConfirmations: (options?: InvokeOptions) => __TAURI_INVOKE<DesktopConfirmation[]>("list_desktop_confirmations", undefined, options),
+	inspectFeeding: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<FeedingOffer>("inspect_feeding", { path }, options),
+	readFeedingText: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<FeedingText>("read_feeding_text", { path }, options),
+	uploadFeedingImage: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("upload_feeding_image", { path }, options),
+	listWorkshopObjects: (options?: InvokeOptions) => __TAURI_INVOKE<WorkshopObject_Serialize[]>("list_workshop_objects", undefined, options),
+	/**  Takes a book off the shelf. No file on disk is involved. */
+	removeWorkshopObject: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_workshop_object", { id }, options),
+	/**  A dream or an old book worth mentioning now, or nothing. */
+	takeWorkshopMoment: (options?: InvokeOptions) => __TAURI_INVOKE<WorkshopMoment_Serialize | null>("take_workshop_moment", undefined, options),
+	listGuestCandidates: (options?: InvokeOptions) => __TAURI_INVOKE<GuestPet_Serialize[]>("list_guest_candidates", undefined, options),
+	openGuestPet: (characterId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_guest_pet", { characterId }, options),
+	/**  The character a guest window should draw. */
+	getGuestPet: (options?: InvokeOptions) => __TAURI_INVOKE<GuestPet_Serialize | null>("get_guest_pet", undefined, options),
+	closeGuestPet: (options?: InvokeOptions) => __TAURI_INVOKE<null>("close_guest_pet", undefined, options),
 	generateImage: (prompt: string, providerId: string | null, params: ImageGenParams_Deserialize | null, options?: InvokeOptions) => __TAURI_INVOKE<ImageGenResult>("generate_image", { prompt, providerId, params }, options),
 	getImagegenConfig: (options?: InvokeOptions) => __TAURI_INVOKE<Response<ImageGenSystemConfig_Serialize>>("get_imagegen_config", undefined, options),
 	saveImagegenConfig: (config: ImageGenSystemConfig_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_imagegen_config", { config }, options),
@@ -284,6 +304,7 @@ export const commands = {
 
 /** Events */
 export const events = {
+	bookshelfRequested: makeEvent<BookshelfRequested, BookshelfRequested>("bookshelf-requested"),
 	bubbleTextUpdate: makeEvent<BubbleTextUpdate, BubbleTextUpdate>("bubble-text-update"),
 	cameraObservation: makeEvent<CameraObservation, CameraObservation>("camera-observation"),
 	characterRuntimeCommitted: makeEvent<CharacterRuntimeCommitted_Serialize, CharacterRuntimeCommitted_Deserialize>("character-runtime-committed"),
@@ -303,6 +324,7 @@ export const events = {
 	chatTurnTranslation: makeEvent<ChatTurnTranslationEvent_Serialize, ChatTurnTranslationEvent_Deserialize>("chat-turn-translation"),
 	chatTyping: makeEvent<ChatTypingEvent_Serialize, ChatTypingEvent_Deserialize>("chat-typing"),
 	chatWarning: makeEvent<ChatWarningEvent_Serialize, ChatWarningEvent_Deserialize>("chat-warning"),
+	communityImportRequested: makeEvent<CommunityImportRequested, CommunityImportRequested>("community-import-requested"),
 	companionMoodUpdated: makeEvent<CompanionMoodUpdated_Serialize, CompanionMoodUpdated_Deserialize>("companion-mood-updated"),
 	harnessApprovalRequested: makeEvent<HarnessApprovalRequested, HarnessApprovalRequested>("harness-approval-requested"),
 	harnessApprovalResolved: makeEvent<HarnessApprovalResolved_Serialize, HarnessApprovalResolved_Deserialize>("harness-approval-resolved"),
@@ -312,6 +334,7 @@ export const events = {
 	idleBehavior: makeEvent<IdleBehaviorEvent_Serialize, IdleBehaviorEvent_Deserialize>("idle-behavior"),
 	imagegenDone: makeEvent<ImageGenDone_Serialize, ImageGenDone_Deserialize>("imagegen:done"),
 	imagegenError: makeEvent<ImagegenError, ImagegenError>("imagegen:error"),
+	langcoreBindingUpdated: makeEvent<LangcoreBindingUpdated, LangcoreBindingUpdated>("langcore-binding-updated"),
 	live2dModelSelectionUpdated: makeEvent<Live2dModelSelectionUpdated_Serialize, Live2dModelSelectionUpdated_Deserialize>("live2d-model-selection-updated"),
 	live2dProfileUpdated: makeEvent<Live2dProfileUpdated_Serialize, Live2dProfileUpdated_Deserialize>("live2d-profile-updated"),
 	memoryEmbeddingModelProgress: makeEvent<MemoryEmbeddingModelDownloadProgress_Serialize, MemoryEmbeddingModelDownloadProgress_Deserialize>("memory:embedding-model-progress"),
@@ -348,6 +371,7 @@ export const events = {
 	visionStatus: makeEvent<VisionStatusChanged, VisionStatusChanged>("vision-status"),
 	voiceInterruptStt: makeEvent<VoiceInterruptStt, VoiceInterruptStt>("voice-interrupt-stt"),
 	vrmModelImported: makeEvent<VrmModelImported, VrmModelImported>("vrm-model-imported"),
+	workshopUpdated: makeEvent<WorkshopUpdated, WorkshopUpdated>("workshop-updated"),
 };
 
 /* Constants */
@@ -569,6 +593,8 @@ export type BackupStats = {
 	messages: number,
 	configs: number,
 };
+
+export type BookshelfRequested = null;
 
 export type BotConfig = BotConfig_Serialize | BotConfig_Deserialize;
 
@@ -1392,6 +1418,8 @@ export type CommunityImportPreview_Deserialize = {
 	author: string,
 	license: string,
 	license_url?: string | null,
+	/**  License file shipped with the pack, shown verbatim before confirmation. */
+	license_text?: string | null,
 	other_license_url?: string | null,
 	commercial_usage?: string | null,
 	allow_redistribution?: boolean | null,
@@ -1411,6 +1439,8 @@ export type CommunityImportPreview_Serialize = {
 	author: string,
 	license: string,
 	license_url: string | null,
+	/**  License file shipped with the pack, shown verbatim before confirmation. */
+	license_text: string | null,
 	other_license_url: string | null,
 	commercial_usage: string | null,
 	allow_redistribution: boolean | null,
@@ -1422,6 +1452,8 @@ export type CommunityImportPreview_Serialize = {
 	terms_sha256: string,
 	terms_text: string,
 };
+
+export type CommunityImportRequested = string;
 
 export type CommunityImportResult = CommunityImportResult_Serialize | CommunityImportResult_Deserialize;
 
@@ -1648,6 +1680,14 @@ export type DeleteMemoryRequest = {
 	id: number,
 };
 
+export type DesktopConfirmation = {
+	approval_request_id: string,
+	tool: string,
+	server_name: string,
+	/**  One `name: value` pair per line, shortened so the card stays readable. */
+	arguments: string,
+};
+
 export type DiscordBotConfig = DiscordBotConfig_Serialize | DiscordBotConfig_Deserialize;
 
 export type DiscordBotConfig_Deserialize = {
@@ -1823,6 +1863,22 @@ export type FailureRetry_Serialize = {
 	expected_history_revision: number | null,
 };
 
+export type FeedingKind = "image" | "text" | 
+/**  A model or character package; it goes through the community import wizard. */
+"character" | "unsupported";
+
+export type FeedingOffer = {
+	path: string,
+	name: string,
+	kind: FeedingKind,
+};
+
+export type FeedingText = {
+	name: string,
+	content: string,
+	truncated: boolean,
+};
+
 export type FullscreenBehavior = "pause-and-hide" | "throttle-only" | "ignore";
 
 export type Gender = "male" | "female" | "neutral";
@@ -1835,6 +1891,22 @@ export type GptSovitsModels = {
 export type GreetingAction = "none" | "consume_without_emit" | { emit: {
 	content: string,
 } };
+
+export type GuestPet = GuestPet_Serialize | GuestPet_Deserialize;
+
+export type GuestPet_Deserialize = {
+	character_id: string,
+	name: string,
+	vrm_model?: string | null,
+	langcore_model?: string | null,
+};
+
+export type GuestPet_Serialize = {
+	character_id: string,
+	name: string,
+	vrm_model: string | null,
+	langcore_model: string | null,
+};
 
 export type HarnessApprovalRequested = PendingApproval;
 
@@ -2277,6 +2349,42 @@ export type JsonValue_Serialize = boolean | number | null | string | JsonValue_S
 
 /**  统一的 Kokoro 错误类型，支持结构化序列化 */
 export type KokoroError = { code: "Config"; message: string } | { code: "BotConfigConflict"; message: string } | { code: "DreamProposalStale"; message: string } | { code: "Database"; message: string } | { code: "Llm"; message: string } | { code: "Tts"; message: string } | { code: "Stt"; message: string } | { code: "Io"; message: string } | { code: "ExternalService"; message: string } | { code: "Mod"; message: string } | { code: "NotFound"; message: string } | { code: "Unauthorized"; message: string } | { code: "Internal"; message: string } | { code: "Chat"; message: string } | { code: "ChatPersistence"; message: string } | { code: "ContentBlocked"; message: string } | { code: "Validation"; message: string };
+
+export type LangcoreBindingUpdated = string;
+
+export type LangcoreModelInfo = LangcoreModelInfo_Serialize | LangcoreModelInfo_Deserialize;
+
+export type LangcoreModelInfo_Deserialize = {
+	id: string,
+	name: string,
+	author?: string | null,
+	license?: string | null,
+	part_count: number,
+	canvas_width: number,
+	canvas_height: number,
+};
+
+export type LangcoreModelInfo_Serialize = {
+	id: string,
+	name: string,
+	author: string | null,
+	license: string | null,
+	part_count: number,
+	canvas_width: number,
+	canvas_height: number,
+};
+
+export type LangcoreRig = LangcoreRig_Serialize | LangcoreRig_Deserialize;
+
+export type LangcoreRig_Deserialize = {
+	info: LangcoreModelInfo_Deserialize,
+	rig_json: string,
+};
+
+export type LangcoreRig_Serialize = {
+	info: LangcoreModelInfo_Serialize,
+	rig_json: string,
+};
 
 export type LegacyChatError = string | ChatErrorEvent;
 
@@ -3030,6 +3138,8 @@ export type ModThemeOverride_Serialize = ModThemeJson_Serialize;
 
 export type ModUnload = null;
 
+export type MomentKind = "dream" | "revisit";
+
 export type MoodKind = 
 /**  Several failures in a short time. */
 "worried" | 
@@ -3105,6 +3215,14 @@ export type NotebookView_Serialize = {
 	totals: NotebookTotals_Serialize,
 	today: string,
 };
+
+export type ObjectKind = 
+/**  A finished harness session or a fed document. */
+"book" | 
+/**  A fed picture. */
+"keepsake" | "dream";
+
+export type ObjectSource = "harness" | "fed" | "dream";
 
 export type OllamaModelInfo = OllamaModelInfo_Serialize | OllamaModelInfo_Deserialize;
 
@@ -4184,6 +4302,60 @@ export type WebhookBotConfig_Serialize = {
 	send_voice_reply: boolean,
 	character_id: string | null,
 };
+
+export type WorkshopMoment = WorkshopMoment_Serialize | WorkshopMoment_Deserialize;
+
+export type WorkshopMoment_Deserialize = {
+	kind: MomentKind,
+	object: WorkshopObject_Deserialize,
+};
+
+export type WorkshopMoment_Serialize = {
+	kind: MomentKind,
+	object: WorkshopObject_Serialize,
+};
+
+export type WorkshopObject = WorkshopObject_Serialize | WorkshopObject_Deserialize;
+
+export type WorkshopObject_Deserialize = {
+	id: string,
+	kind: ObjectKind,
+	source: ObjectSource,
+	/**  A harness id, a file name, or for a dream the title it is about. */
+	title: string,
+	/**  Books are shelved next to others with the same key. */
+	group: string,
+	/**  The shelf position, or `None` once the book moved to the archive. */
+	slot?: number | null,
+	duration_secs?: number,
+	tool_count?: number,
+	/**  Which dream sentence to show. */
+	template?: number,
+	created_at: number,
+	revisited_at?: number | null,
+	revisit_count?: number,
+};
+
+export type WorkshopObject_Serialize = {
+	id: string,
+	kind: ObjectKind,
+	source: ObjectSource,
+	/**  A harness id, a file name, or for a dream the title it is about. */
+	title: string,
+	/**  Books are shelved next to others with the same key. */
+	group: string,
+	/**  The shelf position, or `None` once the book moved to the archive. */
+	slot: number | null,
+	duration_secs: number,
+	tool_count: number,
+	/**  Which dream sentence to show. */
+	template: number,
+	created_at: number,
+	revisited_at: number | null,
+	revisit_count: number,
+};
+
+export type WorkshopUpdated = null;
 
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;

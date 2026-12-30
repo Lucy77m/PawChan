@@ -26,6 +26,8 @@ import {
     getToolToggleTitle,
 } from "./mcpToolDisplay";
 import { parseMcpJson } from "@/lib/mcp-server-config";
+import AgentDesktopPreset from "@/features/desktop-control/AgentDesktopPreset";
+import { AGENT_DESKTOP_NAME } from "@/features/desktop-control/preset";
 
 // ── Example placeholder ─────────────────────────────────
 const EXAMPLE_JSON = JSON.stringify({
@@ -494,6 +496,9 @@ export default function McpTab({ initialServers, visionEnabled, isActive = false
                     ))}
                 </div>
             )}
+
+            <AgentDesktopPreset added={servers.some(server => server.name === AGENT_DESKTOP_NAME)}
+                onAdded={() => void reloadAll()} />
 
             {/* Add server panel */}
             <AnimatePresence>

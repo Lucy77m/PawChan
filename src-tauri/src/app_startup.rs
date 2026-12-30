@@ -95,6 +95,7 @@ fn start_harness(
     app.manage(persona.clone());
     let home = crate::markdown_memory::CompanionHome::new(app_data.to_path_buf());
     app.manage(home.clone());
+    app.manage(crate::workshop::Workshop::open(app_data));
     let companion = app
         .try_state::<crate::ai::context::AIOrchestrator>()
         .map(|ai| {

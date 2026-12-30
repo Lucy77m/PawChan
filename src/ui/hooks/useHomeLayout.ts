@@ -119,9 +119,11 @@ interface HomeLayoutOptions {
   onModelLoaded?: () => void;
   idle?: boolean;
   onboardingOpen: boolean;
+  /** A LangCore model bound to the active character replaces the other renderers. */
+  langcoreModel?: string | null;
 }
 
-export function useHomeLayout({ displayMode, customModelPath: savedModel, vrmModel, backgroundLight, runtimeReady, gazeTracking, renderFps, idle, onModelLoaded, onboardingOpen }: HomeLayoutOptions) {
+export function useHomeLayout({ langcoreModel, displayMode, customModelPath: savedModel, vrmModel, backgroundLight, runtimeReady, gazeTracking, renderFps, idle, onModelLoaded, onboardingOpen }: HomeLayoutOptions) {
   const customModelPath = distribution.allowCustomLive2d ? savedModel : null;
   const [chatPanelWidth, setChatPanelWidth] = useState(CHAT_PANEL_MIN_WIDTH);
   const activeLive2dModelPath = customModelPath ?? BUILTIN_LIVE2D_MODEL_PATH;
@@ -172,7 +174,9 @@ export function useHomeLayout({ displayMode, customModelPath: savedModel, vrmMod
   return useMemo(
     () => createLayout({
       mode: displayMode,
-      model: vrmModel
+      model: langcoreModel
+        ? { kind: "langcore", id: langcoreModel }
+        : vrmModel
         ? { kind: "vrm", id: vrmModel, backgroundLight }
         : { kind: "live2d", url: modelUrl, path: activeLive2dModelPath, source: activeModelSource },
       gazeTracking,
@@ -184,6 +188,6 @@ export function useHomeLayout({ displayMode, customModelPath: savedModel, vrmMod
       onChatPanelWidthPreview: applyChatPanelWidth,
       onChatPanelWidthChange: handleChatPanelWidthChange,
     }),
-    [displayMode, modelUrl, vrmModel, backgroundLight, activeLive2dModelPath, activeModelSource, gazeTracking, renderFps, idle, onModelLoaded, chatPanelWidth, onboardingOpen, handleChatPanelWidthChange]
+    [langcoreModel, displayMode, modelUrl, vrmModel, backgroundLight, activeLive2dModelPath, activeModelSource, gazeTracking, renderFps, idle, onModelLoaded, chatPanelWidth, onboardingOpen, handleChatPanelWidthChange]
   );
 }

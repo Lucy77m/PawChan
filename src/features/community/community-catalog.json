@@ -4,6 +4,18 @@
   "notice": "Pure metadata directory: PawChan never bundles or mirrors community models. Every download happens on the original author's page under their own license; bring the downloaded .vrm or .zip back here to import with attribution.",
   "entries": [
     {
+      "id": "langcore-live2d-studio",
+      "name": "LangCore 2D 角色包（语核酱 / AI 娘合集）",
+      "subtitle": "Misakago/langcore-live2d-studio · public/characters",
+      "author": "Misakago 与各角色作者（见原仓 CREDITS 与各目录 LICENSE）",
+      "source_url": "https://github.com/Misakago/langcore-live2d-studio",
+      "license": "素材默认 CC BY-NC-ND 4.0（以各角色目录为准）",
+      "format_hint": "LangCore 角色文件夹（rig.json + parts/）",
+      "access": "open_creator_page",
+      "harness_matchers": [],
+      "note": "在原仓下载后，选择单个角色的文件夹导入。仅供个人非商业使用，不得改作或再分发；PawChan 不包含其中任何素材或代码。"
+    },
+    {
       "id": "deepseek-whale-girl-hub",
       "name": "大肥鱼 / DeepSeek 鲸鱼娘资源导航",
       "subtitle": "Awesome Whale Girl · VRM / Live2D / 表情与二创索引",

@@ -11,7 +11,7 @@ import type { ChatTurnSnapshot } from "../../lib/kokoro-bridge";
 
 export interface PetChatState {
     isStreaming: boolean;
-    sendMessage: (text: string) => Promise<void>;
+    sendMessage: (text: string, images?: string[]) => Promise<void>;
 }
 
 /** Greetings and idle messages the companion starts itself. */
@@ -98,7 +98,7 @@ export function usePetChat(): PetChatState {
             scheduleHide();
         }
     }, [revision, replyRequestId, requestId, text, error, active, proactive, view.character_id]);
-    const sendMessage = async (text: string) => {
+    const sendMessage = async (text: string, images?: string[]) => {
         if (!text.trim() || sending.current) return;
         sending.current = true;
         const sendingScope = scope.current;
@@ -107,7 +107,7 @@ export function usePetChat(): PetChatState {
         setRequest({ id: client_request_id, characterId: view.character_id });
         void commands.showBubbleWindow("...").catch(() => {});
         try {
-            await chatApplication.send({ message: text, client_request_id,
+            await chatApplication.send({ message: text, client_request_id, ...(images ? { images } : {}),
                 character_id: view.character_id, conversation_id: view.conversation_id ?? undefined,
                 conversation_generation: view.generation });
         }

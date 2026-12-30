@@ -976,8 +976,8 @@ function AttributionLine({ raw }: { readonly raw: string | undefined }) {
         <span className="block truncate text-[10px] text-[var(--color-text-muted)]" data-character-attribution-summary>
             {t("communityImport.attribution.summary", {
                 defaultValue: "by {{author}} · {{license}}",
-                author: attribution.author,
-                license: attribution.license,
+                author: localizeLicenseNote(attribution.author, t),
+                license: localizeLicenseNote(attribution.license, t),
             })}
         </span>
     );
@@ -1006,10 +1006,10 @@ function AttributionCard({ raw }: { readonly raw: string | undefined }) {
                 {t("communityImport.attribution.title", { defaultValue: "Community attribution" })}
             </div>
             <p data-attribution-author>
-                {t("communityImport.attribution.author", { defaultValue: "Author" })}: <strong>{attribution.author}</strong>
+                {t("communityImport.attribution.author", { defaultValue: "Author" })}: <strong>{localizeLicenseNote(attribution.author, t)}</strong>
             </p>
             <p data-attribution-license>
-                {t("communityImport.attribution.license", { defaultValue: "License" })}: <strong>{attribution.license}</strong>
+                {t("communityImport.attribution.license", { defaultValue: "License" })}: <strong>{localizeLicenseNote(attribution.license, t)}</strong>
             </p>
             {attribution.commercial_note && (
                 <p className="text-[var(--color-text-muted)]">{localizeLicenseNote(attribution.commercial_note, t)}</p>

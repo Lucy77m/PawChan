@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { createEventSubscriptions } from "@/lib/event-subscriptions";
 import { HarnessApprovalCard, HarnessStatusCard } from "@/features/harness/HarnessBubbleCards";
 import { isHarnessSnapshot, type HarnessSnapshot } from "@/features/harness/harness-state";
+import { DesktopConfirmCard, useDesktopConfirmation } from "@/features/desktop-control/DesktopConfirmCard";
 import type { PendingApproval } from "@/lib/generated/ipc";
 
 function LoadingDots() {
@@ -19,6 +20,7 @@ export default function BubbleWindow() {
     const [approval, setApproval] = useState<PendingApproval | null>(null);
     const [resolving, setResolving] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
+    const desktop = useDesktopConfirmation();
 
     useEffect(() => {
         const subscriptions = createEventSubscriptions();
@@ -96,6 +98,18 @@ export default function BubbleWindow() {
 
     const harnessStatus = source === "harness" && harness && harness.state !== "idle" ? harness : null;
     const showChat = chatVisible && Boolean(text);
+    // A window raised only for a confirmation goes away again, so it cannot cover what is clicked next.
+    const hadCard = useRef(false);
+    const otherContent = Boolean(approval || harnessStatus || showChat);
+    useEffect(() => {
+        if (desktop.card) {
+            hadCard.current = true;
+        } else if (hadCard.current) {
+            hadCard.current = false;
+            if (!otherContent) void commands.hideBubbleWindow().catch(() => {});
+        }
+    }, [desktop.card, otherContent]);
+
     const cardMotion = {
         initial: { opacity: 0, y: 6, scale: 0.97 },
         animate: { opacity: 1, y: 0, scale: 1 },
@@ -127,6 +141,14 @@ export default function BubbleWindow() {
                             resolving={resolving}
                             onResolve={(allow) => { void handleResolve(allow); }}
                         />
+                    </motion.div>
+                ) : desktop.card ? (
+                    <motion.div
+                        key={`desktop-${desktop.card.approval_request_id}`}
+                        {...cardMotion}
+                        style={{ width: "100%", display: "flex", justifyContent: "center" }}
+                    >
+                        <DesktopConfirmCard card={desktop.card} onAnswer={desktop.answer} />
                     </motion.div>
                 ) : harnessStatus ? (
                     <motion.div

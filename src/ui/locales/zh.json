@@ -928,6 +928,18 @@
                     "accessory": "饰品",
                     "any": "任意部位"
                 }
+            },
+            "langcore": {
+                "title": "LangCore 2D",
+                "hint": "分层 2D 角色。请用社区导入向导导入，会先显示作者和许可。",
+                "empty": "还没有 LangCore 模型。",
+                "use": "用于当前角色",
+                "using": "使用中",
+                "stop": "停用",
+                "delete": "删除模型",
+                "confirmDelete": "从 PawChan 删除“{{name}}”？你原来的文件不受影响。",
+                "parts": "{{count}} 个图层",
+                "loadFailed": "这个 LangCore 模型无法显示。"
             }
         },
         "image_gen": {
@@ -1977,9 +1989,10 @@
             "catalog": "热门社区目录"
         },
         "local": {
-            "drop_title": "将 .vrm 模型或角色 .zip 拖到此处",
+            "drop_title": "把 .vrm、角色 .zip 或 LangCore 文件夹拖到这里",
             "drop_desc": "在确认作者、许可与限制之前，不会写入任何模型库或角色目录。",
-            "choose": "选择文件…"
+            "choose": "选择文件…",
+            "choose_folder": "选择 LangCore 角色文件夹…"
         },
         "url": {
             "label": "公开 GitHub Release 或 HTTPS 直链",
@@ -1999,13 +2012,15 @@
             "license_link": "协议页面",
             "source": "来源地址",
             "terms_summary": "查看许可确认摘要",
+            "license_file": "角色包附带的许可文件",
             "character_name": "角色名称",
             "harness_matchers": "自动变身匹配规则",
             "matcher_placeholder": "例如 deepseek*",
             "add_matcher": "添加",
             "accept": "我已阅读上方原作者（{{author}}）、许可协议（{{license}}）与再分发提醒，并同意在导入角色上永久保留该署名。",
             "back": "返回",
-            "confirm": "确认署名并导入"
+            "confirm": "确认署名并导入",
+            "langcore_package": "LangCore 2D 角色"
         },
         "entry": {
             "button": "社区导入",
@@ -2017,7 +2032,8 @@
             "no_derivatives": "该许可限制二次改作（ND）。",
             "no_redistribution": "模型信息标明不允许再分发。",
             "commercial_usage": "模型信息标明的商业用途限制：{{usage}}。",
-            "keep_license": "请保留原作者的许可；除非许可允许，不要再分发文件。"
+            "keep_license": "请保留原作者的许可；除非许可允许，不要再分发文件。",
+            "see_license_file": "见角色包附带的许可文件"
         },
         "attribution": {
             "title": "社区角色署名",
@@ -2188,10 +2204,69 @@
             "unlock": "解除本命锁定（{{name}}）",
             "auto_switch": "自动变身为活跃模型",
             "hide": "隐藏悬浮模型",
-            "open_main": "打开主界面"
+            "open_main": "打开主界面",
+            "bookshelf": "打开书架",
+            "weather_on": "开启记忆天气",
+            "weather_off": "关闭记忆天气",
+            "invite": "邀请 {{name}} 同屏"
         },
         "dragging": "拖动中 · 松手退出",
         "resizing": "调整大小模式",
         "resizing_hint": "拖动边缘调整窗口大小 · Ctrl+滚轮微调模型"
+    },
+    "desktopControl": {
+        "preset": {
+            "title": "桌面操作（agent-desktop）",
+            "hint": "可选组件（Apache-2.0），需要你自己安装。先运行下面的命令，再点添加。默认只读。",
+            "allow_control": "同时允许点击、输入和打开应用。每一步这类操作都要你确认。",
+            "add": "添加预设",
+            "update": "更新预设"
+        },
+        "confirm": {
+            "title": "允许这步桌面操作？"
+        }
+    },
+    "feeding": {
+        "hint": "放到这里喂给我",
+        "unsupported": "“{{name}}”我吃不下。",
+        "ask": {
+            "image": "让我看看这张图？",
+            "text": "让我读一读这个文件？",
+            "character": "导入这个角色？"
+        },
+        "kept": "原文件原地保留。",
+        "confirm": "好",
+        "prompt": {
+            "image": "给你看一张图片《{{name}}》。",
+            "text": "喂给你一份文件《{{name}}》，读一读，说说你的看法。",
+            "truncated": "（只附上了文件开头部分。）"
+        }
+    },
+    "workshop": {
+        "title": "书架",
+        "description": "Harness 做完的活和你喂的文件会变成书。只记名称、时间和次数。",
+        "empty": "书架还是空的。",
+        "archived": "另有 {{count}} 件旧物收进了档案箱。",
+        "source": {
+            "harness": "做完的活",
+            "fed": "你喂给我的",
+            "dream": "一个梦"
+        },
+        "work": "约 {{minutes}} 分钟，{{count}} 步工具操作",
+        "revisited": "翻出来过 {{count}} 次",
+        "remove": "从书架拿走",
+        "dreamTitle": "梦",
+        "revisit": "翻到书架上的《{{title}}》了。",
+        "dream": {
+            "d0": "梦见“{{subject}}”长出腿，变成一枚会走路的书签。",
+            "d1": "梦里我们把“{{subject}}”放到了云做的书架上。",
+            "d2": "梦见“{{subject}}”一直问我，它翻到第几页了。",
+            "d3": "梦见一列小火车载着“{{subject}}”回家。",
+            "d4": "梦里的“{{subject}}”闻起来像刚出炉的面包。",
+            "d5": "梦见“{{subject}}”不见了，结果就压在我爪子底下。"
+        }
+    },
+    "guestPet": {
+        "leave": "让 {{name}} 回去"
     }
 }

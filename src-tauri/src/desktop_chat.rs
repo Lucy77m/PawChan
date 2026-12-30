@@ -74,6 +74,11 @@ impl ChatDesktop for TauriChatDesktop {
             return Ok(());
         };
         validate_json(&payload)?;
+        if name == "chat-turn-tool" && crate::desktop_control::announces_card(&payload) {
+            if let Err(error) = crate::commands::pet::ensure_bubble_window(&app) {
+                tracing::warn!(target: "tools", %error, "confirmation bubble was not shown");
+            }
+        }
         app.emit(name, payload)
             .map_err(|error| error.to_string())
     }

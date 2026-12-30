@@ -919,6 +919,18 @@
                     "accessory": "アクセサリー",
                     "any": "任意の部位"
                 }
+            },
+            "langcore": {
+                "title": "LangCore 2D",
+                "hint": "レイヤー式の2Dキャラクターです。コミュニティ取り込みウィザードから追加すると、先に作者とライセンスが表示されます。",
+                "empty": "LangCore モデルはまだありません。",
+                "use": "このキャラクターで使う",
+                "using": "使用中",
+                "stop": "使うのをやめる",
+                "delete": "モデルを削除",
+                "confirmDelete": "PawChan から「{{name}}」を削除しますか？元のファイルは残ります。",
+                "parts": "{{count}} レイヤー",
+                "loadFailed": "この LangCore モデルを表示できません。"
             }
         },
         "image_gen": {
@@ -1965,9 +1977,10 @@
             "catalog": "コミュニティ一覧"
         },
         "local": {
-            "drop_title": ".vrm モデルまたはキャラクター .zip をここにドロップ",
+            "drop_title": ".vrm、キャラクター .zip、LangCore フォルダをここにドロップ",
             "drop_desc": "作者・ライセンス・制限を確認するまで、モデルライブラリやキャラクター一覧には書き込まれません。",
-            "choose": "ファイルを選択…"
+            "choose": "ファイルを選択…",
+            "choose_folder": "LangCore フォルダを選択…"
         },
         "url": {
             "label": "公開 GitHub Release または HTTPS リンク",
@@ -1987,13 +2000,15 @@
             "license_link": "ライセンスページ",
             "source": "出典",
             "terms_summary": "ライセンス確認サマリーを表示",
+            "license_file": "このパックに含まれるライセンスファイル",
             "character_name": "キャラクター名",
             "harness_matchers": "自動切り替えマッチャー",
             "matcher_placeholder": "例: deepseek*",
             "add_matcher": "追加",
             "accept": "上記の原作者（{{author}}）・ライセンス（{{license}}）・再配布の注意を確認し、インポートしたキャラクターにこのクレジットを保持することに同意します。",
             "back": "戻る",
-            "confirm": "クレジット付きでインポート"
+            "confirm": "クレジット付きでインポート",
+            "langcore_package": "LangCore 2D キャラクター"
         },
         "entry": {
             "button": "コミュニティ",
@@ -2005,7 +2020,8 @@
             "no_derivatives": "このライセンスは改変（ND）を制限しています。",
             "no_redistribution": "モデル情報で再配布が許可されていません。",
             "commercial_usage": "モデル情報に記載された商用利用の条件：{{usage}}。",
-            "keep_license": "原作者のライセンスを保持し、ライセンスで許可されていない限り再配布しないでください。"
+            "keep_license": "原作者のライセンスを保持し、ライセンスで許可されていない限り再配布しないでください。",
+            "see_license_file": "パックのライセンスファイルを参照"
         },
         "attribution": {
             "title": "コミュニティクレジット",
@@ -2176,10 +2192,69 @@
             "unlock": "{{name}} の固定を解除",
             "auto_switch": "使用中のモデルに合わせてキャラクターを変更",
             "hide": "ペットを隠す",
-            "open_main": "メイン画面を開く"
+            "open_main": "メイン画面を開く",
+            "bookshelf": "本棚を開く",
+            "weather_on": "記憶の天気を表示",
+            "weather_off": "記憶の天気を隠す",
+            "invite": "{{name}} を呼ぶ"
         },
         "dragging": "移動中 · 離すと終了",
         "resizing": "サイズ変更中",
         "resizing_hint": "端をドラッグしてサイズ変更 · Ctrl+ホイールでモデル調整"
+    },
+    "desktopControl": {
+        "preset": {
+            "title": "デスクトップ操作（agent-desktop）",
+            "hint": "任意のヘルパー（Apache-2.0）で、インストールはご自身で行います。下のコマンドを実行してから追加してください。初期状態は読み取り専用です。",
+            "allow_control": "クリック、入力、アプリの起動も許可する。その操作は毎回あなたの確認を待ちます。",
+            "add": "プリセットを追加",
+            "update": "プリセットを更新"
+        },
+        "confirm": {
+            "title": "このデスクトップ操作を許可しますか？"
+        }
+    },
+    "feeding": {
+        "hint": "ここに置いてね",
+        "unsupported": "「{{name}}」は受け取れません。",
+        "ask": {
+            "image": "この画像を見せてくれる？",
+            "text": "このファイルを読んでもいい？",
+            "character": "このキャラクターを取り込みますか？"
+        },
+        "kept": "元のファイルはそのまま残ります。",
+        "confirm": "はい",
+        "prompt": {
+            "image": "画像「{{name}}」を見せるね。",
+            "text": "ファイル「{{name}}」を渡すね。読んで感想を聞かせて。",
+            "truncated": "（ファイルの冒頭だけを添付しています。）"
+        }
+    },
+    "workshop": {
+        "title": "本棚",
+        "description": "完了したハーネスの作業と渡したファイルが本になります。残るのは名前と時間と回数だけです。",
+        "empty": "本棚はまだ空です。",
+        "archived": "古いもの {{count}} 件は保管箱にあります。",
+        "source": {
+            "harness": "完了した作業",
+            "fed": "あなたからの贈り物",
+            "dream": "夢"
+        },
+        "work": "約 {{minutes}} 分、ツール操作 {{count}} 回",
+        "revisited": "読み返した回数：{{count}}",
+        "remove": "本棚から外す",
+        "dreamTitle": "夢",
+        "revisit": "本棚の「{{title}}」をまた見つけたよ。",
+        "dream": {
+            "d0": "「{{subject}}」に足が生えて、歩くしおりになる夢を見た。",
+            "d1": "夢の中で「{{subject}}」を雲の本棚にしまったよ。",
+            "d2": "「{{subject}}」が今何ページかを何度も聞いてくる夢だった。",
+            "d3": "小さな汽車が「{{subject}}」を家まで運ぶ夢を見た。",
+            "d4": "夢の中の「{{subject}}」は焼きたてパンの匂いがした。",
+            "d5": "「{{subject}}」をなくしたと思ったら、自分の手の下にあった夢。"
+        }
+    },
+    "guestPet": {
+        "leave": "{{name}} を帰す"
     }
 }

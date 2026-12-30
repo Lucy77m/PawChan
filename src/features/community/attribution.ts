@@ -8,6 +8,7 @@ const LICENSE_NOTES: readonly (readonly [RegExp, string])[] = [
   [/The model metadata does not allow redistribution\./g, "no_redistribution"],
   [/VRM metadata commercial usage: (.+?)\.(?=\s|$)/g, "commercial_usage"],
   [/Keep the original author's license; do not redistribute files unless the license allows it\./g, "keep_license"],
+  [/See the pack's license file/g, "see_license_file"],
 ];
 
 export function localizeLicenseNote(note: string, t: TFunction): string {

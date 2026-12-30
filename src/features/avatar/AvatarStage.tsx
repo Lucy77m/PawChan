@@ -19,7 +19,8 @@ export type AvatarModel = {
   url: string;
   path?: string | null;
   source?: AvatarModelSource;
-} | { kind: "vrm"; id: string; backgroundLight?: BackgroundLight | null };
+} | { kind: "vrm"; id: string; backgroundLight?: BackgroundLight | null }
+  | { kind: "langcore"; id: string };
 
 export interface AvatarViewProps extends AvatarPositionOptions {
   onHitAreaTap?: (hitArea: string) => void;
@@ -44,6 +45,32 @@ const builtinModel = {
 } as const satisfies AvatarModel;
 
 type VrmRenderer = typeof import("../vrm/VrmViewer").default;
+
+type LangcoreRenderer = typeof import("../langcore/LangcoreViewer").default;
+
+function LangcoreStage({ modelId, ...view }: AvatarViewProps & { modelId: string }) {
+  const { t } = useTranslation();
+  const [Viewer, setViewer] = useState<LangcoreRenderer | null>(null);
+  const [failed, setFailed] = useState(false);
+  const onLoadError = useCallback((error: unknown) => {
+    console.warn("[AvatarStage] LangCore model unavailable", error);
+    setFailed(true);
+  }, []);
+  useEffect(() => {
+    let disposed = false;
+    void import("../langcore/LangcoreViewer")
+      .then(({ default: renderer }) => { if (!disposed) setViewer(() => renderer); })
+      .catch(error => { if (!disposed) onLoadError(error); });
+    return () => { disposed = true; };
+  }, [onLoadError]);
+
+  if (failed) {
+    return <div role="status" className="pointer-events-none absolute top-4 inset-x-4 text-center text-xs">
+      <span className="rounded-lg bg-black/60 px-3 py-2 text-white">{t("settings.model.langcore.loadFailed")}</span>
+    </div>;
+  }
+  return Viewer && <Viewer {...view} modelId={modelId} onLoadError={onLoadError} />;
+}
 
 function VrmStage({ modelId, backgroundLight, onModelLoaded, ...view }: AvatarViewProps & {
   modelId: string;
@@ -110,6 +137,8 @@ function VrmStage({ modelId, backgroundLight, onModelLoaded, ...view }: AvatarVi
 
 export function AvatarStage({ model = builtinModel, ...view }: AvatarViewProps & { model?: AvatarModel }) {
   switch (model.kind) {
+    case "langcore":
+      return <LangcoreStage key={model.id} {...view} modelId={model.id} />;
     case "vrm":
       return <VrmStage key={model.id} {...view} modelId={model.id} backgroundLight={model.backgroundLight} />;
     case "live2d": {

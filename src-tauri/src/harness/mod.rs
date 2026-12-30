@@ -9,7 +9,7 @@ pub mod events;
 pub mod installer;
 pub mod mood;
 pub mod persona;
-mod presence;
+pub(crate) mod presence;
 pub mod protocol;
 pub mod quota;
 pub mod runtime;

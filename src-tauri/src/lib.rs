@@ -12,6 +12,7 @@ pub mod commands;
 pub mod community_import;
 pub mod config;
 mod desktop_chat;
+pub mod desktop_control;
 mod desktop_heartbeat;
 mod distribution;
 pub mod error;
@@ -19,6 +20,7 @@ pub mod harness;
 pub mod hooks;
 pub mod imagegen;
 pub mod ipc;
+pub mod langcore;
 #[cfg(desktop)]
 mod license_acceptance;
 mod lifecycle;
@@ -37,6 +39,7 @@ pub mod tts;
 pub mod utils;
 pub mod vision;
 mod vrm;
+pub mod workshop;
 
 use crate::lifecycle::AppLifecycle;
 use crate::utils::logging::init_logging;
@@ -122,6 +125,7 @@ pub fn run() {
         .register_uri_scheme_protocol("mod", crate::mods::protocol::handle_mod_request)
         .register_uri_scheme_protocol("live2d", commands::live2d_protocol::handle_live2d_request())
         .register_asynchronous_uri_scheme_protocol("vrm", commands::vrm::serve_model)
+        .register_asynchronous_uri_scheme_protocol("langcore", commands::langcore::serve_part)
         .register_uri_scheme_protocol(
             "character-instance-resource",
             commands::live2d_protocol::handle_character_instance_resource_request(),

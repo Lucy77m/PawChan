@@ -366,3 +366,103 @@ fn startup_clears_previews_abandoned_by_the_last_run() {
     assert!(!staging.exists());
     assert!(receipts_path(root.path()).exists());
 }
+
+#[tokio::test]
+async fn langcore_folder_imports_as_a_character_bound_to_its_model() {
+    let temp = TempDir::new().unwrap();
+    let app = temp.path().join("app");
+    let pool = migrated_pool().await;
+    let source = temp.path().join("sample-girl");
+    fs::create_dir_all(source.join("parts")).unwrap();
+    fs::write(
+        source.join("rig.json"),
+        br#"{"canvasWidth":8,"canvasHeight":8,"parts":[{"id":"face","src":"parts/face.png","bounds":{"x":0,"y":0,"w":4,"h":4}}]}"#,
+    )
+    .unwrap();
+    fs::write(
+        source.join("parts/face.png"),
+        crate::langcore::tests::png(4, 4),
+    )
+    .unwrap();
+    fs::write(
+        source.join("pack.json"),
+        br#"{"author":"Painter","license":"CC-BY-NC-ND-4.0"}"#,
+    )
+    .unwrap();
+
+    let preview = preview_local_source(&app, source.to_str().unwrap()).unwrap();
+    assert_eq!(preview.format, FORMAT_LANGCORE);
+    assert_eq!(preview.author, "Painter");
+    assert!(preview.commercial_note.as_deref().unwrap().contains("ND"));
+    assert!(!app.join(crate::langcore::LIBRARY_DIR).exists());
+
+    let result = confirm_import_in_pool(
+        &pool,
+        &app,
+        ConfirmCommunityImportRequest {
+            staged_token: preview.staged_token,
+            license_accepted: true,
+            character_name: None,
+            harness_matchers: None,
+            activate: None,
+        },
+        None,
+    )
+    .await
+    .unwrap();
+    assert_eq!(result.format, FORMAT_LANGCORE);
+    assert!(crate::langcore::binding(&app, &result.character_id).is_some());
+}
+
+#[tokio::test]
+async fn langcore_license_file_is_shown_before_import_and_kept_with_the_model() {
+    let temp = TempDir::new().unwrap();
+    let app = temp.path().join("app");
+    let pool = migrated_pool().await;
+    let source = temp.path().join("prose-terms");
+    fs::create_dir_all(source.join("parts")).unwrap();
+    fs::write(
+        source.join("rig.json"),
+        br#"{"canvasWidth":8,"canvasHeight":8,"parts":[{"id":"face","src":"parts/face.png","bounds":{"x":0,"y":0,"w":4,"h":4}}]}"#,
+    )
+    .unwrap();
+    fs::write(
+        source.join("parts/face.png"),
+        crate::langcore::tests::png(4, 4),
+    )
+    .unwrap();
+    fs::write(
+        source.join("LICENSE.md"),
+        "# Terms\nArt by Painter, CC BY-NC-SA 4.0.\n",
+    )
+    .unwrap();
+
+    let preview = preview_local_source(&app, source.to_str().unwrap()).unwrap();
+    assert_eq!(preview.author, "See the pack's license file");
+    assert_eq!(
+        preview.license_text.as_deref(),
+        Some("# Terms\nArt by Painter, CC BY-NC-SA 4.0.")
+    );
+    assert!(preview.terms_text.contains("license_file_sha256: "));
+
+    confirm_import_in_pool(
+        &pool,
+        &app,
+        ConfirmCommunityImportRequest {
+            staged_token: preview.staged_token,
+            license_accepted: true,
+            character_name: None,
+            harness_matchers: None,
+            activate: None,
+        },
+        None,
+    )
+    .await
+    .unwrap();
+    let model = crate::langcore::list_models(&app).unwrap().remove(0);
+    let kept = app
+        .join(crate::langcore::LIBRARY_DIR)
+        .join(model.id)
+        .join("LICENSE.md");
+    assert!(fs::read_to_string(kept).unwrap().contains("Art by Painter"));
+}

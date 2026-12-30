@@ -15,6 +15,7 @@ export const APP_SETTING_KEYS = {
   provisionedCharacterTemplateIds: "kokoro_provisioned_character_template_ids_v2",
   displayMode: "kokoro_display_mode",
   gazeTracking: "kokoro_gaze_tracking",
+  memoryWeather: "pawchan_memory_weather",
   vrmQuality: "kokoro_vrm_quality",
   persona: "kokoro_persona",
   proactiveEnabled: "kokoro_proactive_enabled",

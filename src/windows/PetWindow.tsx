@@ -22,6 +22,10 @@ import { useCompanionMood } from "../features/pet/useCompanionMood";
 import { useTranslation } from "react-i18next";
 import { ArrowUp } from "lucide-react";
 import { useHarnessState } from "../features/harness/useHarnessState";
+import { useLangcoreBinding } from "../features/langcore/useLangcoreBinding";
+import PetFeeding from "../features/workshop/PetFeeding";
+import PetMoment from "../features/workshop/PetMoment";
+import WeatherLayer from "../features/workshop/WeatherLayer";
 import { useHarnessQuota } from "../features/harness/useHarnessQuota";
 import { isHarnessActiveState } from "../features/harness/harness-state";
 import { isQuotaLow } from "../features/harness/quota";
@@ -177,6 +181,11 @@ export default function PetWindow() {
     const { t } = useTranslation();
     const harnessQuotas = useHarnessQuota();
     const harnessQuotaLow = harnessQuotas.some(isQuotaLow);
+    const langcoreId = useLangcoreBinding(activeCharacter?.id);
+    const stageModel = useMemo<AvatarModel | undefined>(
+        () => langcoreId ? { kind: "langcore", id: langcoreId } : model,
+        [langcoreId, model],
+    );
 
     useEffect(() => {
         let disposed = false;
@@ -749,6 +758,17 @@ export default function PetWindow() {
         void commands.recordCompanionTouch().catch(() => {});
     }, []);
 
+    const [weatherOn, setWeatherOn] = useState(() => readBooleanSetting(APP_SETTING_KEYS.memoryWeather, true));
+    const [guestCandidates, setGuestCandidates] = useState<{ character_id: string; name: string }[]>([]);
+    useEffect(() => {
+        if (!contextMenu.visible) return;
+        let disposed = false;
+        void commands.listGuestCandidates()
+            .then((list) => { if (!disposed && Array.isArray(list)) setGuestCandidates(list.slice(0, 4)); })
+            .catch(() => {});
+        return () => { disposed = true; };
+    }, [contextMenu.visible]);
+
     const contextMenuItems = useMemo(() => [
         {
             label: t(isResizeMode ? "petStatus.menu.resize_exit" : "petStatus.menu.resize"),
@@ -767,11 +787,34 @@ export default function PetWindow() {
             onClick: toggleAutoSwitch,
         },
         { label: t("petStatus.menu.hide"), onClick: () => commands.hidePetWindow().catch(console.error) },
+        ...guestCandidates.map((guest) => ({
+            label: t("petStatus.menu.invite", { name: guest.name }),
+            onClick: () => {
+                void commands.openGuestPet(guest.character_id).catch(console.error);
+                setContextMenu(m => ({ ...m, visible: false }));
+            },
+        })),
+        {
+            label: t(weatherOn ? "petStatus.menu.weather_off" : "petStatus.menu.weather_on"),
+            onClick: () => {
+                window.localStorage.setItem(APP_SETTING_KEYS.memoryWeather, String(!weatherOn));
+                setWeatherOn(!weatherOn);
+                setContextMenu(m => ({ ...m, visible: false }));
+            },
+        },
+        {
+            label: t("petStatus.menu.bookshelf"),
+            onClick: () => {
+                void events.showMainWindow.emit()
+                    .then(() => events.bookshelfRequested.emit())
+                    .catch(console.error);
+            },
+        },
         {
             label: t("petStatus.menu.open_main"),
             onClick: () => events.showMainWindow.emit().catch(console.error),
         },
-    ], [activeCharacter, isResizeMode, personaPolicy?.auto_switch_enabled, personaPolicy?.locked_character_id, t, toggleAutoSwitch, togglePersonaLock]);
+    ], [activeCharacter, guestCandidates, weatherOn, isResizeMode, personaPolicy?.auto_switch_enabled, personaPolicy?.locked_character_id, t, toggleAutoSwitch, togglePersonaLock]);
 
     return (
         <div
@@ -831,11 +874,11 @@ export default function PetWindow() {
                 style={{ position: "absolute", inset: 0, pointerEvents: isDragMode ? "none" : "auto" }}
             >
                 {configLoaded && selectionReady && stageState !== "released" && !powerFrame.paused && <AvatarStage
-                    model={model}
+                    model={stageModel}
                     backgroundAlpha={0}
                     displayMode="full"
                     gazeTracking={gazeTracking}
-                    fixedSize={canvasSize ?? (model?.kind === "vrm"
+                    fixedSize={canvasSize ?? (stageModel?.kind === "vrm"
                         ? { width: window.innerWidth, height: window.innerHeight }
                         : undefined)}
                     scaleMultiplier={scaleMultiplier}
@@ -879,6 +922,16 @@ export default function PetWindow() {
                     </div>
                 </div>
             )}
+
+            {weatherOn && (
+                <WeatherLayer
+                    mood={mood?.kind ?? null}
+                    harness={harnessState?.state ?? null}
+                    paused={stageState !== "visible" || powerFrame.paused || powerFrame.mode === "battery-idle"}
+                />
+            )}
+            <PetFeeding busy={isStreaming} onFeed={sendMessage} />
+            <PetMoment quiet={stageState !== "visible" || powerFrame.paused || isStreaming || chatInputVisible || isResizeMode} />
 
             {/* Context menu */}
             <PetContextMenu

@@ -106,6 +106,9 @@ impl CompanionRuntime {
         loop {
             tokio::select! {
                 Some((event, at)) = events.recv() => {
+                    if self.home.config().journal_enabled {
+                        self.on_workshop(|workshop| workshop.observe_harness(&event, at));
+                    }
                     if let Some(ai) = self.app.try_state::<AIOrchestrator>() {
                         let character = ai.get_character_id().await;
                         self.home.record_event(&character, &event, at);
@@ -130,6 +133,9 @@ impl CompanionRuntime {
 
             let totals = self.mood.with(|tracker| (tracker.finished, tracker.failed));
             let idle = idle_seconds();
+            if self.home.config().journal_enabled {
+                self.on_workshop(|workshop| workshop.tick(idle, Local::now()));
+            }
             if let Some(absence) = presence.poll(idle, now) {
                 greeting = Some(PendingGreeting {
                     absence,
@@ -164,6 +170,16 @@ impl CompanionRuntime {
                     tracing::warn!(target: "companion", %error, "the Markdown mirror was not updated");
                 }
             }
+        }
+    }
+
+    /// Runs a bookshelf step and tells the windows when the shelf changed.
+    fn on_workshop(&self, step: impl FnOnce(&crate::workshop::Workshop) -> bool) {
+        let Some(workshop) = self.app.try_state::<crate::workshop::Workshop>() else {
+            return;
+        };
+        if step(&workshop) {
+            let _ = emit(&self.app, crate::ipc::events::WorkshopUpdated);
         }
     }
 

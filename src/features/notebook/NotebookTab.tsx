@@ -13,6 +13,7 @@ import { harnessKindLabel } from "@/features/harness/harness-state";
 import { inputClasses, sectionHeadingClasses } from "@/ui/styles/settings-primitives";
 import { SettingsSwitchRow } from "@/ui/widgets/settings/SettingsSwitch";
 import { useActionDialog } from "@/ui/widgets/ActionDialog";
+import Bookshelf from "@/features/workshop/Bookshelf";
 import { dayLevel, formatDate, monthCells, monthOf, shiftMonth, taskCount, weekdayNames } from "./notebook-core";
 
 const buttonClasses = "inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] px-3.5 py-1.5 text-sm text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:opacity-50 disabled:pointer-events-none";
@@ -266,6 +267,8 @@ export default function NotebookTab({ characterId }: { characterId: string }) {
                     </ul>
                 </section>
             )}
+
+            <Bookshelf />
 
             <section className="settings-section">
                 <h3>{t("notebook.mirror.title")}</h3>

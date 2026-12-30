@@ -1,5 +1,6 @@
 import { commands, events } from "@/lib/generated/ipc";
 import { useHomeLayout } from "./ui/hooks/useHomeLayout";
+import { useLangcoreBinding } from "./features/langcore/useLangcoreBinding";
 import { useOnboarding } from "./ui/hooks/useOnboarding";
 import { useMemoryModelDownload } from "./ui/hooks/useMemoryModelDownload";
 import { useQQAuthorization } from "./ui/hooks/useQQAuthorization";
@@ -236,6 +237,7 @@ function App({ revealApp }: { revealApp?: () => void }) {
   const [tourFromWelcome, setTourFromWelcome] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [globalCommunityImportOpen, setGlobalCommunityImportOpen] = useState(false);
+  const [communityImportSource, setCommunityImportSource] = useState<string>();
   const [activeSettingsTab, setActiveSettingsTab] = useState<SettingsTabId>(() => {
     const saved = readStringSetting(APP_SETTING_KEYS.settingsActiveTab, "");
     return normalizeSettingsTabId(saved);
@@ -761,7 +763,9 @@ function App({ revealApp }: { revealApp?: () => void }) {
     return () => window.clearTimeout(fallback);
   }, [runtimeReady, onboarding.open, revealApp]);
 
+  const langcoreModel = useLangcoreBinding(activeCharacterId);
   const layout = useHomeLayout({
+    langcoreModel,
     onModelLoaded: revealApp,
     displayMode, customModelPath, vrmModel, backgroundLight, runtimeReady, gazeTracking, renderFps: homeFrameLimit,
     idle: homeFrameLimit < renderFps, onboardingOpen: onboarding.open,
@@ -793,6 +797,27 @@ function App({ revealApp }: { revealApp?: () => void }) {
     sync();
     window.addEventListener('resize', sync);
     return () => window.removeEventListener('resize', sync);
+  }, []);
+
+  // The pet's "open bookshelf" lands on the notebook tab, where the shelf is.
+  useEffect(() => {
+    const subscriptions = createEventSubscriptions();
+    void subscriptions.listen(events.bookshelfRequested.listen, () => {
+      setActiveSettingsTab("notebook");
+      setSettingsOpen(true);
+    });
+    return subscriptions.dispose;
+  }, []);
+
+  // A character package dropped on the pet opens the import wizard here.
+  useEffect(() => {
+    const subscriptions = createEventSubscriptions();
+    void subscriptions.listen(events.communityImportRequested.listen, ({ payload }) => {
+      if (!payload) return;
+      setCommunityImportSource(payload);
+      setGlobalCommunityImportOpen(true);
+    });
+    return subscriptions.dispose;
   }, []);
 
   // Listen for pet window requesting main window to show
@@ -1914,10 +1939,12 @@ function App({ revealApp }: { revealApp?: () => void }) {
         <Suspense fallback={null}>
           <CommunityImportWizard
             open
-            onClose={() => setGlobalCommunityImportOpen(false)}
+            initialSource={communityImportSource}
+            onClose={() => { setGlobalCommunityImportOpen(false); setCommunityImportSource(undefined); }}
             onImported={async (result) => {
               setCharacters(await listCharacters());
               setGlobalCommunityImportOpen(false);
+              setCommunityImportSource(undefined);
               try {
                 await onboarding.overlay.onCharacterSelect(result.character_id);
               } catch {

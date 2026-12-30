@@ -36,6 +36,7 @@ const preview: CommunityImportPreview = {
   suggested_harness_matchers: ["deepseek*"],
   terms_sha256: "a".repeat(64),
   terms_text: "PawChan community import terms v1",
+  license_text: null,
 };
 
 const result: CommunityImportResult = {
@@ -63,6 +64,7 @@ function renderWizard(overrides: Partial<CommunityImportWizardProps> = {}, deps:
     confirm: vi.fn(async () => result),
     cancel: vi.fn(async () => undefined),
     pickFile: vi.fn(async () => "/tmp/DeepSeek-Fish.vrm"),
+    pickFolder: vi.fn(async () => null),
     openExternalUrl: vi.fn(async () => undefined),
     listenFileDrop: vi.fn(async () => () => undefined),
     ...deps,

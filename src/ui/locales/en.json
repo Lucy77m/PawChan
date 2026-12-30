@@ -928,6 +928,18 @@
                     "accessory": "Accessory",
                     "any": "Any Area"
                 }
+            },
+            "langcore": {
+                "title": "LangCore 2D",
+                "hint": "Layered 2D characters. Import them with the community wizard, which shows the author and license first.",
+                "empty": "No LangCore model yet.",
+                "use": "Use for this character",
+                "using": "In use",
+                "stop": "Stop using",
+                "delete": "Delete model",
+                "confirmDelete": "Delete \"{{name}}\" from PawChan? Your original files are not touched.",
+                "parts": "{{count}} layers",
+                "loadFailed": "This LangCore model could not be shown."
             }
         },
         "image_gen": {
@@ -1977,9 +1989,10 @@
             "catalog": "Community directory"
         },
         "local": {
-            "drop_title": "Drop a .vrm model or character .zip here",
+            "drop_title": "Drop a .vrm, a character .zip or a LangCore folder here",
             "drop_desc": "Nothing is installed before you review the author, license and restrictions.",
-            "choose": "Choose file…"
+            "choose": "Choose file…",
+            "choose_folder": "Choose LangCore folder…"
         },
         "url": {
             "label": "Public GitHub Release or HTTPS link",
@@ -1999,13 +2012,15 @@
             "license_link": "License page",
             "source": "Source",
             "terms_summary": "View license receipt summary",
+            "license_file": "License file included in this pack",
             "character_name": "Character name",
             "harness_matchers": "Auto-switch model matchers",
             "matcher_placeholder": "e.g. deepseek*",
             "add_matcher": "Add",
             "accept": "I have read the original author ({{author}}), license ({{license}}) and redistribution notes above, and I agree to keep this attribution with the imported character.",
             "back": "Back",
-            "confirm": "Import with attribution"
+            "confirm": "Import with attribution",
+            "langcore_package": "LangCore 2D character"
         },
         "entry": {
             "button": "Community",
@@ -2017,7 +2032,8 @@
             "no_derivatives": "The license restricts derivative works (ND).",
             "no_redistribution": "The model metadata does not allow redistribution.",
             "commercial_usage": "VRM metadata commercial usage: {{usage}}.",
-            "keep_license": "Keep the original author's license; do not redistribute files unless the license allows it."
+            "keep_license": "Keep the original author's license; do not redistribute files unless the license allows it.",
+            "see_license_file": "See the pack's license file"
         },
         "attribution": {
             "title": "Community attribution",
@@ -2188,10 +2204,69 @@
             "unlock": "Stop always using {{name}}",
             "auto_switch": "Change character with the active model",
             "hide": "Hide the pet",
-            "open_main": "Open the main window"
+            "open_main": "Open the main window",
+            "bookshelf": "Open bookshelf",
+            "weather_on": "Show memory weather",
+            "weather_off": "Hide memory weather",
+            "invite": "Invite {{name}}"
         },
         "dragging": "Moving · release to finish",
         "resizing": "Resizing",
         "resizing_hint": "Drag an edge to resize · Ctrl+wheel to scale the model"
+    },
+    "desktopControl": {
+        "preset": {
+            "title": "Desktop control (agent-desktop)",
+            "hint": "An optional helper you install yourself (Apache-2.0). Run this command first, then add it. It starts read-only.",
+            "allow_control": "Also let it click, type and open apps. Each such action waits for your confirmation.",
+            "add": "Add preset",
+            "update": "Update preset"
+        },
+        "confirm": {
+            "title": "Allow this desktop action?"
+        }
+    },
+    "feeding": {
+        "hint": "Drop it here",
+        "unsupported": "I can't take \"{{name}}\" in.",
+        "ask": {
+            "image": "Show me this picture?",
+            "text": "Let me read this file?",
+            "character": "Import this character?"
+        },
+        "kept": "Your file stays where it is.",
+        "confirm": "Yes",
+        "prompt": {
+            "image": "I'm sharing the picture \"{{name}}\" with you. Take a look.",
+            "text": "I'm sharing the file \"{{name}}\" with you. Read it and tell me what you think.",
+            "truncated": "(Only the beginning of the file is included.)"
+        }
+    },
+    "workshop": {
+        "title": "Bookshelf",
+        "description": "Finished harness sessions and files you fed become books. Only names, times and counts are kept.",
+        "empty": "The shelf is still empty.",
+        "archived": "{{count}} older items are in the archive.",
+        "source": {
+            "harness": "Finished work",
+            "fed": "A gift from you",
+            "dream": "A dream"
+        },
+        "work": "About {{minutes}} min, {{count}} tool steps",
+        "revisited": "Picked up again {{count}} time(s)",
+        "remove": "Take off the shelf",
+        "dreamTitle": "Dream",
+        "revisit": "I found \"{{title}}\" on the shelf again.",
+        "dream": {
+            "d0": "I dreamt \"{{subject}}\" grew legs and became a walking bookmark.",
+            "d1": "In my dream we shelved \"{{subject}}\" on a cloud.",
+            "d2": "I dreamt \"{{subject}}\" kept asking me what page it was on.",
+            "d3": "I dreamt of a tiny train carrying \"{{subject}}\" home.",
+            "d4": "\"{{subject}}\" smelled like warm bread in my dream.",
+            "d5": "I dreamt we lost \"{{subject}}\" and found it under my paw."
+        }
+    },
+    "guestPet": {
+        "leave": "Send {{name}} home"
     }
 }

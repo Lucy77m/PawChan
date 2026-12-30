@@ -66,7 +66,7 @@
 |---|---|---|
 | **Live2D Cubism** | `src/features/live2d/`（底座已有） | 严禁把专有 `live2dcubismcore.min.js` 提交进 Git；沿用上游按条款本地加载机制 |
 | **3D VRM** | `src/features/vrm/`（底座已有） | Three.js + `@pixiv/three-vrm`（纯 MIT），原生支持 VRM 0.x / 1.0 表情、口型与程序化呼吸 |
-| **LangCore 2D** | `src/features/langcore/`（**纯净室自研**） | **严禁引入 AGPL 的 `banana-live2d-player`**；自行用 TypeScript + WebGL2 读取社区公开的 `langcore.json` + `pack.json`（表情参数、眼动 `eyeGaze`）+ `rig.json`（`head9Axis` 九向形变）+ `parts/` 分层贴图，100% 纯 MIT |
+| **LangCore 2D** | `src/features/langcore/`（**纯净室自研**） | **严禁引入 AGPL 的 `banana-live2d-player`**；自行用 TypeScript + WebGL2 读取社区公开的 `rig.json`（画布尺寸、枢轴与 `parts[]`）+ `parts/` 分层贴图，`pack.json` / `langcore.json` 只取名称与署名，角色目录内的 `LICENSE.md` 原文在导入确认页展示并随模型保存；表情、眼动、转头与物理摆动由部件命名和枢轴推导，100% 纯 MIT |
 
 ### 2.2 AI 娘自动变身 & 锁定本命（Phase 1 单宠模式）
 - **匹配来源（二选一或叠加）**：

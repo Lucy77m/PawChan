@@ -14,6 +14,7 @@ import { ModelCard, ModelPreview, type PreviewModel } from "./ModelPreview";
 import { Live2dCuePreview, type CuePreviewRequest } from "./Live2dCuePreview";
 import { Live2dCueSuggestions } from "./Live2dCueSuggestions";
 import VrmModelPicker, { type VrmMutation } from "./VrmModelPicker";
+import LangcoreModelSection from "@/features/langcore/LangcoreModelSection";
 import {
     importLive2dZip,
     importLive2dFolder,
@@ -217,6 +218,7 @@ export default function ModelTab(props: ModelTabProps) {
                     />
                 )}
                 {!showVrm && <Live2DModelEditor {...props} isActive={libraryOpen && isActive} onSelectedName={setLiveName} />}
+                {libraryOpen && <LangcoreModelSection />}
             </section>
         </div>
     );

@@ -8,7 +8,7 @@ PawChan is built upon and inspired by the following open-source projects. All or
 
 ## Predecessor Project
 
-- **[FEIXUE (绯雪)](https://github.com/Lucy77m/FEIXUE)** — Copyright (c) 2026 Lucy77m, licensed under the **MIT License** (archived Python/PySide6 predecessor; inspiration for Workshop Bookshelf, Memory Weather, and Dream Fragments).
+- **[FEIXUE (绯雪)](https://github.com/Lucy77m/FEIXUE)** — Copyright (c) 2026 Lucy77m, licensed under the **MIT License** (archived Python/PySide6 predecessor). The workshop shelf, revisit scheduling, memory weather and dream fragments in `src-tauri/src/workshop/` and `src/features/workshop/` are adapted from it.
 
 ## Architectural & Design References (MIT)
 
@@ -17,3 +17,8 @@ Any code adapted from the following MIT-licensed repositories will retain full o
 - **[ChanceYu/CoPet](https://github.com/ChanceYu/CoPet)** — MIT License (inspiration for Rust local runtime server, multi-harness hook adapters, and safe hook backup/rollback).
 - **[meet447/Meuxe](https://github.com/meet447/Meuxe)** — MIT License (inspiration for ACP CLI agent client, layered Markdown persona/memory files, cause-based emotions, and calm companion UI design language).
 - **[lokicorvus/crosspet](https://github.com/lokicorvus/crosspet)** — Code under MIT License (reference for DeepSeek Harness Cordis plugin patterns and model-name routing; third-party `CC BY-NC-SA 4.0` character art is **not** included).
+
+## Interoperability (no code or assets included)
+
+- **LangCore 2D packs** — `src/features/langcore/` is an independent MIT implementation that reads the public `rig.json` + `parts/` data layout. It contains no code from `langcore-live2d-studio` (AGPL-3.0) and ships none of its artwork.
+- **[agent-desktop](https://github.com/vercel-labs/agent-desktop)** (Apache-2.0) — optional external MCP server that the user installs separately; PawChan only writes its launch configuration on request.
