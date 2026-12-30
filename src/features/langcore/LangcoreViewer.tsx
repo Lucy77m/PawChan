@@ -1,6 +1,6 @@
 // pattern: Imperative Shell
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { interactionService } from "@/core/services/interaction-service";
 import { commands } from "@/lib/generated/ipc";
 import type { AvatarDisplayMode, AvatarViewProps } from "../avatar/AvatarStage";
@@ -11,6 +11,10 @@ import { parseRig, type LangcoreRig } from "./rig";
 
 /** Logical height reported to the pet window on first fit. */
 const PET_HEIGHT = 520;
+/** Some WebViews never report a restored context, so rebuild after this delay anyway. */
+const RESTORE_TIMEOUT_MS = 1500;
+/** Waits between rebuilds while a replacement GPU process is still starting. */
+const REBUILD_DELAYS_MS = [1000, 3000, 8000];
 
 export function langcorePartUrl(modelId: string, file: string): string {
     if (!/^[a-f0-9]{64}$/.test(modelId)) throw new Error("Invalid LangCore model ID");
@@ -46,6 +50,9 @@ export default function LangcoreViewer(props: LangcoreViewerProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const performer = useRef<LangcorePerformer | null>(null);
     const view = useRef(props);
+    const [revision, setRevision] = useState(0);
+    /** Failed rebuilds since the context was lost; null while the context is healthy. */
+    const failedRebuilds = useRef<number | null>(null);
     const current = useCallback(() => performer.current, []);
     useAvatarPerformance(current);
     useLayoutEffect(() => { view.current = props; });
@@ -56,11 +63,30 @@ export default function LangcoreViewer(props: LangcoreViewerProps) {
         const { signal } = controller;
         let renderer: LangcoreRenderer | null = null;
         let frame = 0;
+        let lost = false;
+        let rebuildTimer: number | undefined;
         const canvas = document.createElement("canvas");
         canvas.style.cssText = "display: block; width: 100%; height: 100%";
         const fail = (error: unknown) => {
-            if (!signal.aborted) view.current.onLoadError(error);
+            if (signal.aborted) return;
+            const delay = failedRebuilds.current === null ? undefined : REBUILD_DELAYS_MS[failedRebuilds.current++];
+            if (delay === undefined) view.current.onLoadError(error);
+            else rebuildTimer = window.setTimeout(rebuild, delay);
         };
+        const rebuild = () => {
+            if (!signal.aborted) setRevision((value) => value + 1);
+        };
+        canvas.addEventListener("webglcontextlost", (event) => {
+            // Without this the browser never restores the context.
+            event.preventDefault();
+            if (lost) return;
+            lost = true;
+            failedRebuilds.current = 0;
+            cancelAnimationFrame(frame);
+            rebuildTimer = window.setTimeout(rebuild, RESTORE_TIMEOUT_MS);
+        }, { signal });
+        // Layer textures died with the old context, so start over on a fresh canvas.
+        canvas.addEventListener("webglcontextrestored", rebuild, { signal });
 
         const start = async () => {
             const { rig_json } = await commands.getLangcoreRig(modelId);
@@ -69,6 +95,7 @@ export default function LangcoreViewer(props: LangcoreViewerProps) {
             if (signal.aborted) return;
             container.appendChild(canvas);
             renderer = new LangcoreRenderer(canvas, rig, images);
+            failedRebuilds.current = null;
             for (const image of images.values()) image.close();
             const actor = new LangcorePerformer();
             performer.current = actor;
@@ -101,7 +128,7 @@ export default function LangcoreViewer(props: LangcoreViewerProps) {
             let last: number | null = null;
             let next = 0;
             const render = (now: number) => {
-                if (signal.aborted || !renderer) return;
+                if (signal.aborted || lost || !renderer) return;
                 const limit = view.current.maxFps ?? 0;
                 if (limit <= 0 || now + 0.5 >= next) {
                     const { fixedSize, idle, scaleMultiplier, gazeTracking } = view.current;
@@ -143,11 +170,12 @@ export default function LangcoreViewer(props: LangcoreViewerProps) {
         return () => {
             controller.abort();
             cancelAnimationFrame(frame);
+            window.clearTimeout(rebuildTimer);
             performer.current = null;
             renderer?.dispose();
             canvas.remove();
         };
-    }, [modelId]);
+    }, [modelId, revision]);
 
     return <div ref={containerRef} className={className} style={{ width: "100%", height: "100%", overflow: "hidden" }} />;
 }

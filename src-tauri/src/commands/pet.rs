@@ -366,6 +366,9 @@ fn show_or_create_bubble_window(
         .build()
         .map_err(|e: tauri::Error| KokoroError::Internal(e.to_string()))?;
 
+    #[cfg(windows)]
+    crate::webview_recovery::watch(&win);
+
     win.set_position(position)
         .map_err(|e: tauri::Error| KokoroError::Internal(e.to_string()))?;
     win.set_ignore_cursor_events(false)
@@ -451,6 +454,8 @@ pub async fn show_pet_window(app: tauri::AppHandle) -> Result<(), KokoroError> {
             .shadow(false)
             .build()
             .map_err(|e: tauri::Error| KokoroError::Internal(e.to_string()))?;
+        #[cfg(windows)]
+        crate::webview_recovery::watch(&win);
 
         win.set_position(position)
             .map_err(|e| KokoroError::Internal(e.to_string()))?;

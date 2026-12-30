@@ -9,17 +9,19 @@ use webview2_com::{
     ProcessFailedEventHandler,
 };
 
-pub fn watch(main: WebviewWindow) {
-    let app = main.app_handle().clone();
-    if let Err(error) = main.with_webview(move |view| {
+/// Restores one window after its page or the shared GPU process dies. Call once per created window.
+pub fn watch(window: &WebviewWindow) {
+    let app = window.app_handle().clone();
+    let label = window.label().to_owned();
+    if let Err(error) = window.with_webview(move |view| {
         let last_reload = Cell::new(None::<Instant>);
         let handler = ProcessFailedEventHandler::create(Box::new(move |_, args| {
             let Some(args) = args else { return Ok(()) };
             let mut kind = Default::default();
             // WebView2 supplies the event arguments on its UI thread.
             unsafe { args.ProcessFailedKind(&mut kind)? };
-            tracing::warn!(target: "webview", kind = kind.0, "Main WebView2 process failure");
-            let Some(window) = app.get_webview_window("main") else {
+            tracing::warn!(target: "webview", window = %label, kind = kind.0, "WebView2 process failure");
+            let Some(window) = app.get_webview_window(&label) else {
                 return Ok(());
             };
             let result = match kind {
@@ -39,11 +41,11 @@ pub fn watch(main: WebviewWindow) {
                 _ => return Ok(()),
             };
             if let Err(error) = result {
-                tracing::error!(target: "webview", %error, "Failed to recover main WebView2");
+                tracing::error!(target: "webview", window = %label, %error, "Failed to recover WebView2");
             }
             Ok(())
         }));
-        // The registration belongs to the main WebView, including across page reloads.
+        // The registration belongs to this WebView, including across page reloads.
         let mut token = 0;
         let result = unsafe {
             view.controller()
@@ -54,6 +56,6 @@ pub fn watch(main: WebviewWindow) {
             tracing::warn!(target: "webview", %error, "Could not monitor process failures");
         }
     }) {
-        tracing::warn!(target: "webview", %error, "Could not access main WebView2");
+        tracing::warn!(target: "webview", %error, "Could not access WebView2");
     }
 }

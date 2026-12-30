@@ -113,7 +113,7 @@ pub async fn open_guest_pet(
     } else {
         tauri::WebviewUrl::App("src/windows/pet.html".into())
     };
-    tauri::WebviewWindowBuilder::new(&app, &label, url)
+    let _window = tauri::WebviewWindowBuilder::new(&app, &label, url)
         .title("PawChan Guest")
         .inner_size(WIDTH, HEIGHT)
         .decorations(false)
@@ -124,6 +124,8 @@ pub async fn open_guest_pet(
         .shadow(false)
         .build()
         .map_err(|error| KokoroError::Internal(error.to_string()))?;
+    #[cfg(windows)]
+    crate::webview_recovery::watch(&_window);
     Ok(())
 }
 

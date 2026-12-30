@@ -30,11 +30,12 @@
 - 社区包实机（用户同意下载，`Misakago/langcore-live2d-studio@cab0c98` 的 `public/characters/ai-deepseek`，42 文件 / 4.5 MB，逐文件校验 git blob 哈希，只放临时目录、不进仓库；该包为 CC BY-NC-SA 4.0）：文件夹拖放、导入确认、渲染与动画；固定姿态下眨眼、张嘴、嘟嘴、视线、左右转头、摆动。发现并修复三处：星星眼图层常显、转头时颈部未遮挡部分外露、只写在 `LICENSE.md` 里的署名显示为 Unknown。修复后复测通过。
 - 启动与打包修复（2026-12-30）：`src-tauri/Cargo.toml` 补上 `default-run`。隔离实机：`npm run tauri:dev`（以 `--config` 跳过 Cubism Core 检查，steam 模式前端）能打开主窗口；调试版 NSIS 安装包的主程序与快捷方式指向桌宠，`pawchan-hook.exe` 在同一目录；解包后直接运行能打开主窗口、加载内置角色，并把 Claude Code 接入写到隔离配置。
 - hook 耗时（同日，调试版，各 100 次，退出码均为 0 且无输出）：无 `runtime.json` 时 p95 10ms；连接被拒时 p95 116ms、最大 123ms。
-- 合入上游 `8419ae9`（2026-12-30，cherry-pick，无冲突）：lib 1378、hook 14、`npm test` 1852（7 跳过）、DSH 6、clippy、`check:ipc`、类型检查与前端构建通过。隔离实机（内置 VRM，用 CDP 触发崩溃）：GPU 进程崩溃后主窗口与桌宠都恢复渲染，主窗口输入草稿保留；主窗口渲染进程崩溃后自动重新加载。**桌宠渲染进程崩溃后不恢复**，隐藏再显示也无效。
+- 合入上游 `8419ae9`（2026-12-30，cherry-pick，无冲突）：lib 1378、hook 14、`npm test` 1852（7 跳过）、DSH 6、clippy、`check:ipc`、类型检查与前端构建通过。隔离实机（内置 VRM，用 CDP 触发崩溃）：GPU 进程崩溃后主窗口与桌宠都恢复渲染，主窗口输入草稿保留；主窗口渲染进程崩溃后自动重新加载。桌宠当时不能从渲染进程崩溃中恢复，见下一条。
+- 全部窗口的崩溃恢复（2026-12-30）：`webview_recovery::watch` 接到桌宠、气泡与客串桌宠；`LangcoreViewer` 在 WebGL 上下文丢失后重建。隔离实机（自制 CC0 LangCore 角色、内置 VRM、`pawchan-hook` 模拟审批，用 CDP 触发崩溃）：GPU 进程崩溃后桌宠（LangCore）与客串桌宠（VRM）恢复渲染，旧版 LangCore 对照为空白；三类窗口的渲染进程分别崩溃后都自动重新加载，待审批卡片仍在，点允许后 hook 收到 `allow`。
 
 ## 未实测（不作通过声明）
 
-- 崩溃恢复：Live2D 与 LangCore 角色、气泡与客串桌宠窗口。
+- 崩溃恢复：Live2D 角色，以及 30 秒内连续崩溃（按设计不再重载，需重启应用）。
 - 安装包的实际安装、升级与卸载，release 版构建，含 Live2D 的构建。
 - `ai-deepseek` 以外的社区角色包（未下载）。渲染器按公开数据格式编写，部件命名差异可能导致个别部位不动或错位。
 - `rig.json` 里的 `physics` 链、`grip`、`bust`、`jawMesh` 字段未使用，摆动由部件类型推导。
@@ -45,7 +46,9 @@
 ## 踩坑与发现（Findings）
 
 - **新增 Rust 可执行文件时要保留 `default-run`**：缺了它，`tauri dev` 会因分不清主程序直接退出，打包会把 `pawchan-hook` 当成主程序。M1 起的实机验收都是直接运行编译好的 exe，所以没发现。
-- **`webview_recovery.rs` 只监控主窗口**，桌宠、气泡与客串桌宠未接入。
+- **新建窗口后要调用 `webview_recovery::watch`**（仅 Windows），否则渲染进程崩溃后窗口一直无响应，隐藏再显示也无效。
+- **待修：客串桌宠窗口背景不透明**：`index.css` 的深色 `body` 背景盖过 `pet.html` 的透明设置，`PetWindow` 自己注入了透明样式，`GuestPet` 没有。
+- **待修：气泡重载后审批倒计时重新计满**：`HarnessApprovalCard` 从挂载时刻起算，显示时间比实际剩余长，不影响真实超时。
 - **私有桌面会被判为全屏**，桌宠因此暂停且无画面；实机检查要设 `KOKORO_TEST_POWER_FILE` 指向内容为 `normal` 的文件。
 - **`frontendDist` 只能写相对路径**：`C:/...` 会被 Tauri 当成网址，窗口只显示文件列表。
 - **Steam 打包清单不含 `pawchan-hook`**（`scripts/package-steam-windows.mjs`），用该渠道发布前要补。
@@ -74,4 +77,4 @@
 
 ## 下个窗口续接一句话（Next Handoff）
 
-- M4 已提交到本地 `pawchan-dev`（未推送）。建议转入 v0.1 预览版准备：启动与打包已修复，上游已同步到 `8419ae9`；接下来建议让桌宠也能从渲染进程崩溃中恢复（待用户确认），再清理发布障碍（模组更新检查仍指向上游、版本号、数据目录与上游共用）。首版是否带 Live2D、数据目录是否改名待用户决定。
+- M4 已提交到本地 `pawchan-dev`（未推送）。建议转入 v0.1 预览版准备：启动与打包已修复，上游已同步到 `8419ae9`；全部窗口已能从崩溃中恢复；接下来建议修客串桌宠的深色背景（待用户确认），再清理发布障碍（模组更新检查仍指向上游、版本号、数据目录与上游共用）。首版是否带 Live2D、数据目录是否改名待用户决定。

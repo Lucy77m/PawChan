@@ -167,7 +167,7 @@ pub fn run() {
             ipc.mount_events(app);
             #[cfg(windows)]
             if let Some(main) = app.get_webview_window("main") {
-                webview_recovery::watch(main);
+                webview_recovery::watch(&main);
             }
             let host = Arc::new(app.handle().clone());
             let desktop = desktop_chat::TauriChatDesktop::new(&host);
