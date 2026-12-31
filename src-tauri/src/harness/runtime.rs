@@ -31,12 +31,31 @@ pub fn write_runtime_info(path: &Path, info: &HarnessRuntimeInfo) -> io::Result<
     let payload = serde_json::to_vec_pretty(info)
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
     let temp_path = path.with_extension(format!("tmp-{}", std::process::id()));
-    fs::write(&temp_path, payload)?;
+    write_private(&temp_path, &payload)?;
     if let Err(error) = fs::rename(&temp_path, path) {
         let _ = fs::remove_file(&temp_path);
         return Err(error);
     }
     Ok(())
+}
+
+/// Writes a file only the current user can read; on Unix the token must not be world-readable.
+#[cfg(unix)]
+fn write_private(path: &Path, payload: &[u8]) -> io::Result<()> {
+    use std::io::Write as _;
+    use std::os::unix::fs::OpenOptionsExt;
+    let mut file = fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .open(path)?;
+    file.write_all(payload)
+}
+
+#[cfg(not(unix))]
+fn write_private(path: &Path, payload: &[u8]) -> io::Result<()> {
+    fs::write(path, payload)
 }
 
 pub fn remove_runtime_info(path: &Path) {
@@ -93,5 +112,16 @@ mod tests {
 
         remove_runtime_info(&path);
         assert!(!path.exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn runtime_file_is_readable_only_by_its_owner() {
+        use std::os::unix::fs::PermissionsExt;
+        let directory = tempfile::tempdir().unwrap();
+        let path = runtime_file_path(directory.path());
+        write_runtime_info(&path, &build_runtime_info(40123, "c".repeat(64))).unwrap();
+        let mode = fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600);
     }
 }
