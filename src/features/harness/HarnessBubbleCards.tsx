@@ -12,6 +12,17 @@ import {
 /** The last seconds of an approval stand out. */
 const URGENT_SECS = 10;
 
+/** Approval deadline relative to the request time, so a reloaded card keeps the real countdown. */
+function approvalDeadline(approval: PendingApproval, now: number): number {
+    const requested = Date.parse(approval.created_at);
+    const startedAt = Number.isFinite(requested) ? Math.min(requested, now) : now;
+    return startedAt + approval.timeout_secs * 1000;
+}
+
+function approvalRemaining(approval: PendingApproval, now: number): number {
+    return Math.max(0, Math.ceil((approvalDeadline(approval, now) - now) / 1000));
+}
+
 export function HarnessStatusCard({ snapshot }: { snapshot: HarnessSnapshot }) {
     const { t } = useTranslation();
     const summary = snapshot.summary.trim();
@@ -42,17 +53,17 @@ export function HarnessApprovalCard({
     resolving?: boolean;
 }) {
     const { t } = useTranslation();
-    const [remaining, setRemaining] = useState(() => Math.max(0, Math.ceil(approval.timeout_secs)));
+    const [remaining, setRemaining] = useState(() => approvalRemaining(approval, Date.now()));
 
     useEffect(() => {
-        const deadline = Date.now() + approval.timeout_secs * 1000;
+        const deadline = approvalDeadline(approval, Date.now());
         const update = () => {
             setRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
         };
         update();
         const id = window.setInterval(update, 250);
         return () => window.clearInterval(id);
-    }, [approval.id, approval.timeout_secs]);
+    }, [approval.id, approval.created_at, approval.timeout_secs]);
 
     const expired = remaining <= 0;
     const disabled = resolving || expired;

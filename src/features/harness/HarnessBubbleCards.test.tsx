@@ -31,7 +31,7 @@ function approval(overrides: Partial<PendingApproval> = {}): PendingApproval {
         summary: "Bash: cargo test",
         detail: "{\"command\":\"cargo test\"}",
         timeout_secs: 120,
-        created_at: "2026-12-29T09:00:00Z",
+        created_at: new Date().toISOString(),
         ...overrides,
     };
 }
@@ -78,6 +78,25 @@ describe("harness bubble cards", () => {
         });
         const allow = container.querySelector<HTMLButtonElement>("[data-action='allow']")!;
         expect(allow.disabled).toBe(true);
+        expect(container.textContent).toContain("已超时");
+    });
+
+    it("keeps counting down from the request time after the bubble reloads", async () => {
+        const created_at = new Date(Date.now() - 90_000).toISOString();
+        await act(async () => {
+            root.render(<HarnessApprovalCard approval={approval({ created_at, timeout_secs: 120 })} onResolve={vi.fn()} />);
+        });
+        const allow = container.querySelector<HTMLButtonElement>("[data-action='allow']")!;
+        expect(allow.disabled).toBe(false);
+        expect(container.querySelector("time")!.textContent).toBe("30s");
+    });
+
+    it("treats an approval older than its timeout as expired", async () => {
+        const created_at = new Date(Date.now() - 300_000).toISOString();
+        await act(async () => {
+            root.render(<HarnessApprovalCard approval={approval({ created_at, timeout_secs: 120 })} onResolve={vi.fn()} />);
+        });
+        expect(container.querySelector<HTMLButtonElement>("[data-action='allow']")!.disabled).toBe(true);
         expect(container.textContent).toContain("已超时");
     });
 });
