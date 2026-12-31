@@ -26,6 +26,7 @@ describe("Windows Steam packaging", () => {
     release = path.join(target, "release");
     mkdirSync(release, { recursive: true });
     writeFileSync(path.join(release, "tauri-appkokoro-engine.exe"), "steam");
+    writeFileSync(path.join(release, "pawchan-hook.exe"), "hook");
     const merged = {
       ...resources("tauri.conf.json"),
       ...resources("tauri.windows.conf.json"),
@@ -53,8 +54,10 @@ describe("Windows Steam packaging", () => {
     writeFileSync(path.join(root, "characters/kokoro/private.json"), "local");
     const output = packageSteamWindows(target, "", root);
     expect(readdirSync(output).sort()).toEqual([
-      "EULA.txt", "LICENSE", "characters", "licenses", "moderation", "onnxruntime.dll", "tauri-appkokoro-engine.exe",
+      "EULA.txt", "LICENSE", "characters", "licenses", "moderation", "onnxruntime.dll",
+      "pawchan-hook.exe", "tauri-appkokoro-engine.exe",
     ]);
+    expect(readFileSync(path.join(output, "pawchan-hook.exe"), "utf8")).toBe("hook");
     expect(readdirSync(path.join(output, "characters")).sort()).toEqual(["kokoro", "tsumugi"]);
     expect(readFileSync(path.join(output, "licenses/open-nsfw/NOTICE"), "utf8")).toContain("Yahoo");
     expect(existsSync(path.join(output, "characters/kokoro/private.json"))).toBe(false);

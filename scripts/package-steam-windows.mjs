@@ -12,6 +12,7 @@ const repository = fileURLToPath(new URL("../", import.meta.url));
 function steamFiles(release, root) {
   return [
     [release, "tauri-appkokoro-engine.exe"],
+    [release, "pawchan-hook.exe"],
     [path.join(root, "src-tauri"), "onnxruntime.dll"],
     [root, "LICENSE"],
     [path.join(root, "src-tauri/resources"), "EULA.txt"],
