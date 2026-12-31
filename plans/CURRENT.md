@@ -33,6 +33,7 @@
 - [x] 治理：`.gitignore` 加 `.workbuddy/` 并移除 `CLAUDE.md` 冲突项；删除本地已合并的 `pawchan-dev`；`gh repo set-default` 指向 `Lucy77m/PawChan`；CI 补 DSH 插件测试；`runtime.json` 在 Unix 上改为 0600。
 - [x] 已推送到 `origin/main`（改写后的历史 + 2026-12-31 全部提交，HEAD `ba53227`）；多语 README 已同步 DeepSeek 许可段。
 - [x] 新提交 CI 与三平台构建工作流通过（2026-12-31，`af0d108`）：Build Windows `52957920711`、Build Linux `52957925026`、Build macOS `52957929628` 均成功，产物已上传为 Actions artifacts（保留 30 天）。
+- [x] 打 `v0.1.0` 附注标签（指向 `77b6cc9`）并发布 GitHub Release（2026-12-31，用户授权）：在标签上重跑三平台工作流，Release 已附 5 个产物。
 - [ ] 实测首个无 Live2D 安装包（Windows NSIS / Linux deb、rpm / macOS dmg、app）的实际安装、升级与卸载。
 
 ## 验证记录（2026-12-30 至 2026-12-31）
@@ -51,13 +52,13 @@
 - 2026-12-30 推送后 CI（`63b5887`，与改写后 `ee8a98a` 同树）：Frontend（Node 24）、macOS、Linux 构建、Backend Tests 与 AstrBot 通过；Windows 构建检查在检查时仍未结束（结果未确认）。
 - 2026-12-31 推送后 CI：`af0d108` 的运行 `52957793204` 通过（`d097205`、`ba53227` 的运行结果未再逐一确认）。Frontend Tests 首次因 `CharacterCatalog.test.ts` 的「closes the catalog dropdown when clicking outside」失败，重跑后通过；同代码 `d097205`、`ba53227` 的前端任务也通过，判定为偶发。
 - 三平台手动构建（2026-12-31，`af0d108`，均成功）：PawChan-windows-nsis（约 58 MB）、PawChan-linux-deb / rpm（各约 78 MB）、PawChan-macos-intel-dmg / app 与 PawChan-macos-apple-silicon-dmg / app（约 73–77 MB）。
+- v0.1.0 标签与 Release（2026-12-31，用户授权）：`v0.1.0` 附注标签指向 `77b6cc9`；Release 正文取自 `release-notes/v0.1.0.md`。在标签上手动触发三平台工作流（Build Windows `52965744173`、Build Linux `52965750203`、Build macOS `52965754395`）均成功，Release 已上传 5 个产物：`PawChan_0.1.0_x64-setup-windows.exe`（55 MB）、`PawChan_0.1.0_amd64-linux.deb` 与 `PawChan-0.1.0-1.x86_64-linux.rpm`（各约 75.8 MB）、`PawChan_0.1.0_aarch64-macos-apple-silicon.dmg`（70.3 MB）、`PawChan_0.1.0_x64-macos-intel.dmg`（73.2 MB）。Release 已发布（非草稿、非预发布，未勾预发布因工作流也不设）。main 上 `77b6cc9` 的 CI `52963545660` 通过。
 - 待实测：上述安装包尚未在本机实机安装、升级与卸载。
 
 ## 未实测（不作通过声明）
 
 - 崩溃恢复：Live2D 角色，以及 30 秒内连续崩溃（按设计不再重载，需重启应用）。
 - 安装包的实际安装、升级与卸载，release 版构建，含 Live2D 的构建。
-- 无 Live2D 首版（`--mode nolive2d`）的正式安装包构建与实机运行、三平台手动构建工作流，以及 2026-12-31 新提交推送后的 CI（推送需用户授权）。
 - `ai-deepseek` 以外的社区角色包（未下载）。渲染器按公开数据格式编写，部件命名差异可能导致个别部位不动或错位。
 - `rig.json` 里的 `physics` 链、`grip`、`bust`、`jawMesh` 字段未使用，摆动由部件类型推导。
 - 真实 `vercel-labs/agent-desktop`（未安装）。
@@ -104,4 +105,4 @@
 
 ## 下个窗口续接一句话（Next Handoff）
 
-- 私有仓库 `Lucy77m/PawChan`（`origin`，`gh repo set-default` 已指向它）。首版（v0.1.0，无 Live2D）的代码与文档已完成并推送，历史已改写去掉本机路径（旧对象在 GitHub 上可能仍可按旧 SHA 访问）。`af0d108` 的 CI 与三平台手动构建均通过，安装包在 Actions artifacts 中（保留 30 天）。下一步：下载并实测首个无 Live2D 安装包的安装、升级与卸载；转公开后再开启私密漏洞报告。备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`。
+- 私有仓库 `Lucy77m/PawChan`（`origin`，`gh repo set-default` 已指向它）。首版 `v0.1.0`（无 Live2D）已打标签并发 GitHub Release（标签 `v0.1.0` → `77b6cc9`，正文 `release-notes/v0.1.0.md`，5 个产物已上传；仓库仍为私有，公开前只有有权限者可下载）。历史已改写去掉本机路径（旧对象在 GitHub 上可能仍可按旧 SHA 访问）。下一步：实测首个无 Live2D 安装包的安装、升级与卸载；决定是否把仓库转公开（并开启私密漏洞报告）。备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`。
