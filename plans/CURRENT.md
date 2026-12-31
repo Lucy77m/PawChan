@@ -34,6 +34,7 @@
 - [x] 已推送到 `origin/main`（改写后的历史 + 2026-12-31 全部提交，HEAD `ba53227`）；多语 README 已同步 DeepSeek 许可段。
 - [x] 新提交 CI 与三平台构建工作流通过（2026-12-31，`af0d108`）：Build Windows `52957920711`、Build Linux `52957925026`、Build macOS `52957929628` 均成功，产物已上传为 Actions artifacts（保留 30 天）。
 - [x] 打 `v0.1.0` 附注标签（指向 `77b6cc9`）并发布 GitHub Release（2026-12-31，用户授权）：在标签上重跑三平台工作流，Release 已附 5 个产物。
+- [x] 仓库转为公开（2026-12-31，用户授权）：`v0.1.0` Release 页面与安装包可匿名访问，私密漏洞报告已开启（`GET .../private-vulnerability-reporting` 返回 `enabled: true`）。
 - [ ] 实测首个无 Live2D 安装包（Windows NSIS / Linux deb、rpm / macOS dmg、app）的实际安装、升级与卸载。
 
 ## 验证记录（2026-12-30 至 2026-12-31）
@@ -94,7 +95,7 @@
 - **调试版的资源目录里没有 `characters`**（资源被复制到 `target/debug/build/`），从源码运行时走相对路径回退；传给角色目录的路径要先转绝对路径。
 - **Rust 测试别和前端检查同时跑**：本机链接时会耗尽页面文件（`os error 1455`）。
 - **无 Live2D 模式**（`vite.config.ts`）：`--mode nolive2d` 关闭 `KOKORO_HAS_HIYORI`、用空组件替换 `Live2DViewerLoader`、过滤 `live2dcubismcore.min.js` 与 `hiyori-*` 预览；`tauri.nolive2d.conf.json` 把 `../public/live2d` 资源置 `null` 并保留 hiyori `NOTICE.md`。
-- **私有仓库无法开启私密漏洞报告**：`PUT /repos/.../private-vulnerability-reporting` 对私有仓库返回 404；转公开后再开启（`.github/ISSUE_TEMPLATE/config.yml` 已指向该链接）。
+- **私有仓库无法开启私密漏洞报告**：`PUT /repos/.../private-vulnerability-reporting` 对私有仓库返回 404；2026-12-31 转公开后已开启（`.github/ISSUE_TEMPLATE/config.yml` 指向该链接）。
 - **git 历史已改写去本机路径**（2026-12-31）：2026-12-29 起的本地提交哈希全部变化（如旧 `fa0154e` → `6c25311`），树内容仅 `plans/CURRENT.md` 与 `plans/archive/` 中的 `C:\Users\<用户名>` 被替换为 `%USERPROFILE%`；备份 `D:/PawChan-pre-rewrite-20261231.bundle`（162 MB）。远端 `origin/main` 仍是旧历史，强推前本地分叉属预期；旧对象在 GitHub 上可能仍可按旧 SHA 访问。
 
 ## 实现边界
@@ -105,4 +106,4 @@
 
 ## 下个窗口续接一句话（Next Handoff）
 
-- 私有仓库 `Lucy77m/PawChan`（`origin`，`gh repo set-default` 已指向它）。首版 `v0.1.0`（无 Live2D）已打标签并发 GitHub Release（标签 `v0.1.0` → `77b6cc9`，正文 `release-notes/v0.1.0.md`，5 个产物已上传；仓库仍为私有，公开前只有有权限者可下载）。历史已改写去掉本机路径（旧对象在 GitHub 上可能仍可按旧 SHA 访问）。下一步：实测首个无 Live2D 安装包的安装、升级与卸载；决定是否把仓库转公开（并开启私密漏洞报告）。备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`。
+- 公开仓库 `Lucy77m/PawChan`（`origin`，`gh repo set-default` 已指向它）。首版 `v0.1.0`（无 Live2D）已打标签并发 GitHub Release（标签 `v0.1.0` → `77b6cc9`，正文 `release-notes/v0.1.0.md`，5 个产物可匿名下载）；仓库已于 2026-12-31 转为公开，私密漏洞报告已开启。历史已改写去掉本机路径（旧对象在 GitHub 上可能仍可按旧 SHA 访问）。下一步：实测首个无 Live2D 安装包的安装、升级与卸载。备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`。
