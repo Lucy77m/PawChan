@@ -175,6 +175,31 @@ describe("OnboardingOverlay workflow", () => {
     unmount();
   });
 
+  test("PawChan quick start prefers an imported DeepSeek character as the default", async () => {
+    const onCharacterSelect = vi.fn(async () => undefined);
+    const deepseekCharacters: ReadonlyArray<OnboardingCharacter> = [
+      { id: "tsumugi", name: "Tsumugi", description: "Built-in companion", avatarPath: null },
+      { id: "community-deepseek", name: "DeepSeek娘", description: "Community companion", avatarPath: null },
+    ];
+    const { container, unmount } = renderOverlay({
+      characters: deepseekCharacters,
+      onCharacterSelect,
+      onDetectHarness: vi.fn(async () => []),
+    });
+
+    click(container, '[data-quick-start-next="harness"]');
+    await act(async () => { await Promise.resolve(); });
+    click(container, '[data-quick-start-next="character"]');
+    await act(async () => {
+      click(container, '[data-quick-start-next="ready"]');
+      await Promise.resolve();
+    });
+
+    expect(onCharacterSelect).toHaveBeenCalledWith("community-deepseek");
+    expect(container.querySelector('[data-quick-start-panel="ready"]')).not.toBeNull();
+    unmount();
+  });
+
   test("PawChan quick start lets the user skip Harness and open the community importer", () => {
     const onOpenCommunityImport = vi.fn();
     const onDetectHarness = vi.fn(async () => []);

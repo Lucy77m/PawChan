@@ -15,6 +15,8 @@ use std::io::{Cursor, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+pub(crate) mod bundled;
+
 pub const LIBRARY_DIR: &str = "langcore_models";
 const SELECTION_DIR: &str = "langcore";
 const SELECTION_FILE: &str = "selection.json";

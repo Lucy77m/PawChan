@@ -71,6 +71,8 @@ function initials(name: string): string {
 }
 
 function preferredBuiltIn(characters: ReadonlyArray<QuickStartCharacter>): QuickStartCharacter | undefined {
+  const deepseek = characters.find(character => /deepseek/i.test(character.name) || /deepseek/i.test(character.id));
+  if (deepseek) return deepseek;
   return characters.find(character => character.id === "tsumugi" || /tsumugi|つむぎ/i.test(character.name))
     ?? characters[0];
 }

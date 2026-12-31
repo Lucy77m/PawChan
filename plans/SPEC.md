@@ -25,6 +25,7 @@
 
 - **禁止 1（破坏上游协议与版权）**：严禁删除或篡改 `LICENSE` 中 `chyinan` 的 MIT 版权声明；严禁直接引入 `AGPL-3.0` / `GPL-3.0` 代码依赖（特别是不得安装 `banana-live2d-player`）；LangCore 2D 兼容必须走纯净室 MIT WebGL2 实现。
 - **禁止 2（提交未授权二创素材）**：严禁将社区 `CC BY-NC-SA` 或禁止再分发的 AI 娘模型文件提交进本仓库；一律通过 Kokoro 现成的 `registry/` + `license_acceptance.rs` 走用户侧本地/原仓 URL 导入与强制署名确认。
+  - **例外（用户 2026-12-31 明确放行）**：内置默认角色 `characters/deepseek/`（DeepSeek 娘，CC BY-NC-SA 4.0）随仓库分发，必须保留 `characters/deepseek/LICENSE.md` 的原作者署名与非商用条款；其余社区非商素材仍按下一条执行。
 - **禁止 3（破坏上游可合并性）**：前期魔改尽量通过独立新增模块（`src-tauri/src/harness/`、`src-tauri/src/acp/`、`src/features/harness/`、`src/features/langcore/`）接入，避免无意义大面积重写 Kokoro 已有核心文件，便于后续 cherry-pick 上游修复。
 - **禁止 4（跳过基线直接堆功能）**：在原生 Kokoro-Engine 本机跑通并完成黄金垂直切片验收前，禁止同步开发 Phase 2 模块（桌边工坊书架、记忆天气、梦境碎片、重型 `agent-desktop` 操机、多宠同屏）。
 - **禁止 5（阻塞宿主 Harness）**：`pawchan-hook` 在 PawChan 未启动或 IPC 异常时必须在 `<200ms` 内 fail-open 返回退出码 `0`，绝不能卡死用户的 Claude Code / Codex / Antigravity / DSH。

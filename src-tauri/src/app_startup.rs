@@ -65,7 +65,9 @@ pub(super) fn initialize(app: &tauri::App, desktop: TauriChatDesktop) {
     }
     log_stage(startup_begin, "ai.init.done");
     crate::community_import::clear_abandoned_staging(&app_data);
-    install_characters(app, &app_data);
+    let bundled_characters = bundled_characters_root(app);
+    install_characters(app, &app_data, bundled_characters.as_deref());
+    install_bundled_langcore_character(app, &app_data, bundled_characters.as_deref());
     register_providers(app, &app_data, &lifecycle, startup_begin);
     register_tools(app, &app_data, &lifecycle, &startup, startup_begin);
     start_vision_server(app, &app_data, &lifecycle, startup_begin);
@@ -171,13 +173,8 @@ pub(super) async fn auto_start_pet_on_launch<F, Fut>(
     }
 }
 
-fn install_characters(app: &tauri::App, app_data: &Path) {
-    let character_catalog = crate::characters::catalog::CharacterCatalog::for_profile(
-        app_data,
-        crate::commands::registry::engine_version(),
-    );
-    let bundled_characters = app
-        .path()
+fn bundled_characters_root(app: &tauri::App) -> Option<std::path::PathBuf> {
+    app.path()
         .resource_dir()
         .ok()
         .map(|root| root.join("characters"))
@@ -189,9 +186,65 @@ fn install_characters(app: &tauri::App, app_data: &Path) {
             ]
             .into_iter()
             .find(|path| path.is_dir())
-        });
+        })
+}
+
+fn install_bundled_langcore_character(
+    app: &tauri::App,
+    app_data: &Path,
+    bundled_characters: Option<&Path>,
+) {
+    let Some(bundled_characters) = bundled_characters else {
+        return;
+    };
+    let Some(orchestrator) = app.try_state::<crate::ai::context::AIOrchestrator>() else {
+        return;
+    };
+    let first_run = !app_data.join("active_character_id.json").exists();
+    let outcome = tauri::async_runtime::block_on(async {
+        let bundled = crate::langcore::bundled::ensure_bundled_character(
+            &orchestrator.db,
+            app_data,
+            bundled_characters,
+        )
+        .await?;
+        let Some(bundled) = bundled else {
+            return Ok(None);
+        };
+        if first_run {
+            let coordinator = app.state::<crate::characters::activation::ActivationCoordinator>();
+            crate::commands::characters::activate_character_for_harness(
+                &coordinator,
+                &orchestrator,
+                app_data,
+                &bundled.character_id,
+            )
+            .await?;
+        }
+        Ok::<_, crate::error::KokoroError>(Some(bundled))
+    });
+    match outcome {
+        Ok(Some(bundled)) => tracing::info!(
+            target: "characters",
+            "bundled LangCore character ready: {} ({})",
+            bundled.character_id,
+            bundled.model.name
+        ),
+        Ok(None) => {}
+        Err(error) => tracing::error!(
+            target: "characters",
+            "failed to install bundled LangCore character: {error}"
+        ),
+    }
+}
+
+fn install_characters(app: &tauri::App, app_data: &Path, bundled_characters: Option<&Path>) {
+    let character_catalog = crate::characters::catalog::CharacterCatalog::for_profile(
+        app_data,
+        crate::commands::registry::engine_version(),
+    );
     if let Some(bundled_characters) = bundled_characters {
-        match character_catalog.install_bundled(&bundled_characters) {
+        match character_catalog.install_bundled(bundled_characters) {
             Ok(installed) if !installed.is_empty() => tracing::info!(
                 target: "characters",
                 "installed or refreshed {} bundled character package(s)",

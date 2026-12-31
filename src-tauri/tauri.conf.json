@@ -41,6 +41,7 @@
     "resources": {
       "../characters/kokoro": "characters/kokoro",
       "../characters/tsumugi": "characters/tsumugi",
+      "../characters/deepseek": "characters/deepseek",
       "../LICENSE": "LICENSE",
       "resources/EULA.txt": "EULA.txt",
       "resources/vrm/NOTICE.md": "licenses/vrm/NOTICE.md",
