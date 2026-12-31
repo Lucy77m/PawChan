@@ -34,6 +34,9 @@ jobs:
       - name: Run tests
         run: npm run test
 
+      - name: Test DeepSeek Harness plugin
+        run: node --test integrations/dsh-plugin-pawchan/index.test.cjs
+
       - name: Exercise Git Sentinel hooks (POSIX)
         run: |
           # 1. Verify tracked mode in Git index is 100755
