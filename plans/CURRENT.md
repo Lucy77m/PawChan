@@ -31,7 +31,8 @@
 - [x] 删除社区投稿模板与 `website/` 文档站；README 补内置 DeepSeek 娘 CC BY-NC-SA 不可商用声明。
 - [x] 历史改写去除 `plans/CURRENT.md` 与 `plans/archive/` 中的本机用户目录路径（备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`）。
 - [x] 治理：`.gitignore` 加 `.workbuddy/` 并移除 `CLAUDE.md` 冲突项；删除本地已合并的 `pawchan-dev`；`gh repo set-default` 指向 `Lucy77m/PawChan`；CI 补 DSH 插件测试；`runtime.json` 在 Unix 上改为 0600。
-- [ ] 待用户明确授权：`git push --force-with-lease origin main`（改写后的历史 + 2026-12-31 提交），再手动触发三平台构建工作流验证首版产物。
+- [x] 已推送到 `origin/main`（改写后的历史 + 2026-12-31 全部提交，HEAD `ba53227`）；多语 README 已同步 DeepSeek 许可段。
+- [ ] 新提交 CI 通过后，手动触发 Build Windows / Linux / macOS 工作流并实测首个无 Live2D 安装包的安装、升级与卸载。
 
 ## 验证记录（2026-12-30 至 2026-12-31）
 
@@ -45,8 +46,9 @@
 - 发布前整理（2026-12-30，改写后哈希 `6c25311`）：数据目录改为 `io.github.lucy77m.pawchan`，产品版本改为 0.1.0，内容兼容版本固定 0.5.1（`commands/registry.rs` 的 `engine_version()`）；删除手册发布工作流，三平台构建改为仅手动触发；反馈入口与更新检查改指 `Lucy77m/PawChan`。自动化：`cargo test`（lib 1378 通过、4 忽略，其余目标 27 通过）、clippy、`check:ipc`、`npm test`（1855 通过、7 跳过）、类型检查、前端构建、DSH 6/6。隔离实机（私有桌面，按安装后的目录结构放置调试版）：版本显示 0.1.0，Kokoro / Tsumugi 装上，新数据目录生成，`pawchan-hook` 按默认路径把事件送达应用。
 - 从源码运行时内置角色装不上（2026-12-30，已修）：`install_bundled` 先把来源目录转为绝对路径。新增回归测试修复前报 `os error 3`、修复后通过；`cargo test`（lib 1379 通过、4 忽略）与 clippy 通过。隔离实机用真正的 `tauri dev`（跳过缓存清理，steam 模式前端）：Kokoro / Tsumugi 装上。
 - 首版发布准备（2026-12-31）：目标为不带 Live2D 的 v0.1.0；`release-notes/v0.1.0.md` 已补；`scripts/package-steam-windows.test.mjs` 覆盖 `pawchan-hook.exe`；新增 `scripts/no-live2d-release.test.mjs`。
-- 自动化（2026-12-31 本机，Node 22.23，未推送）：`HarnessBubbleCards.test.tsx` 与 `pet-surface.test.ts` 6 通过；`no-live2d-release.test.mjs`、`package-steam-windows.test.mjs` 12 通过；DSH 插件 6/6；`cargo test --lib harness::runtime` 2 通过（Windows；Unix 0600 用例待 Linux CI）；`npm run build -- --mode nolive2d` 通过，`dist/` 无 `live2d/`、无 `live2dcubismcore` 引用、无 hiyori 预览。
-- 2026-12-30 推送后 CI（`63b5887`，与改写后 `ee8a98a` 同树）：Frontend（Node 24）、macOS、Linux 构建与 AstrBot 通过；Backend Tests 与 Windows 构建检查在检查时仍在运行（结果未确认）。
+- 自动化（2026-12-31 本机，Node 22.23）：`HarnessBubbleCards.test.tsx` 与 `pet-surface.test.ts` 6 通过；`no-live2d-release.test.mjs`、`package-steam-windows.test.mjs` 12 通过；DSH 插件 6/6；全量 `npm test` 177 文件、1862 通过 / 7 跳过；`cargo test --lib harness::` 63 通过（Windows；Unix 0600 用例待 Linux CI）；`npm run build -- --mode nolive2d` 通过（`dist/` 无 `live2d/`、无 `live2dcubismcore` 引用、无 hiyori 预览），默认 `npm run build` 通过；多语 README 已同步 DeepSeek 许可段；2026-12-31 提交已推送 `origin/main`（`ba53227`）。
+- 2026-12-30 推送后 CI（`63b5887`，与改写后 `ee8a98a` 同树）：Frontend（Node 24）、macOS、Linux 构建、Backend Tests 与 AstrBot 通过；Windows 构建检查在检查时仍未结束（结果未确认）。
+- 2026-12-31 推送后 CI：`d097205` 的运行 `52957533526` 进行中，`ba53227` 的运行 `52957751305` 已排队（检查时结果均未出）。
 
 ## 未实测（不作通过声明）
 
@@ -99,4 +101,4 @@
 
 ## 下个窗口续接一句话（Next Handoff）
 
-- 私有仓库 `Lucy77m/PawChan`（`origin`，`gh repo set-default` 已指向它）。首版（v0.1.0，无 Live2D）的代码与文档已在本地完成（见上「首版发布准备」），历史已改写去掉本机路径。下一步需用户明确授权：`git push --force-with-lease origin main`，确认新提交 CI，再手动触发 Build Windows / Linux / macOS 工作流并实测首个无 Live2D 安装包；转公开后再开启私密漏洞报告。备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`。
+- 私有仓库 `Lucy77m/PawChan`（`origin`，`gh repo set-default` 已指向它）。首版（v0.1.0，无 Live2D）的代码与文档已完成并推送到 `origin/main`（HEAD `ba53227`，历史已改写去掉本机路径，旧对象在 GitHub 上可能仍可按旧 SHA 访问）。下一步：确认 `ba53227` 的 CI，手动触发 Build Windows / Linux / macOS 工作流并实测首个无 Live2D 安装包；转公开后再开启私密漏洞报告。备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`。
