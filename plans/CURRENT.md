@@ -32,7 +32,8 @@
 - [x] 历史改写去除 `plans/CURRENT.md` 与 `plans/archive/` 中的本机用户目录路径（备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`）。
 - [x] 治理：`.gitignore` 加 `.workbuddy/` 并移除 `CLAUDE.md` 冲突项；删除本地已合并的 `pawchan-dev`；`gh repo set-default` 指向 `Lucy77m/PawChan`；CI 补 DSH 插件测试；`runtime.json` 在 Unix 上改为 0600。
 - [x] 已推送到 `origin/main`（改写后的历史 + 2026-12-31 全部提交，HEAD `ba53227`）；多语 README 已同步 DeepSeek 许可段。
-- [ ] 新提交 CI 通过后，手动触发 Build Windows / Linux / macOS 工作流并实测首个无 Live2D 安装包的安装、升级与卸载。
+- [x] 新提交 CI 与三平台构建工作流通过（2026-12-31，`af0d108`）：Build Windows `52957920711`、Build Linux `52957925026`、Build macOS `52957929628` 均成功，产物已上传为 Actions artifacts（保留 30 天）。
+- [ ] 实测首个无 Live2D 安装包（Windows NSIS / Linux deb、rpm / macOS dmg、app）的实际安装、升级与卸载。
 
 ## 验证记录（2026-12-30 至 2026-12-31）
 
@@ -48,7 +49,9 @@
 - 首版发布准备（2026-12-31）：目标为不带 Live2D 的 v0.1.0；`release-notes/v0.1.0.md` 已补；`scripts/package-steam-windows.test.mjs` 覆盖 `pawchan-hook.exe`；新增 `scripts/no-live2d-release.test.mjs`。
 - 自动化（2026-12-31 本机，Node 22.23）：`HarnessBubbleCards.test.tsx` 与 `pet-surface.test.ts` 6 通过；`no-live2d-release.test.mjs`、`package-steam-windows.test.mjs` 12 通过；DSH 插件 6/6；全量 `npm test` 177 文件、1862 通过 / 7 跳过；`cargo test --lib harness::` 63 通过（Windows；Unix 0600 用例待 Linux CI）；`npm run build -- --mode nolive2d` 通过（`dist/` 无 `live2d/`、无 `live2dcubismcore` 引用、无 hiyori 预览），默认 `npm run build` 通过；多语 README 已同步 DeepSeek 许可段；2026-12-31 提交已推送 `origin/main`（`ba53227`）。
 - 2026-12-30 推送后 CI（`63b5887`，与改写后 `ee8a98a` 同树）：Frontend（Node 24）、macOS、Linux 构建、Backend Tests 与 AstrBot 通过；Windows 构建检查在检查时仍未结束（结果未确认）。
-- 2026-12-31 推送后 CI：`d097205` 的运行 `52957533526` 进行中，`ba53227` 的运行 `52957751305` 已排队（检查时结果均未出）。
+- 2026-12-31 推送后 CI：`af0d108` 的运行 `52957793204` 通过（`d097205`、`ba53227` 的运行结果未再逐一确认）。Frontend Tests 首次因 `CharacterCatalog.test.ts` 的「closes the catalog dropdown when clicking outside」失败，重跑后通过；同代码 `d097205`、`ba53227` 的前端任务也通过，判定为偶发。
+- 三平台手动构建（2026-12-31，`af0d108`，均成功）：PawChan-windows-nsis（约 58 MB）、PawChan-linux-deb / rpm（各约 78 MB）、PawChan-macos-intel-dmg / app 与 PawChan-macos-apple-silicon-dmg / app（约 73–77 MB）。
+- 待实测：上述安装包尚未在本机实机安装、升级与卸载。
 
 ## 未实测（不作通过声明）
 
@@ -101,4 +104,4 @@
 
 ## 下个窗口续接一句话（Next Handoff）
 
-- 私有仓库 `Lucy77m/PawChan`（`origin`，`gh repo set-default` 已指向它）。首版（v0.1.0，无 Live2D）的代码与文档已完成并推送到 `origin/main`（HEAD `ba53227`，历史已改写去掉本机路径，旧对象在 GitHub 上可能仍可按旧 SHA 访问）。下一步：确认 `ba53227` 的 CI，手动触发 Build Windows / Linux / macOS 工作流并实测首个无 Live2D 安装包；转公开后再开启私密漏洞报告。备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`。
+- 私有仓库 `Lucy77m/PawChan`（`origin`，`gh repo set-default` 已指向它）。首版（v0.1.0，无 Live2D）的代码与文档已完成并推送，历史已改写去掉本机路径（旧对象在 GitHub 上可能仍可按旧 SHA 访问）。`af0d108` 的 CI 与三平台手动构建均通过，安装包在 Actions artifacts 中（保留 30 天）。下一步：下载并实测首个无 Live2D 安装包的安装、升级与卸载；转公开后再开启私密漏洞报告。备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`。
