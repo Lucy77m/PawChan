@@ -4,7 +4,7 @@
 
 ### 1.1 安全与可靠性底线
 - **仅监听本机回环**：`127.0.0.1:<port>`，启动时原子写入 `runtime.json`（含端口、随机 32 字节 Bearer Token、PID）。
-- **Fail-Open 铁律**：`pawchan-hook`（Rust 原生二进制，冷启动 `<5ms`）在读不到 `runtime.json`、连接被拒或超过 `150ms` 时立即静默退出码 `0`，绝不卡死宿主 Agent。
+- **Fail-Open 铁律**：`pawchan-hook`（Rust 原生二进制）在读不到 `runtime.json`、连接被拒或等待超过 `150ms` 时立即静默退出码 `0`，整体须在 `<200ms` 内退出，绝不卡死宿主 Agent（2026-12-31 安装版实测 5 次：首次冷启动约 238ms，其后热跑 7–11ms；冷启动达标仍待优化）。
 - **配置无损可回滚**：控制台一键开启某家 Harness 适配时，自动把原配置文件备份到 `PawChan/backups/<harness>-<timestamp>.json`，并支持一键干净卸载。
 
 ### 1.2 统一事件模型（Pet Protocol v1）
@@ -27,7 +27,7 @@
   1. `pawchan-hook` 发起阻塞请求并等待结果（默认超时 120s）；
   2. Rust `ApprovalBroker` 在内存中登记 `oneshot` 通道，并通过 Tauri 事件驱动 `BubbleWindow.tsx` 弹出 Meuxe 风格悬浮审批卡（工具名 + 精简参数 + `Allow` / `Deny` 按钮 + 倒计时）；
   3. 用户点击后立即写回 JSON 给 `pawchan-hook` 的 stdout，宿主无感放行或拦截。
-- **优雅降级**（暂不支持阻塞回传的平台）：直接显示「提醒气泡 + 一键聚焦回对应终端/应用窗口」。
+- **非阻塞提醒（不支持阻塞回传的平台）**：不参与 Allow/Deny 审批，只显示「提醒气泡 + 一键聚焦回对应终端/应用窗口」，用户需回到宿主自行处理权限。
 
 ### 1.4 首批 4 大核心 Harness 适配计划
 1. **DeepSeek Harness (`dsh`)**：独立薄 Cordis 插件 `integrations/dsh-plugin-pawchan/`，订阅会话状态 + 账户余额/额度事件（`account/balance`、`account/quota`、`account/usage`）并上报到额度接口，支持 `dsh plugin add` 或控制台一键挂载。

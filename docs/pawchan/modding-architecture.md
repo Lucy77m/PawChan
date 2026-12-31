@@ -49,10 +49,10 @@
 | `src-tauri/src/markdown_memory/` | **Rust** | 借鉴 Meuxe & Coopanion：把核心记忆与每日互动镜像为人类可读、可 Git 管理的 `PARTNER.md` + `notebook/YYYY-MM-DD.md` |
 | `src/features/langcore/` | **TS / WebGL2** | 纯净室 MIT LangCore 2D 渲染器（直接读取公开的 `rig.json` + `parts/` 分层贴图，`pack.json` / `langcore.json` 只取名称与署名，零 AGPL 依赖） |
 
-### D. 可选裁剪 / 默认折叠（OPTIONAL TRIM —— 保持桌面体验聚焦）
+### D. 可选裁剪 / 默认折叠（未采用 —— 保持桌面体验聚焦）
 
 - `src-tauri/src/qqbot/`、`telegram/`、`bot/`、`integrations/astrbot-kokoro/`、`imagegen/`：
-  - **策略**：M1–M2 阶段**不在 UI 中默认暴露，可通过 Cargo feature flag（如 `default = []`，可选 `social-bots`）条件编译关闭**。这样既大幅缩短 Rust 编译时间、减小安装包体积，又不会破坏上游代码结构。
+  - **现状（2026-12-31 核实）**：`src-tauri/Cargo.toml` 的 features 仅有 `stress` 与 `steam`，没有可直接关闭社交 Bot 的编译开关，这些模块保留原样、不在此阶段裁剪。如后续确需裁剪，再单独设计可控 feature 开关并在 UI 中默认隐藏。
 
 ---
 

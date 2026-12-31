@@ -40,8 +40,8 @@ Harness旁路: Claude Code / Codex / Antigravity / DSH → pawchan-hook (<5ms CL
 5. **跨平台底线（Windows 开发必守）**：目标支持 Windows / macOS / Linux。严禁硬编码 `C:\...`、`/Users/...` 或 `\\` 分隔符，路径一律用 `std::path::PathBuf` 与 Tauri v2 `app.path()` API；平台差异走 `#[cfg(target_os = "...")]`；不假设 `HOME` / `USERPROFILE` 存在，不对 Windows 使用 Unix `chmod`。
 6. **代码风格与多语约定**：前端使用严格 TS、React 函数组件、`@/*` 导入，单测就近 `*.test.ts(x)`；Rust 遵循 `rustfmt`；面向用户的文案统一入 `src/ui/locales/*.json`，不在组件里散落硬编码文本。
 7. **Git 与发布护栏**：Commit 遵循英文 Conventional Commits（如 `feat(harness): ...`、`fix(pet): ...`）；**严禁未经用户明确授权执行 `git push`、打 tag、创建 GitHub Release、修改 `upstream` 远端或套用上游发布脚本**。
-8. **真机证据优先**：单测与构建全绿只算“写完”，涉及窗口、渲染或真实 Harness 协议的改动须在真实宿主/窗口验证才算“完成”；暂未实测项必须诚实标明「未实测」，不以 Mock 替代实机证据。
-9. **禁止用用户的账号做测试**：不得用用户本人的任何账号、登录态或额度测试，**尤其是 Claude 与 Antigravity**（用户 2026-12-30 明确要求，避免账号风险）。包括启动已登录的 Claude Code / Codex / Antigravity / OpenCode 等宿主或 ACP Agent 发起真实请求，也包括复制其凭据到隔离目录。一律改用脚本模拟的宿主/Agent 与构造的 Hook 载荷；因此测不到的项标「未实测」即可，不再要求真实宿主验证，本条优先于第 8 条。
+8. **真机证据优先**：单测与构建全绿只算“写完”，涉及窗口、渲染或 Harness 协议的改动须在隔离的真实窗口与模拟宿主环境验证才算“完成”；暂未实测项必须诚实标明「未实测」并列出对象、原因与替代验证，不以 Mock 替代实机证据，不再要求用真实账号启动宿主。
+9. **禁止用用户的账号做测试**：不得用用户本人的任何账号、登录态或额度测试，**尤其是 Claude 与 Antigravity**（用户 2026-12-30 明确要求，避免账号风险）。包括启动已登录的 Claude Code / Codex / Antigravity / OpenCode 等宿主或 ACP Agent 发起真实请求，也包括复制其凭据到隔离目录。一律改用脚本模拟的宿主/Agent 与构造的 Hook 载荷，并在隔离窗口中完成验证；无法覆盖的项列入「未实测」清单（对象 + 原因 + 替代验证），不得以免测代替验证。
 
 ## 5. 高频命令与验收速查表
 

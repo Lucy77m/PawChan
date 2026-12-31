@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/License-MIT-2EA44F" alt="MIT License" />
 </p>
 
-PawChan은 [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine)(MIT)을 바탕으로 한 독립 프로젝트입니다. PawChan 문제를 원본 프로젝트에 신고하지 마세요.
+PawChan은 [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine)(MIT)을 바탕으로 한 독립 프로젝트입니다. 문제가 발생하면 [PawChan 이슈](https://github.com/Lucy77m/PawChan/issues)에 알려 주세요.
 
 ## PawChan으로 할 수 있는 일
 
@@ -21,11 +21,11 @@ PawChan은 [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine)(MIT)을 바
 - **데스크톱에서 승인하기**: Claude Code가 권한을 요청하면 펫 옆 카드에서 허용이나 거부를 선택하세요. PawChan이 꺼져 있거나 시간이 초과되어도 원래 도구는 그대로 동작합니다.
 - **대화 엔진 고르기**: 로컬 모델, 클라우드 서비스 또는 컴퓨터에 설치된 ACP Agent와 글이나 음성으로 대화하세요.
 - **우리의 노트**: 원하면 기억과 매일의 일을 읽기 쉬운 Markdown으로 남길 수 있습니다. 파일에서 고친 내용은 확인한 뒤에만 반영됩니다.
-- **마음에 드는 캐릭터 고르기**: 내장 VRM·Live2D 캐릭터를 쓰거나, 저작자 표시와 라이선스를 확인하고 캐릭터 카드와 커뮤니티 캐릭터를 가져오세요.
+- **마음에 드는 캐릭터 고르기**: 내장 VRM·LangCore 2D 캐릭터(Cubism Core가 포함된 빌드에서는 Live2D 캐릭터 제공)를 쓰거나, 저작자 표시와 라이선스를 확인하고 캐릭터 카드와 커뮤니티 캐릭터를 가져오세요.
 
 ## 🚀 빠른 시작
 
-아직 공개 설치 파일이 없어 지금은 소스에서 실행해야 합니다. Node 24+와 Rust stable을 준비한 뒤 실행하세요.
+PawChan v0.1.0이 공개되었습니다. [Releases](https://github.com/Lucy77m/PawChan/releases/tag/v0.1.0)에서 Windows 설치 파일을 내려받을 수 있습니다. 소스에서 실행하려면 Node 24+와 Rust stable을 준비한 뒤 다음을 실행하세요:
 
 ```bash
 npm install
@@ -40,7 +40,7 @@ Live2D Cubism Core는 직접 라이선스를 받아 넣어야 합니다. [빌드
 
 [소스 빌드](docs/desktop-build.md) · [VRM 및 립싱크](docs/vrm.md) · [모드 제작](docs/creating-mod-packages.md) · [문제 해결](docs/troubleshooting.md) · [PawChan 설계 문서(중국어)](docs/pawchan/README.md)
 
-일부 문서는 원본 프로젝트에서 가져왔으며, 문서 속 Kokoro Engine은 PawChan의 기반을 뜻합니다.
+일부 문서는 Kokoro Engine(MIT) 업스트림 기준에서 가져왔으며, 문서 속 Kokoro Engine은 PawChan의 기반을 뜻합니다. PawChan 고유 설명은 [PawChan 설계 문서](docs/pawchan/README.md)와 릴리스 노트를 참고하세요.
 
 ## 🎉 감사의 말
 

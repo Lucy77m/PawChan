@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/License-MIT-2EA44F" alt="MIT License" />
 </p>
 
-PawChan 是基於 [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine)（MIT）改造的獨立專案。使用中的問題請不要回報給上游。
+PawChan 是基於 [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine)（MIT）改造的獨立專案。使用中遇到問題，請到 [PawChan Issues](https://github.com/Lucy77m/PawChan/issues) 回報。
 
 ## 你可以用 PawChan 做什麼
 
@@ -21,11 +21,11 @@ PawChan 是基於 [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine)（MI
 - **在桌面上審批**：Claude Code 請求權限時，直接在桌寵旁的卡片上點允許或拒絕。PawChan 沒開或逾時，原工具照常運作。
 - **換個大腦聊天**：用本機模型、雲端服務，或本機已安裝的 ACP Agent 對話，支援文字和語音。
 - **我們的小本子**：可選擇開啟，把記憶和每天的互動存成看得懂的 Markdown；你在檔案裡改的內容，確認後才會寫回。
-- **選自己喜歡的角色**：內建 VRM 與 Live2D 角色，也可以匯入角色卡或社群角色，匯入前會確認署名和授權。
+- **選自己喜歡的角色**：內建 VRM 與 LangCore 2D 角色（Live2D 角色在含 Cubism Core 的建置中提供），也可以匯入角色卡或社群角色，匯入前會確認署名和授權。
 
 ## 🚀 快速開始
 
-PawChan 還沒有公開安裝檔，目前需要從原始碼執行。先準備 Node 24+ 和 Rust stable，再執行：
+PawChan v0.1.0 已發布：可從 [Releases](https://github.com/Lucy77m/PawChan/releases/tag/v0.1.0) 下載 Windows 安裝檔。也可以從原始碼執行：先準備 Node 24+ 和 Rust stable，再執行：
 
 ```bash
 npm install
@@ -40,7 +40,7 @@ Live2D Cubism Core 需要自行取得授權後放入，步驟見[原始碼建置
 
 [原始碼建置](docs/desktop-build.md) · [VRM 與嘴型同步](docs/vrm.md) · [製作模組](docs/creating-mod-packages.md) · [故障排查](docs/troubleshooting.md) · [PawChan 設計文件](docs/pawchan/README.md)
 
-上面部分文件沿用自上游，文中的 Kokoro Engine 即 PawChan 的底座。
+上面部分文件沿用自 Kokoro Engine（MIT）上游基線，文中的 Kokoro Engine 即 PawChan 的底座；PawChan 專有說明見 [PawChan 設計文件](docs/pawchan/README.md) 與發行說明。
 
 ## 🎉 致謝
 

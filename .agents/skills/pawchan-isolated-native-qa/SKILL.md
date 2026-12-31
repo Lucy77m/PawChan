@@ -14,7 +14,8 @@ description: >-
 PawChan follows **Real-Device Evidence First**: unit tests and builds prove code
 is *written* ("写完"), while isolated real-window verification proves window and
 rendering behavior is *done* ("完成"). Harness hosts are always simulated, so
-real-host behavior stays `未实测`.
+real-host behavior stays `未实测` (list each item with object, reason, and
+substitute verification).
 
 ## Mandatory Isolation Guardrails
 
@@ -27,7 +28,8 @@ Before launching the desktop app for testing:
      directory.
    - Simulate instead: pipe constructed payloads into `pawchan-hook`, and use a
      scripted ACP agent (see `AGENT` in `src-tauri/src/acp/provider/tests.rs`).
-   - Do not propose a real-account run. Report what this cannot cover as `未实测`.
+   - Do not propose a real-account run. List what this cannot cover under `未实测`
+     with the object, reason, and substitute verification performed.
 1. **Never touch real user directories**:
    - `%APPDATA%/io.github.lucy77m.pawchan` → isolate with `KOKORO_TEST_DATA_ROOT=<temp-dir>`.
    - Real Edge/WebView2 profile → isolate with `WEBVIEW2_USER_DATA_FOLDER=<temp-dir>`.
@@ -94,5 +96,6 @@ When summarizing QA results, always separate:
    that real user configs were untouched.
 3. **Unverified items (`未实测`)**: always list real hosts and agents (Claude Code,
    Codex, Antigravity, DSH, OpenCode), plus macOS/Linux, Live2D with Core, and any
-   GUI path not exercised in this run. Never present a simulated host as real-host
+   GUI path not exercised in this run; for each item give the object, reason, and
+   substitute verification performed. Never present a simulated host as real-host
    proof.

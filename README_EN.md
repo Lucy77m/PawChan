@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/License-MIT-2EA44F" alt="MIT License" />
 </p>
 
-PawChan is an independent project based on [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine) (MIT). Please don't report PawChan issues upstream.
+PawChan is an independent project based on [Kokoro Engine](https://github.com/chyinan/Kokoro-Engine) (MIT). If you run into issues, please report them in the [PawChan issue tracker](https://github.com/Lucy77m/PawChan/issues).
 
 ## What you can do with PawChan
 
@@ -21,11 +21,11 @@ PawChan is an independent project based on [Kokoro Engine](https://github.com/ch
 - **Approve from the desktop:** when Claude Code asks for permission, choose Allow or Deny on a card beside the pet. If PawChan is closed or times out, the tool carries on as usual.
 - **Pick the brain:** chat by text or voice with a local model, a cloud provider, or an ACP agent installed on your computer.
 - **Our notebook:** optionally keep memories and daily moments as readable Markdown. Your edits are written back only after you confirm them.
-- **Choose your character:** use the bundled VRM and Live2D characters, or import character cards and community characters after reviewing their credits and license.
+- **Choose your character:** use the bundled VRM and LangCore 2D characters (Live2D characters are available in builds that include Cubism Core), or import character cards and community characters after reviewing their credits and license.
 
 ## 🚀 Quick start
 
-There is no public installer yet, so PawChan runs from source for now. Install Node 24+ and stable Rust, then run:
+PawChan v0.1.0 is released; download the Windows installer from [Releases](https://github.com/Lucy77m/PawChan/releases/tag/v0.1.0). You can also run from source: install Node 24+ and stable Rust, then run:
 
 ```bash
 npm install
@@ -40,7 +40,7 @@ PawChan is still in development and has mainly been checked on Windows. Codex, A
 
 [Build from source](docs/desktop-build.md) · [VRM and lip sync](docs/vrm.md) · [Create a MOD](docs/creating-mod-packages.md) · [Troubleshooting](docs/troubleshooting.md) · [PawChan design docs (Chinese)](docs/pawchan/README.md)
 
-Some of these documents come from upstream, where Kokoro Engine means the base PawChan is built on.
+Some of these documents come from the upstream Kokoro Engine (MIT) baseline; Kokoro Engine in those documents means the base PawChan is built on. PawChan-specific documentation lives in the [PawChan design docs](docs/pawchan/README.md) and release notes.
 
 ## 🎉 Credits
 

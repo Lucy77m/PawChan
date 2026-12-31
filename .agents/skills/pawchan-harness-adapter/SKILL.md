@@ -75,7 +75,8 @@ blocking a host AI tool or polluting real user configurations.
      `src-tauri/src/harness/protocol.rs` (keep parsers pure for unit testing).
    - Map real host field names carefully (camelCase vs snake_case, nested `toolCall`,
      error termination reasons). Mark unverified real-host schemas explicitly as
-     "未实测"; do not start a logged-in host to check them.
+     "未实测" with the reason and the constructed-payload check performed; do not
+     start a logged-in host to check them.
 2. **Keep `pawchan-hook` fast and minimal**:
    - Do not pull heavy crates or async runtimes into `pawchan-hook.rs` (it uses
      std `TcpStream` intentionally for `<5ms` cold start).
@@ -101,5 +102,6 @@ npm run check:ipc
 
 Note: on Windows, `pawchan_hook` timing tests serialize subprocesses and retry up to
 3 times for OS scheduling jitter while strictly requiring exit `0` + empty stdout
-every run. Real hosts are never run with the user's accounts, so state clearly in
-the report which host payloads remain `未实测`.
+every run. Real hosts are never run with the user's accounts, so list each host
+payload that remains `未实测` in the report, with the reason and the
+constructed-payload check performed.

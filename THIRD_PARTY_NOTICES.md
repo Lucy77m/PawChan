@@ -12,7 +12,7 @@ PawChan is built upon and inspired by the following open-source projects. All or
 
 ## Architectural & Design References (MIT)
 
-Any code adapted from the following MIT-licensed repositories will retain full original notices here and in file headers:
+Any code adapted from the following MIT-licensed repositories retains its full original notices here and in file headers:
 
 - **[ChanceYu/CoPet](https://github.com/ChanceYu/CoPet)** — MIT License (inspiration for Rust local runtime server, multi-harness hook adapters, and safe hook backup/rollback).
 - **[meet447/Meuxe](https://github.com/meet447/Meuxe)** — MIT License (inspiration for ACP CLI agent client, layered Markdown persona/memory files, cause-based emotions, and calm companion UI design language).

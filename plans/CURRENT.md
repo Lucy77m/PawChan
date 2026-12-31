@@ -50,7 +50,7 @@
 - 从源码运行时内置角色装不上（2026-12-30，已修）：`install_bundled` 先把来源目录转为绝对路径。新增回归测试修复前报 `os error 3`、修复后通过；`cargo test`（lib 1379 通过、4 忽略）与 clippy 通过。隔离实机用真正的 `tauri dev`（跳过缓存清理，steam 模式前端）：Kokoro / Tsumugi 装上。
 - 首版发布准备（2026-12-31）：目标为不带 Live2D 的 v0.1.0；`release-notes/v0.1.0.md` 已补；`scripts/package-steam-windows.test.mjs` 覆盖 `pawchan-hook.exe`；新增 `scripts/no-live2d-release.test.mjs`。
 - 自动化（2026-12-31 本机，Node 22.23）：`HarnessBubbleCards.test.tsx` 与 `pet-surface.test.ts` 6 通过；`no-live2d-release.test.mjs`、`package-steam-windows.test.mjs` 12 通过；DSH 插件 6/6；全量 `npm test` 177 文件、1862 通过 / 7 跳过；`cargo test --lib harness::` 63 通过（Windows；Unix 0600 用例待 Linux CI）；`npm run build -- --mode nolive2d` 通过（`dist/` 无 `live2d/`、无 `live2dcubismcore` 引用、无 hiyori 预览），默认 `npm run build` 通过；多语 README 已同步 DeepSeek 许可段；2026-12-31 提交已推送 `origin/main`（`ba53227`）。
-- 2026-12-30 推送后 CI（`63b5887`，与改写后 `ee8a98a` 同树）：Frontend（Node 24）、macOS、Linux 构建、Backend Tests 与 AstrBot 通过；Windows 构建检查在检查时仍未结束（结果未确认）。
+- 2026-12-30 推送后 CI（`63b5887`，与改写后 `ee8a98a` 同树）：Frontend（Node 24）、macOS、Linux 构建、Backend Tests 与 AstrBot 通过；Windows 构建检查当次未出结果，后续运行已通过。
 - 2026-12-31 推送后 CI：`af0d108` 的运行 `52957793204` 通过（`d097205`、`ba53227` 的运行结果未再逐一确认）。Frontend Tests 首次因 `CharacterCatalog.test.ts` 的「closes the catalog dropdown when clicking outside」失败，重跑后通过；同代码 `d097205`、`ba53227` 的前端任务也通过，判定为偶发。
 - 三平台手动构建（2026-12-31，`af0d108`，均成功）：PawChan-windows-nsis（约 58 MB）、PawChan-linux-deb / rpm（各约 78 MB）、PawChan-macos-intel-dmg / app 与 PawChan-macos-apple-silicon-dmg / app（约 73–77 MB）。
 - v0.1.0 标签与 Release（2026-12-31，用户授权）：`v0.1.0` 附注标签指向 `77b6cc9`；Release 正文取自 `release-notes/v0.1.0.md`。在标签上手动触发三平台工作流（Build Windows `52965744173`、Build Linux `52965750203`、Build macOS `52965754395`）均成功，Release 已上传 5 个产物：`PawChan_0.1.0_x64-setup-windows.exe`（55 MB）、`PawChan_0.1.0_amd64-linux.deb` 与 `PawChan-0.1.0-1.x86_64-linux.rpm`（各约 75.8 MB）、`PawChan_0.1.0_aarch64-macos-apple-silicon.dmg`（70.3 MB）、`PawChan_0.1.0_x64-macos-intel.dmg`（73.2 MB）。Release 已发布（非草稿、非预发布，未勾预发布因工作流也不设）。main 上 `77b6cc9` 的 CI `52963545660` 通过。
@@ -58,7 +58,7 @@
 
 ## 未实测（不作通过声明）
 
-- 崩溃恢复：Live2D 角色，以及 30 秒内连续崩溃（按设计不再重载，需重启应用）。
+- 崩溃恢复：Live2D 角色，以及 30 秒内连续崩溃（已知限制：30 秒内连续崩溃不自动重载，避免崩溃循环，需手动重启）。
 - 非 Windows 安装包（Linux deb/rpm、macOS dmg）的实际安装、升级与卸载，真实旧版本升级，安装包签名与公证（当前 NotSigned，SmartScreen 会提示），含 Live2D 的构建。
 - `ai-deepseek` 以外的社区角色包（未下载）。渲染器按公开数据格式编写，部件命名差异可能导致个别部位不动或错位。
 - `rig.json` 里的 `physics` 链、`grip`、`bust`、`jawMesh` 字段未使用，摆动由部件类型推导。
@@ -82,7 +82,7 @@
 - **本机环境**：cargo 在 `D:/Tools/Rust/cargo/bin`，Git Bash 需设 `RUSTUP_HOME=D:/Tools/Rust/rustup`、`CARGO_HOME=D:/Tools/Rust/cargo`。无 Cubism Core 时用 `--mode steam` + `KOKORO_STEAM_NO_LIVE2D=1`；首版发布构建用 `--mode nolive2d` + `--config src-tauri/tauri.nolive2d.conf.json`。
 - **LangCore 实际数据格式**（2026-12-30 查公开仓库）：没有规划文档所写的 `pack.json` 表情参数、`eyeGaze` 或 `rig.json` `head9Axis`。`rig.json` 只有画布尺寸、各枢轴点与 `parts[]`（`id/group/zIndex/pivot/bounds/clipBy/visible/opacity/role/src`）。两种写法：模板包枢轴为 0–1 归一值且 `src` 为 `parts/x.png`；`schema: 2` 包为像素值且 `src` 带 `./characters/<id>/` 前缀。部分包另有 `physics` 等字段。
 - **agent-desktop**（Apache-2.0）：`agent-desktop mcp` 启动 stdio MCP，`--read-only` 只提供不改动系统的命令；工具名 `desktop_<命令>`。
-- **MCP 工具默认放行**：上游把 MCP 工具标为 Elevated，但默认 `max_permission_level` 也是 Elevated，会直接执行，因此操机工具必须单独要求确认。
+- **MCP 工具默认放行**：底座默认把 MCP 工具标为 Elevated，且默认 `max_permission_level` 也是 Elevated，会直接执行，因此操机工具必须单独要求确认。
 
 - **数据目录一律走 `utils::paths`**：用 Tauri `app.path().app_data_dir()` 会绕过 `KOKORO_TEST_DATA_ROOT`（客串桌宠曾因此读不到绑定，单元测试与类型检查都发现不了，实机才暴露）。
 - **上游缺陷（已修）**：`execute_single_tool_after_approval` 原先拒绝一切非 `Allow` 决定，导致“策略要求确认”的工具即使用户批准也执行失败。

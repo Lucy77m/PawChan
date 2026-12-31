@@ -1,4 +1,24 @@
-# Releasing Kokoro Engine
+# Releasing PawChan（附 Kokoro Engine 上游发布参考）
+
+## PawChan 发布流程（现行）
+
+1. **版本号**：同步修改 `package.json`、`src-tauri/tauri.conf.json` 与 `src-tauri/Cargo.toml` 的版本；内容兼容版本 `engine_version()`（`src-tauri/src/commands/registry.rs`，当前 `0.5.1`）跟随所基于的上游引擎范围，不随 PawChan 产品版本变化。
+2. **发布说明**：基于 `release-notes/TEMPLATE.md` 写 `release-notes/vX.Y.Z.md`，如实写明已实测与未实测项；该文件名必须与标签名一致，工作流会校验它并用作 Release 正文。
+3. **本地检查**：按 `AGENTS.md` 的命令表跑 `npm run check:ipc`、`npm test`、`npm run build`、`cargo test`、`cargo clippy`；无 Live2D 构建用 `npm run build -- --mode nolive2d` 并以 `src-tauri/tauri.nolive2d.conf.json` 打包。
+4. **授权护栏**：打 tag、推送标签、创建或修改 GitHub Release 必须先获得用户明确授权（`AGENTS.md` 第 4 节第 7 条）。
+5. **打标签并手动触发构建**：创建 `vX.Y.Z` 附注标签并推送后，分别手动触发三平台工作流：
+   ```bash
+   gh workflow run build-windows.yml --ref vX.Y.Z
+   gh workflow run build-linux.yml --ref vX.Y.Z
+   gh workflow run build-macos.yml --ref vX.Y.Z
+   ```
+   仅推送分支或标签不会自动构建或发布；三个工作流均为 `workflow_dispatch`。
+6. **Release 产物命名**：工作流会改名后上传到同名 GitHub Release：`PawChan_<ver>_x64-setup-windows.exe`、`PawChan_<ver>_amd64-linux.deb`、`PawChan-<ver>-1.x86_64-linux.rpm`、`PawChan_<ver>_aarch64-macos-apple-silicon.dmg`、`PawChan_<ver>_x64-macos-intel.dmg`（macOS 的 `.app` 目录只作为 Actions artifact，不上传 Release）。
+7. **发布后验收**：至少在一台 Windows 实机上验证安装、首次启动、同版本覆盖安装与卸载，并把结果写入 `plans/CURRENT.md` 的验证记录；Linux / macOS 安装包在未实测前必须保持“未实测”标注。
+
+## 上游发布机制参考（Kokoro Engine）
+
+> 下文 “What the build workflows do” 与上传校验逻辑适用于 PawChan 的手动触发方式；“Staged release sequence” 中的 Stage A/B/C 与 `0.3.1` 演练记录来自 Kokoro Engine 上游基线，仅作历史参考，不构成 PawChan 的发布门槛或现状说明。
 
 This document describes the repeatable release path for the desktop app,
 official character/MOD registry, and AstrBot adapter. The three surfaces are
@@ -26,9 +46,9 @@ replace it with a guessed URL, screenshot, or metric.
 
 ## What the build workflows do
 
-PawChan note: the three platform workflows only run when started by hand
-(`workflow_dispatch`); pushing a branch or tag does not build or publish
-anything. The rest of this document is inherited from upstream.
+PawChan builds run only on manual dispatch (`workflow_dispatch`); pushing a
+branch or tag alone builds or publishes nothing. The mechanics below match that
+setup.
 
 When started on a `v*` tag, a platform workflow uploads its installer
 artifacts to the matching GitHub Release. Before uploading, each workflow

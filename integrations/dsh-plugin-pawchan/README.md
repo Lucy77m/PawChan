@@ -28,7 +28,7 @@ PawChan 的 DeepSeek Harness（`dsh`）薄桥接插件（MIT）。
 
 `session/event` 同时兼容 `{ type: "turn/start", ... }` 与 `{ event: { type: "..." }, sessionId, ... }` 两种负载形状；
 `tool/call` 支持 `toolCall: { name, args }`、`{ name, arguments }` 与 `args.CommandLine / args.Path / args.TargetFile / args.query` 等参数键。
-未识别的 `turn/*`、`step/*`、`tool/*`、`compaction/*` 前缀会退化为对应类别的温和状态，不会抛出异常。
+未识别的 `turn/*` / `step/*` 事件映射为 `thinking`；`tool/*` / `tools/*` 事件在事件名含 `result` 或 `after` 时按工具结果处理，否则按工具调用处理；`compaction/*` 映射为 `compacting`；其他未识别事件静默忽略，不抛出异常。
 
 ### 向后兼容事件（早期宿主 / 手动调用）
 
