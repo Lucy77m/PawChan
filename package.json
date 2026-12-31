@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "postinstall": "node scripts/prune-target.mjs --setup-hooks --safe",
     "predev": "node scripts/prune-target.mjs --auto && node scripts/prepare-cubism-core.mjs",
