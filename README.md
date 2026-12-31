@@ -58,6 +58,10 @@ Live2D Cubism Core 需要自行取得授权后放入，步骤见[源码构建说
 
 上游代码的版权归 chyinan 所有，见 [LICENSE](LICENSE)。
 
+### 内置 DeepSeek 娘（LangCore 2D）
+
+内置的 DeepSeek 娘（`characters/deepseek/`）是社区二创作品，按 **CC BY-NC-SA 4.0** 许可分发，**不可商用**，不属于本项目的 MIT 授权。原角色与立绘署名、来源链接及条款原文见 [characters/deepseek/LICENSE.md](characters/deepseek/LICENSE.md)。
+
 ### 内置 VRM 模型
 
 **Tsumugi** 基于 VRoid Project（pixiv Inc.）的 [AvatarSample_A](https://hub.vroid.com/en/characters/2843975675147313744/models/5644550979324015604) 精修。该模型及其中的原始素材单独适用 [VRoid 样本模型使用条件](https://vroid.pixiv.help/hc/ja/articles/4402394424089-AvatarSample-A-Z)，不属于项目的 MIT 授权，也不是 CC0 素材。改作范围与分发注意事项见[模型说明](src-tauri/resources/vrm/NOTICE.md)。

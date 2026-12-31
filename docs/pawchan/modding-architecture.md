@@ -47,7 +47,7 @@
 | `integrations/dsh-plugin-pawchan/` | TS (Cordis) | DeepSeek Harness 薄插件，一行命令挂进 DSH 推送会话状态与余额 |
 | `src-tauri/src/acp/` | **Rust** | 借鉴 Meuxe：Agent Client Protocol (ACP) 客户端，把用户已装的 Claude Code / Codex / OpenCode 直接当桌宠对话大脑 |
 | `src-tauri/src/markdown_memory/` | **Rust** | 借鉴 Meuxe & Coopanion：把核心记忆与每日互动镜像为人类可读、可 Git 管理的 `PARTNER.md` + `notebook/YYYY-MM-DD.md` |
-| `src/features/langcore/` | **TS / WebGL2** | 纯净室 MIT LangCore 2D 渲染器（直接读取公开 `langcore.json + pack.json + rig.json + parts/`，零 AGPL 依赖） |
+| `src/features/langcore/` | **TS / WebGL2** | 纯净室 MIT LangCore 2D 渲染器（直接读取公开的 `rig.json` + `parts/` 分层贴图，`pack.json` / `langcore.json` 只取名称与署名，零 AGPL 依赖） |
 
 ### D. 可选裁剪 / 默认折叠（OPTIONAL TRIM —— 保持桌面体验聚焦）
 
