@@ -35,7 +35,7 @@
 - [x] 新提交 CI 与三平台构建工作流通过（2026-12-31，`af0d108`）：Build Windows `52957920711`、Build Linux `52957925026`、Build macOS `52957929628` 均成功，产物已上传为 Actions artifacts（保留 30 天）。
 - [x] 打 `v0.1.0` 附注标签（指向 `77b6cc9`）并发布 GitHub Release（2026-12-31，用户授权）：在标签上重跑三平台工作流，Release 已附 5 个产物。
 - [x] 仓库转为公开（2026-12-31，用户授权）：`v0.1.0` Release 页面与安装包可匿名访问，私密漏洞报告已开启（`GET .../private-vulnerability-reporting` 返回 `enabled: true`）。
-- [ ] 实测首个无 Live2D 安装包（Windows NSIS / Linux deb、rpm / macOS dmg、app）的实际安装、升级与卸载。
+- [x] 实测首个无 Live2D 的 Windows 安装包（2026-12-31）：安装、首次启动、同版本覆盖安装与卸载；Linux deb/rpm 与 macOS dmg 未实测。
 
 ## 验证记录（2026-12-30 至 2026-12-31）
 
@@ -54,12 +54,12 @@
 - 2026-12-31 推送后 CI：`af0d108` 的运行 `52957793204` 通过（`d097205`、`ba53227` 的运行结果未再逐一确认）。Frontend Tests 首次因 `CharacterCatalog.test.ts` 的「closes the catalog dropdown when clicking outside」失败，重跑后通过；同代码 `d097205`、`ba53227` 的前端任务也通过，判定为偶发。
 - 三平台手动构建（2026-12-31，`af0d108`，均成功）：PawChan-windows-nsis（约 58 MB）、PawChan-linux-deb / rpm（各约 78 MB）、PawChan-macos-intel-dmg / app 与 PawChan-macos-apple-silicon-dmg / app（约 73–77 MB）。
 - v0.1.0 标签与 Release（2026-12-31，用户授权）：`v0.1.0` 附注标签指向 `77b6cc9`；Release 正文取自 `release-notes/v0.1.0.md`。在标签上手动触发三平台工作流（Build Windows `52965744173`、Build Linux `52965750203`、Build macOS `52965754395`）均成功，Release 已上传 5 个产物：`PawChan_0.1.0_x64-setup-windows.exe`（55 MB）、`PawChan_0.1.0_amd64-linux.deb` 与 `PawChan-0.1.0-1.x86_64-linux.rpm`（各约 75.8 MB）、`PawChan_0.1.0_aarch64-macos-apple-silicon.dmg`（70.3 MB）、`PawChan_0.1.0_x64-macos-intel.dmg`（73.2 MB）。Release 已发布（非草稿、非预发布，未勾预发布因工作流也不设）。main 上 `77b6cc9` 的 CI `52963545660` 通过。
-- 待实测：上述安装包尚未在本机实机安装、升级与卸载。
+- 实机验收 Windows 安装包（2026-12-31，私有桌面；隔离方式：先把已有 `%APPDATA%` / `%LOCALAPPDATA%` 下 `io.github.lucy77m.pawchan` 改名备份，测试后移走新生成目录并还原原目录）：从公开 Release 下载 `PawChan_0.1.0_x64-setup-windows.exe`（57,716,780 字节，sha256 `297d43c7ba035a076fa0c8039f9c4bf925e71d2a97797ce6169ece8b574cf6d0`，未签名 NotSigned，版本 0.1.0）。NSIS 向导走 Welcome → Choose Install Location → Installing → Installation Complete → Completing（Finish 页默认勾选 `Run PawChan` 与 `Create desktop shortcut`）；安装到 `%LOCALAPPDATA%\PawChan`（184.6 MB：`tauri-appkokoro-engine.exe`、`pawchan-hook.exe`、`uninstall.exe`、`onnxruntime.dll`、`characters/{deepseek,kokoro,tsumugi}`、`licenses/`、`EULA.txt`、`LICENSE`；无 `live2d/` 与 cubism 文件）；开始菜单与桌面快捷方式均指向主程序；HKCU 卸载项 `PawChan 0.1.0`（Publisher 显示 `github`，InstallLocation 为 `%LOCALAPPDATA%\PawChan`，UninstallString 正常）。首次启动出现 `PawChan · License / 使用许可`，同意后生成 `license-acceptance.json`，主窗口 `PawChan`（1295×889）可见并显示首启引导与 DeepSeek 娘渲染；新数据目录生成 `characters/kokoro`、`characters/tsumugi`（各 3 文件）、`langcore_models/`（42 文件的 DeepSeek 娘）、`langcore/selection.json`、`kokoro.db` 等，`active_character_id.json` 为 `deepseek`。安装目录 `pawchan-hook.exe` 无 `runtime.json` 连跑 5 次均退出码 0：首次 238ms（冷启动），其后 7–11ms。同安装包 `/S` 覆盖安装 7.1s 退出码 0，许可接受记录、数据与快捷方式保留（无旧版本，真升级未测）。`uninstall.exe /S` 后数秒内安装目录、开始菜单与桌面快捷方式、HKCU 卸载项全部移除，无残留进程；`%APPDATA%` 与 `%LOCALAPPDATA%` 的应用数据目录按设计保留（`license-acceptance.json` 仍在）。验收脚本、截图与日志在 `D:/PawChan-acceptance-v0.1.0/`（仓库外）。
 
 ## 未实测（不作通过声明）
 
 - 崩溃恢复：Live2D 角色，以及 30 秒内连续崩溃（按设计不再重载，需重启应用）。
-- 安装包的实际安装、升级与卸载，release 版构建，含 Live2D 的构建。
+- 非 Windows 安装包（Linux deb/rpm、macOS dmg）的实际安装、升级与卸载，真实旧版本升级，安装包签名与公证（当前 NotSigned，SmartScreen 会提示），含 Live2D 的构建。
 - `ai-deepseek` 以外的社区角色包（未下载）。渲染器按公开数据格式编写，部件命名差异可能导致个别部位不动或错位。
 - `rig.json` 里的 `physics` 链、`grip`、`bust`、`jawMesh` 字段未使用，摆动由部件类型推导。
 - 真实 `vercel-labs/agent-desktop`（未安装）。
@@ -95,6 +95,7 @@
 - **调试版的资源目录里没有 `characters`**（资源被复制到 `target/debug/build/`），从源码运行时走相对路径回退；传给角色目录的路径要先转绝对路径。
 - **Rust 测试别和前端检查同时跑**：本机链接时会耗尽页面文件（`os error 1455`）。
 - **无 Live2D 模式**（`vite.config.ts`）：`--mode nolive2d` 关闭 `KOKORO_HAS_HIYORI`、用空组件替换 `Live2DViewerLoader`、过滤 `live2dcubismcore.min.js` 与 `hiyori-*` 预览；`tauri.nolive2d.conf.json` 把 `../public/live2d` 资源置 `null` 并保留 hiyori `NOTICE.md`。
+- **Windows 安装包未签名**（2026-12-31 实测）：`PawChan_0.1.0_x64-setup-windows.exe` 为 NotSigned，SmartScreen 会提示；卸载项 Publisher 显示为 `github`，`DisplayIcon` 指向 `tauri-appkokoro-engine.exe`。要提升信任度可考虑代码签名与自定义 publisher。
 - **私有仓库无法开启私密漏洞报告**：`PUT /repos/.../private-vulnerability-reporting` 对私有仓库返回 404；2026-12-31 转公开后已开启（`.github/ISSUE_TEMPLATE/config.yml` 指向该链接）。
 - **git 历史已改写去本机路径**（2026-12-31）：2026-12-29 起的本地提交哈希全部变化（如旧 `fa0154e` → `6c25311`），树内容仅 `plans/CURRENT.md` 与 `plans/archive/` 中的 `C:\Users\<用户名>` 被替换为 `%USERPROFILE%`；备份 `D:/PawChan-pre-rewrite-20261231.bundle`（162 MB）。远端 `origin/main` 仍是旧历史，强推前本地分叉属预期；旧对象在 GitHub 上可能仍可按旧 SHA 访问。
 
@@ -106,4 +107,4 @@
 
 ## 下个窗口续接一句话（Next Handoff）
 
-- 公开仓库 `Lucy77m/PawChan`（`origin`，`gh repo set-default` 已指向它）。首版 `v0.1.0`（无 Live2D）已打标签并发 GitHub Release（标签 `v0.1.0` → `77b6cc9`，正文 `release-notes/v0.1.0.md`，5 个产物可匿名下载）；仓库已于 2026-12-31 转为公开，私密漏洞报告已开启。历史已改写去掉本机路径（旧对象在 GitHub 上可能仍可按旧 SHA 访问）。下一步：实测首个无 Live2D 安装包的安装、升级与卸载。备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`。
+- 公开仓库 `Lucy77m/PawChan`（`origin`，`gh repo set-default` 已指向它）。首版 `v0.1.0`（无 Live2D）已打标签并发 GitHub Release（标签 `v0.1.0` → `77b6cc9`，正文 `release-notes/v0.1.0.md`，5 个产物可匿名下载）；仓库已公开，私密漏洞报告已开启。Windows 安装包已在隔离环境实机通过安装、首次启动、覆盖安装与卸载（见验证记录）。历史已改写去掉本机路径（旧对象在 GitHub 上可能仍可按旧 SHA 访问）。下一步待定：可做安装包签名/公证、清理卸载项 Publisher，或按用户试用反馈规划下一阶段；Linux / macOS 安装包待实机。备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`。
