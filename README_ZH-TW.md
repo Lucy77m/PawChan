@@ -60,6 +60,10 @@ Live2D Cubism Core 需要自行取得授權後放入，步驟見[原始碼建置
 
 上游程式碼的版權歸 chyinan 所有，見 [LICENSE](LICENSE)。
 
+### 內建 DeepSeek 娘（LangCore 2D）
+
+內建的 DeepSeek 娘（`characters/deepseek/`）為社群二創作品，依 **CC BY-NC-SA 4.0** 授權散布，**不可商用**，不屬於本專案的 MIT 授權。原角色與立繪署名、來源連結與條款原文見 [characters/deepseek/LICENSE.md](characters/deepseek/LICENSE.md)。
+
 ### ⚠️ Live2D Cubism SDK 聲明
 
 本專案使用 **Live2D Cubism SDK**，相關部分歸 Live2D Inc. 所有。使用本專案（包括編譯、散布、修改）時，請遵守 Live2D 授權協議：

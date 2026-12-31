@@ -60,6 +60,10 @@ Live2D Cubism Core는 직접 라이선스를 받아 넣어야 합니다. [빌드
 
 원본 코드의 저작권은 chyinan에게 있습니다. [LICENSE](LICENSE)를 참고하세요.
 
+### 포함된 DeepSeek娘(LangCore 2D)
+
+포함된 DeepSeek娘(`characters/deepseek/`)은 커뮤니티 2차 창작물이며 **CC BY-NC-SA 4.0** 라이선스로 배포됩니다. **상업적 이용은 금지**되며 프로젝트의 MIT 라이선스에 포함되지 않습니다. 원작자와 일러스트 크레딧, 출처 링크, 라이선스 원문은 [characters/deepseek/LICENSE.md](characters/deepseek/LICENSE.md)를 참고하세요.
+
 ### ⚠️ Live2D Cubism SDK 고지
 
 본 프로젝트는 **Live2D Cubism SDK**를 사용하며 관련 부분은 Live2D Inc.에 귀속됩니다. 컴파일, 배포, 수정 시 아래 라이선스를 준수해야 합니다.

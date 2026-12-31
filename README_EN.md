@@ -60,6 +60,10 @@ Core project code is licensed under **MIT License**.
 
 Upstream code is copyright chyinan; see [LICENSE](LICENSE).
 
+### Bundled DeepSeek-chan (LangCore 2D)
+
+The bundled DeepSeek-chan (`characters/deepseek/`) is a community fan work distributed under **CC BY-NC-SA 4.0**. It is **not for commercial use** and is not covered by the project's MIT license. See [characters/deepseek/LICENSE.md](characters/deepseek/LICENSE.md) for the original credits, source links and license text.
+
 ### ⚠️ Live2D Cubism SDK notice
 
 This project uses **Live2D Cubism SDK**, and related parts are owned by Live2D Inc. If you compile, distribute, or modify this project, you must comply with Live2D license terms:
