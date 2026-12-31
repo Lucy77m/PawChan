@@ -7,15 +7,21 @@ import tailwindcss from "@tailwindcss/vite";
 const host = process.env.TAURI_DEV_HOST;
 const desktopBuild = Boolean(process.env.TAURI_ENV_PLATFORM);
 
-// https://vite.dev/config/
-export default defineConfig(async ({ mode }) => ({
+// `--mode nolive2d` builds the first release without the proprietary Live2D Cubism Core:
+// no Cubism script, no Hiyori previews and no Live2D viewer.
+export default defineConfig(async ({ mode }) => {
+  const steam = mode === "steam";
+  const noLive2d = mode === "nolive2d";
+  const hideLive2d = noLive2d || (steam && process.env.KOKORO_STEAM_NO_LIVE2D === "1");
+  const hasHiyori = !hideLive2d && (!steam || process.env.KOKORO_STEAM_NO_HIYORI !== "1");
+  const hasDefaultVrm = !steam || process.env.KOKORO_STEAM_NO_DEFAULT_VRM !== "1";
+  return {
   define: {
-    "import.meta.env.KOKORO_HAS_HIYORI": JSON.stringify(mode !== "steam" ||
-      (process.env.KOKORO_STEAM_NO_LIVE2D !== "1" && process.env.KOKORO_STEAM_NO_HIYORI !== "1")),
-    "import.meta.env.KOKORO_HAS_DEFAULT_VRM": JSON.stringify(mode !== "steam" || process.env.KOKORO_STEAM_NO_DEFAULT_VRM !== "1"),
+    "import.meta.env.KOKORO_HAS_HIYORI": JSON.stringify(hasHiyori),
+    "import.meta.env.KOKORO_HAS_DEFAULT_VRM": JSON.stringify(hasDefaultVrm),
   },
   plugins: [
-    mode === "steam" && process.env.KOKORO_STEAM_NO_LIVE2D === "1" && {
+    hideLive2d && {
       name: "omit-cubism",
       enforce: "pre" as const,
       load(id) {
@@ -24,7 +30,7 @@ export default defineConfig(async ({ mode }) => ({
     },
     react(),
     tailwindcss(),
-    mode === "steam" && {
+    steam && {
       name: "steam-locales",
       enforce: "pre" as const,
       transform(source, id) {
@@ -35,7 +41,7 @@ export default defineConfig(async ({ mode }) => ({
         return JSON.stringify(catalog);
       },
     },
-    (desktopBuild || mode === "steam") && {
+    (desktopBuild || steam || noLive2d) && {
       name: "desktop-public-assets",
       apply: "build" as const,
       async writeBundle({ dir }) {
@@ -47,13 +53,12 @@ export default defineConfig(async ({ mode }) => ({
         const previews = path.join(publicDir, "avatar-previews");
         await cp(publicDir, dir, { recursive: true, filter: source => {
           if (source === models) return false;
-          if (mode !== "steam") return true;
           const name = path.basename(source);
-          const noLive2D = process.env.KOKORO_STEAM_NO_LIVE2D === "1";
-          if (noLive2D && name === "live2dcubismcore.min.js") return false;
-          if (path.dirname(source) !== previews) return true;
-          if (name.startsWith("vrm-")) return process.env.KOKORO_STEAM_NO_DEFAULT_VRM !== "1";
-          if (name.startsWith("hiyori-")) return !noLive2D && process.env.KOKORO_STEAM_NO_HIYORI !== "1";
+          if (hideLive2d && name === "live2dcubismcore.min.js") return false;
+          if (path.dirname(source) === previews) {
+            if (name.startsWith("vrm-")) return hasDefaultVrm;
+            if (name.startsWith("hiyori-")) return hasHiyori;
+          }
           return true;
         } });
       },
@@ -87,7 +92,7 @@ export default defineConfig(async ({ mode }) => ({
     },
   },
   build: {
-    copyPublicDir: !desktopBuild && mode !== "steam",
+    copyPublicDir: !desktopBuild && !steam && !noLive2d,
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, "index.html"),
@@ -111,4 +116,5 @@ export default defineConfig(async ({ mode }) => ({
     ],
     exclude: ["**/node_modules/**", "**/.worktrees/**", "**/dist/**", "**/src-tauri/**"],
   },
-}));
+  };
+});

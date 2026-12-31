@@ -38,13 +38,6 @@ jobs:
         with:
           node-version: 24.x
           cache: 'npm'
-      - name: Prepare licensed Cubism Core
-        env:
-          KOKORO_CUBISM_CORE_BR_1: ${{ secrets.KOKORO_CUBISM_CORE_BR_1 }}
-          KOKORO_CUBISM_CORE_BR_2: ${{ secrets.KOKORO_CUBISM_CORE_BR_2 }}
-          KOKORO_CUBISM_CORE_URL: ${{ secrets.KOKORO_CUBISM_CORE_URL }}
-        run: node scripts/prepare-cubism-core.mjs
-
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -63,10 +56,10 @@ jobs:
         run: npm ci
 
       - name: Build frontend
-        run: npm run build
+        run: npm run build -- --mode nolive2d
 
       - name: Build Linux app (x86_64)
-        run: npm run tauri build -- --target x86_64-unknown-linux-gnu --bundles deb,rpm
+        run: npm run tauri build -- --target x86_64-unknown-linux-gnu --bundles deb,rpm --config src-tauri/tauri.nolive2d.conf.json
         env:
           RUST_BACKTRACE: 1
 

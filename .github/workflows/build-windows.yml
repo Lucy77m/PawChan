@@ -24,13 +24,6 @@ jobs:
         with:
           node-version: 24.x
           cache: 'npm'
-      - name: Prepare licensed Cubism Core
-        env:
-          KOKORO_CUBISM_CORE_BR_1: ${{ secrets.KOKORO_CUBISM_CORE_BR_1 }}
-          KOKORO_CUBISM_CORE_BR_2: ${{ secrets.KOKORO_CUBISM_CORE_BR_2 }}
-          KOKORO_CUBISM_CORE_URL: ${{ secrets.KOKORO_CUBISM_CORE_URL }}
-        run: node scripts/prepare-cubism-core.mjs
-
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@1.95.0
         with:
@@ -49,12 +42,12 @@ jobs:
         run: npm ci
 
       - name: Build frontend
-        run: npm run build
+        run: npm run build -- --mode nolive2d
 
       - name: Build Windows app (x86_64)
         env:
           CARGO_PROFILE_RELEASE_OPT_LEVEL: "0"
-        run: npm run tauri build -- --target x86_64-pc-windows-msvc --bundles nsis
+        run: npm run tauri build -- --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.nolive2d.conf.json
 
       - name: List bundle output
         run: |
