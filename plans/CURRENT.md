@@ -1,6 +1,6 @@
 # 当前阶段计划与状态（CURRENT）
 
-> 更新日期：2026-12-30
+> 更新日期：2026-12-31
 
 ## 当前阶段目标
 
@@ -12,7 +12,7 @@
 ## 范围约定
 
 - LangCore 只读社区公开的**数据文件**格式（`rig.json` + `parts/*.png`），不打开、不借鉴任何 AGPL 渲染器源码。
-- 角色素材多为 CC BY-NC-ND 4.0：仓库不提交任何社区素材，只支持用户本地导入并确认署名与许可。
+- 角色素材多为 CC BY-NC-ND 4.0：仓库不提交任何社区素材，只支持用户本地导入并确认署名与许可（例外：内置默认角色 `characters/deepseek/`，CC BY-NC-SA 4.0，见 `SPEC.md`）。
 - 不下载社区模型，不安装 `agent-desktop`（预设只在用户点击时写 MCP 配置）。
 - 投喂**不删除**用户文件（不移植 FEIXUE 的回收站投喂）。
 - 书架默认只记工具名、时间、时长与次数，不存提示词、命令或文件内容（投喂文档仅记文件名与用户确认）。
@@ -23,7 +23,17 @@
 - [x] M4.2 agent-desktop 预设、确认卡、拖拽投喂（模拟 MCP 服务与脚本模型；真实 agent-desktop 未实测）
 - [x] M4.3 书架、梦境、回访、记忆天气、多宠（梦境仅单元测试）
 
-## 验证记录（2026-12-30）
+## 首版发布准备（2026-12-31，用户已确认）
+
+- [x] 首版不内置 Live2D：`vite.config.ts` 新增 `--mode nolive2d`，`src-tauri/tauri.nolive2d.conf.json` 去掉 Live2D 资源，三平台构建工作流不再依赖 Cubism Core Secret。
+- [x] 补 `release-notes/v0.1.0.md`；Steam 打包清单补 `pawchan-hook.exe`。
+- [x] 修客串桌宠透明背景（`pet.html` 透明声明加 `!important`）与审批卡倒计时（按 `created_at` 计算）。
+- [x] 删除社区投稿模板与 `website/` 文档站；README 补内置 DeepSeek 娘 CC BY-NC-SA 不可商用声明。
+- [x] 历史改写去除 `plans/CURRENT.md` 与 `plans/archive/` 中的本机用户目录路径（备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`）。
+- [x] 治理：`.gitignore` 加 `.workbuddy/` 并移除 `CLAUDE.md` 冲突项；删除本地已合并的 `pawchan-dev`；`gh repo set-default` 指向 `Lucy77m/PawChan`；CI 补 DSH 插件测试；`runtime.json` 在 Unix 上改为 0600。
+- [ ] 待用户明确授权：`git push --force-with-lease origin main`（改写后的历史 + 2026-12-31 提交），再手动触发三平台构建工作流验证首版产物。
+
+## 验证记录（2026-12-30 至 2026-12-31）
 
 - 自动化：`cargo test`（lib 1378 通过、4 忽略，其余目标 27 通过）、`cargo clippy --lib --bin pawchan-hook -- -D warnings`、`npm run check:ipc`、`npm test`（1849 通过、7 跳过）、`npm run build`、DSH 插件测试 6/6。
 - 隔离实机（私有桌面，`--mode steam` 无 Live2D，脚本模拟模型与 MCP 服务，自制 CC0 测试角色）：角色包导入与署名确认、LangCore 渲染与动画、缩放模式下画布跟随、预设接入（只读 / 允许操作）、确认卡允许 / 拒绝 / 只读免确认、文本与图片投喂、不支持与 `.env` 拒收、书架（含模拟 Harness 任务成书）、旧书回访气泡、记忆天气开关、第二只桌宠邀请与离开。
@@ -32,13 +42,17 @@
 - hook 耗时（同日，调试版，各 100 次，退出码均为 0 且无输出）：无 `runtime.json` 时 p95 10ms；连接被拒时 p95 116ms、最大 123ms。
 - 合入上游 `8419ae9`（2026-12-30，cherry-pick，无冲突）：lib 1378、hook 14、`npm test` 1852（7 跳过）、DSH 6、clippy、`check:ipc`、类型检查与前端构建通过。隔离实机（内置 VRM，用 CDP 触发崩溃）：GPU 进程崩溃后主窗口与桌宠都恢复渲染，主窗口输入草稿保留；主窗口渲染进程崩溃后自动重新加载。桌宠当时不能从渲染进程崩溃中恢复，见下一条。
 - 全部窗口的崩溃恢复（2026-12-30）：`webview_recovery::watch` 接到桌宠、气泡与客串桌宠；`LangcoreViewer` 在 WebGL 上下文丢失后重建。隔离实机（自制 CC0 LangCore 角色、内置 VRM、`pawchan-hook` 模拟审批，用 CDP 触发崩溃）：GPU 进程崩溃后桌宠（LangCore）与客串桌宠（VRM）恢复渲染，旧版 LangCore 对照为空白；三类窗口的渲染进程分别崩溃后都自动重新加载，待审批卡片仍在，点允许后 hook 收到 `allow`。
-- 发布前整理（2026-12-30，`fa0154e`）：数据目录改为 `io.github.lucy77m.pawchan`，产品版本改为 0.1.0，内容兼容版本固定 0.5.1（`commands/registry.rs` 的 `engine_version()`）；删除手册发布工作流，三平台构建改为仅手动触发；反馈入口与更新检查改指 `Lucy77m/PawChan`。自动化：`cargo test`（lib 1378 通过、4 忽略，其余目标 27 通过）、clippy、`check:ipc`、`npm test`（1855 通过、7 跳过）、类型检查、前端构建、DSH 6/6。隔离实机（私有桌面，按安装后的目录结构放置调试版）：版本显示 0.1.0，Kokoro / Tsumugi 装上，新数据目录生成，`pawchan-hook` 按默认路径把事件送达应用。
+- 发布前整理（2026-12-30，改写后哈希 `6c25311`）：数据目录改为 `io.github.lucy77m.pawchan`，产品版本改为 0.1.0，内容兼容版本固定 0.5.1（`commands/registry.rs` 的 `engine_version()`）；删除手册发布工作流，三平台构建改为仅手动触发；反馈入口与更新检查改指 `Lucy77m/PawChan`。自动化：`cargo test`（lib 1378 通过、4 忽略，其余目标 27 通过）、clippy、`check:ipc`、`npm test`（1855 通过、7 跳过）、类型检查、前端构建、DSH 6/6。隔离实机（私有桌面，按安装后的目录结构放置调试版）：版本显示 0.1.0，Kokoro / Tsumugi 装上，新数据目录生成，`pawchan-hook` 按默认路径把事件送达应用。
 - 从源码运行时内置角色装不上（2026-12-30，已修）：`install_bundled` 先把来源目录转为绝对路径。新增回归测试修复前报 `os error 3`、修复后通过；`cargo test`（lib 1379 通过、4 忽略）与 clippy 通过。隔离实机用真正的 `tauri dev`（跳过缓存清理，steam 模式前端）：Kokoro / Tsumugi 装上。
+- 首版发布准备（2026-12-31）：目标为不带 Live2D 的 v0.1.0；`release-notes/v0.1.0.md` 已补；`scripts/package-steam-windows.test.mjs` 覆盖 `pawchan-hook.exe`；新增 `scripts/no-live2d-release.test.mjs`。
+- 自动化（2026-12-31 本机，Node 22.23，未推送）：`HarnessBubbleCards.test.tsx` 与 `pet-surface.test.ts` 6 通过；`no-live2d-release.test.mjs`、`package-steam-windows.test.mjs` 12 通过；DSH 插件 6/6；`cargo test --lib harness::runtime` 2 通过（Windows；Unix 0600 用例待 Linux CI）；`npm run build -- --mode nolive2d` 通过，`dist/` 无 `live2d/`、无 `live2dcubismcore` 引用、无 hiyori 预览。
+- 2026-12-30 推送后 CI（`63b5887`，与改写后 `ee8a98a` 同树）：Frontend（Node 24）、macOS、Linux 构建与 AstrBot 通过；Backend Tests 与 Windows 构建检查在检查时仍在运行（结果未确认）。
 
 ## 未实测（不作通过声明）
 
 - 崩溃恢复：Live2D 角色，以及 30 秒内连续崩溃（按设计不再重载，需重启应用）。
 - 安装包的实际安装、升级与卸载，release 版构建，含 Live2D 的构建。
+- 无 Live2D 首版（`--mode nolive2d`）的正式安装包构建与实机运行、三平台手动构建工作流，以及 2026-12-31 新提交推送后的 CI（推送需用户授权）。
 - `ai-deepseek` 以外的社区角色包（未下载）。渲染器按公开数据格式编写，部件命名差异可能导致个别部位不动或错位。
 - `rig.json` 里的 `physics` 链、`grip`、`bust`、`jawMesh` 字段未使用，摆动由部件类型推导。
 - 真实 `vercel-labs/agent-desktop`（未安装）。
@@ -49,16 +63,16 @@
 
 - **新增 Rust 可执行文件时要保留 `default-run`**：缺了它，`tauri dev` 会因分不清主程序直接退出，打包会把 `pawchan-hook` 当成主程序。M1 起的实机验收都是直接运行编译好的 exe，所以没发现。
 - **新建窗口后要调用 `webview_recovery::watch`**（仅 Windows），否则渲染进程崩溃后窗口一直无响应，隐藏再显示也无效。
-- **待修：客串桌宠窗口背景不透明**：`index.css` 的深色 `body` 背景盖过 `pet.html` 的透明设置，`PetWindow` 自己注入了透明样式，`GuestPet` 没有。
-- **待修：气泡重载后审批倒计时重新计满**：`HarnessApprovalCard` 从挂载时刻起算，显示时间比实际剩余长，不影响真实超时。
+- **已修：客串桌宠窗口背景不透明**（2026-12-31）：`pet.html` 的透明背景声明加 `!important` 盖过 `index.css` 的深色 `body` 背景，`GuestPet` 无需自己注入样式；回归用例 `src/windows/pet-surface.test.ts`。
+- **已修：气泡重载后审批倒计时重新计满**（2026-12-31）：`HarnessApprovalCard` 改为按 `approval.created_at + timeout_secs` 计算；`created_at` 无法解析或晚于挂载时刻时以挂载时刻起算。
 - **私有桌面会被判为全屏**，桌宠因此暂停且无画面；实机检查要设 `KOKORO_TEST_POWER_FILE` 指向内容为 `normal` 的文件。
 - **`frontendDist` 只能写相对路径**：`C:/...` 会被 Tauri 当成网址，窗口只显示文件列表。
-- **Steam 打包清单不含 `pawchan-hook`**（`scripts/package-steam-windows.mjs`），用该渠道发布前要补。
+- **已修：Steam 打包清单不含 `pawchan-hook`**（2026-12-31）：`scripts/package-steam-windows.mjs` 已补 `pawchan-hook.exe`，测试同步更新。
 - **禁止用用户的账号做测试**（见 `AGENTS.md` 第 4 节第 9 条）。
 - **跑 `cargo test` 必须先设 `KOKORO_TEST_DATA_ROOT`**，否则写入真实 `%APPDATA%/io.github.lucy77m.pawchan`。
 - **实机检查别打扰用户**：用 `CreateDesktop` 私有桌面启动应用和 Vite；点文件选择或外链前先拦截 `plugin:dialog|open` 与 `plugin:opener|*`。
 - **拖放只能用 Tauri 事件**（`getCurrentWebview().onDragDropEvent`）。
-- **本机环境**：cargo 在 `D:/Tools/Rust/cargo/bin`，Git Bash 需设 `RUSTUP_HOME=D:/Tools/Rust/rustup`、`CARGO_HOME=D:/Tools/Rust/cargo`。无 Cubism Core 时用 `--mode steam` + `KOKORO_STEAM_NO_LIVE2D=1`。
+- **本机环境**：cargo 在 `D:/Tools/Rust/cargo/bin`，Git Bash 需设 `RUSTUP_HOME=D:/Tools/Rust/rustup`、`CARGO_HOME=D:/Tools/Rust/cargo`。无 Cubism Core 时用 `--mode steam` + `KOKORO_STEAM_NO_LIVE2D=1`；首版发布构建用 `--mode nolive2d` + `--config src-tauri/tauri.nolive2d.conf.json`。
 - **LangCore 实际数据格式**（2026-12-30 查公开仓库）：没有规划文档所写的 `pack.json` 表情参数、`eyeGaze` 或 `rig.json` `head9Axis`。`rig.json` 只有画布尺寸、各枢轴点与 `parts[]`（`id/group/zIndex/pivot/bounds/clipBy/visible/opacity/role/src`）。两种写法：模板包枢轴为 0–1 归一值且 `src` 为 `parts/x.png`；`schema: 2` 包为像素值且 `src` 带 `./characters/<id>/` 前缀。部分包另有 `physics` 等字段。
 - **agent-desktop**（Apache-2.0）：`agent-desktop mcp` 启动 stdio MCP，`--read-only` 只提供不改动系统的命令；工具名 `desktop_<命令>`。
 - **MCP 工具默认放行**：上游把 MCP 工具标为 Elevated，但默认 `max_permission_level` 也是 Elevated，会直接执行，因此操机工具必须单独要求确认。
@@ -73,6 +87,9 @@
 - **内容兼容版本与产品版本分开**：角色、模组和内容库用 `engine_version` 范围（`>=0.4.6, <0.6.0`）判断兼容，跟着产品版本降会全部装不上。上游同步到新引擎时改 `engine_version()`。
 - **调试版的资源目录里没有 `characters`**（资源被复制到 `target/debug/build/`），从源码运行时走相对路径回退；传给角色目录的路径要先转绝对路径。
 - **Rust 测试别和前端检查同时跑**：本机链接时会耗尽页面文件（`os error 1455`）。
+- **无 Live2D 模式**（`vite.config.ts`）：`--mode nolive2d` 关闭 `KOKORO_HAS_HIYORI`、用空组件替换 `Live2DViewerLoader`、过滤 `live2dcubismcore.min.js` 与 `hiyori-*` 预览；`tauri.nolive2d.conf.json` 把 `../public/live2d` 资源置 `null` 并保留 hiyori `NOTICE.md`。
+- **私有仓库无法开启私密漏洞报告**：`PUT /repos/.../private-vulnerability-reporting` 对私有仓库返回 404；转公开后再开启（`.github/ISSUE_TEMPLATE/config.yml` 已指向该链接）。
+- **git 历史已改写去本机路径**（2026-12-31）：2026-12-29 起的本地提交哈希全部变化（如旧 `fa0154e` → `6c25311`），树内容仅 `plans/CURRENT.md` 与 `plans/archive/` 中的 `C:\Users\<用户名>` 被替换为 `%USERPROFILE%`；备份 `D:/PawChan-pre-rewrite-20261231.bundle`（162 MB）。远端 `origin/main` 仍是旧历史，强推前本地分叉属预期；旧对象在 GitHub 上可能仍可按旧 SHA 访问。
 
 ## 实现边界
 
@@ -82,4 +99,4 @@
 
 ## 下个窗口续接一句话（Next Handoff）
 
-- 私有仓库 `Lucy77m/PawChan` 已建（远端 `origin`），目标是把本地 `pawchan-dev` 推成它的 `main`。首次推送要求 gh 凭据带 `workflow` 权限（需用户本人授权）；本地分支跟踪 `origin/main` 即表示已推送。浅克隆已补全为完整历史。推送仍需用户授权。下一步：推送并看首次 CI（仍是 Node 20/22，项目要求 24+）。转公开前：修客串桌宠深色底和气泡倒计时；决定 `SPONSOR.md`（上游作者收款页）与角色 / 模组投稿模板是否删除；决定是否改写历史去掉归档记录里的本机用户目录路径；开启私密漏洞报告。首版是否带 Live2D 待用户决定。
+- 私有仓库 `Lucy77m/PawChan`（`origin`，`gh repo set-default` 已指向它）。首版（v0.1.0，无 Live2D）的代码与文档已在本地完成（见上「首版发布准备」），历史已改写去掉本机路径。下一步需用户明确授权：`git push --force-with-lease origin main`，确认新提交 CI，再手动触发 Build Windows / Linux / macOS 工作流并实测首个无 Live2D 安装包；转公开后再开启私密漏洞报告。备份 bundle：`D:/PawChan-pre-rewrite-20261231.bundle`。
